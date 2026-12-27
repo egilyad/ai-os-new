@@ -1,0 +1,1953 @@
+{
+  "schemaVersion": 1,
+  "pass": 57,
+  "date": "2026-12-28",
+  "repository": "egilyad/ai-os-new",
+  "branch": "main",
+  "title": "Workspace Landing and Tab Destination Blueprint",
+  "status": "destination-policy-proposal-not-approved-not-implemented",
+  "runtimeChanges": false,
+  "sourceChanges": false,
+  "testsRun": false,
+  "buildRun": false,
+  "ciRun": false,
+  "browserE2eRun": false,
+  "baseline": {
+    "workspaces": 6,
+    "tabs": 28,
+    "canonicalFeatures": 281,
+    "techniques": 58
+  },
+  "source": {
+    "pass56BlobSha": "3624ac1f81e72628334fa02f78dd57ab895ec7f1",
+    "pass53BlobSha": "fae1f326ffb98ec0435bf200f770556e155999b0"
+  },
+  "destinationPolicy": {
+    "workspaceSwitch": "Proposal: selecting a workspace navigates to that workspace's existing primary route reference; it does not fabricate a URL or persist an unapproved last-active destination.",
+    "tabSelect": "Proposal: selecting a tab navigates to its explicitly listed existing feature route; candidate destinations are provisional and require approval.",
+    "featureSelect": "Navigate to exact canonical path from manifest.",
+    "currentContext": "The current URL remains authoritative; browser Back/Forward recomputes active workspace/tab/feature.",
+    "queryHash": "Preserve query and hash unless an existing route contract explicitly defines otherwise.",
+    "deepLink": "Direct feature URLs resolve to their owning workspace/tab without requiring prior menu navigation.",
+    "nestedAndLegacy": "Keep existing nested, alias, redirect, legacy, passport, and plugin compatibility behavior.",
+    "workspaceRestore": "No last-visited route persistence is introduced in this pass.",
+    "tabMemory": "No last-selected-tab persistence is introduced in this pass.",
+    "unsavedState": "Navigation does not define save/discard semantics for domain work; feature-owned guards remain authoritative.",
+    "mobile": "Same destinations and route context as desktop; presentation changes only."
+  },
+  "workspaces": [
+    {
+      "id": "workspace",
+      "label": "Workspace",
+      "workspaceEntry": {
+        "path": "/",
+        "featureId": "dashboard",
+        "behavior": "existing-route-reference",
+        "approval": "proposed-not-approved"
+      },
+      "tabs": [
+        {
+          "id": "home",
+          "label": "Обзор",
+          "tabEntry": {
+            "path": "/",
+            "featureId": "dashboard",
+            "behavior": "open-existing-feature-route",
+            "approval": "proposed-not-approved",
+            "selectionBasis": "first-feature-in-pass47-manifest-order; requires owner review"
+          },
+          "featureCount": 1,
+          "features": [
+            {
+              "featureId": "dashboard",
+              "path": "/",
+              "kind": "static-route"
+            }
+          ]
+        },
+        {
+          "id": "assistant",
+          "label": "Ассистент",
+          "tabEntry": {
+            "path": "/assistant",
+            "featureId": "assistant",
+            "behavior": "open-existing-feature-route",
+            "approval": "proposed-not-approved",
+            "selectionBasis": "first-feature-in-pass47-manifest-order; requires owner review"
+          },
+          "featureCount": 1,
+          "features": [
+            {
+              "featureId": "assistant",
+              "path": "/assistant",
+              "kind": "static-route"
+            }
+          ]
+        },
+        {
+          "id": "work",
+          "label": "Работа",
+          "tabEntry": {
+            "path": "/director",
+            "featureId": "director",
+            "behavior": "open-existing-feature-route",
+            "approval": "proposed-not-approved",
+            "selectionBasis": "first-feature-in-pass47-manifest-order; requires owner review"
+          },
+          "featureCount": 9,
+          "features": [
+            {
+              "featureId": "director",
+              "path": "/director",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "projects",
+              "path": "/projects",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "bookmarks",
+              "path": "/bookmarks",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "scratchpad",
+              "path": "/scratchpad",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "live",
+              "path": "/live",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "tools",
+              "path": "/tools",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "editors",
+              "path": "/editors",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "aquarium",
+              "path": "/aquarium",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "files",
+              "path": "/files",
+              "kind": "static-route"
+            }
+          ]
+        },
+        {
+          "id": "execution",
+          "label": "Задачи и процессы",
+          "tabEntry": {
+            "path": "/scheduler",
+            "featureId": "scheduler",
+            "behavior": "open-existing-feature-route",
+            "approval": "proposed-not-approved",
+            "selectionBasis": "first-feature-in-pass47-manifest-order; requires owner review"
+          },
+          "featureCount": 10,
+          "features": [
+            {
+              "featureId": "scheduler",
+              "path": "/scheduler",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "planner",
+              "path": "/planner",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "sop",
+              "path": "/sop",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "run-queue",
+              "path": "/run-queue",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "issues",
+              "path": "/issues",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "runs",
+              "path": "/runs",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "agent-tasks",
+              "path": "/agent-tasks",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "workflows",
+              "path": "/workflows",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "batch",
+              "path": "/batch",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "tasks",
+              "path": "/tasks",
+              "kind": "static-route"
+            }
+          ]
+        },
+        {
+          "id": "communication",
+          "label": "Коммуникации",
+          "tabEntry": {
+            "path": "/forum",
+            "featureId": "forum",
+            "behavior": "open-existing-feature-route",
+            "approval": "proposed-not-approved",
+            "selectionBasis": "first-feature-in-pass47-manifest-order; requires owner review"
+          },
+          "featureCount": 9,
+          "features": [
+            {
+              "featureId": "forum",
+              "path": "/forum",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "room",
+              "path": "/room",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "channels",
+              "path": "/channels",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "group-chat",
+              "path": "/group-chat",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "chat",
+              "path": "/chat",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "chat-sessions",
+              "path": "/chat-sessions",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "session-hub",
+              "path": "/session-hub",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "team-collaboration",
+              "path": "/team-collaboration",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "community-hub",
+              "path": "/community-hub",
+              "kind": "static-route"
+            }
+          ]
+        },
+        {
+          "id": "voice-live",
+          "label": "Live и голос",
+          "tabEntry": {
+            "path": "/gemini-live",
+            "featureId": "gemini-live",
+            "behavior": "open-existing-feature-route",
+            "approval": "proposed-not-approved",
+            "selectionBasis": "first-feature-in-pass47-manifest-order; requires owner review"
+          },
+          "featureCount": 2,
+          "features": [
+            {
+              "featureId": "gemini-live",
+              "path": "/gemini-live",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "voice-input",
+              "path": "/voice-input",
+              "kind": "static-route"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cognitive-lab",
+      "label": "Cognitive Lab",
+      "workspaceEntry": {
+        "path": "/synthesis",
+        "featureId": "synthesis",
+        "behavior": "existing-route-reference",
+        "approval": "proposed-not-approved"
+      },
+      "tabs": [
+        {
+          "id": "debate-studio",
+          "label": "Дебаты и синтез",
+          "tabEntry": {
+            "path": "/synthesis",
+            "featureId": "synthesis",
+            "behavior": "open-existing-feature-route",
+            "approval": "proposed-not-approved",
+            "selectionBasis": "first-feature-in-pass47-manifest-order; requires owner review"
+          },
+          "featureCount": 17,
+          "features": [
+            {
+              "featureId": "synthesis",
+              "path": "/synthesis",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "dyad",
+              "path": "/dyad",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "debate",
+              "path": "/debate",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "debate-live",
+              "path": "/debate-live",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "debate-workspace",
+              "path": "/debate-workspace",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "debate-replay",
+              "path": "/debate-replay",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "debate-tournament",
+              "path": "/debate-tournament",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "audience",
+              "path": "/audience",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "argument-graph",
+              "path": "/argument-graph",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "strategy-builder",
+              "path": "/strategy-builder",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "debate-analysis",
+              "path": "/debate-analysis",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "debate-history",
+              "path": "/debate-history",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "debates-manager",
+              "path": "/debates-manager",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "topics",
+              "path": "/topics",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "debate-templates",
+              "path": "/debate-templates",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "debate-quality",
+              "path": "/debate-quality",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "quality-impact",
+              "path": "/quality-impact",
+              "kind": "static-route"
+            }
+          ]
+        },
+        {
+          "id": "reasoning",
+          "label": "Рассуждение и эпистемика",
+          "tabEntry": {
+            "path": "/experimental",
+            "featureId": "experimental",
+            "behavior": "open-existing-feature-route",
+            "approval": "proposed-not-approved",
+            "selectionBasis": "first-feature-in-pass47-manifest-order; requires owner review"
+          },
+          "featureCount": 30,
+          "features": [
+            {
+              "featureId": "experimental",
+              "path": "/experimental",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "steelman",
+              "path": "/steelman",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "bayesian-judge",
+              "path": "/bayesian-judge",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "blind-eval",
+              "path": "/blind-eval",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "credibility",
+              "path": "/credibility",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "calibration",
+              "path": "/calibration",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "consistency",
+              "path": "/consistency",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "frame-tracker",
+              "path": "/frame-tracker",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "stance-drift",
+              "path": "/stance-drift",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "insight-bus",
+              "path": "/insight-bus",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "entanglement",
+              "path": "/entanglement",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "anchoring",
+              "path": "/anchoring",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "belief-mining",
+              "path": "/belief-mining",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "expert-witness",
+              "path": "/expert-witness",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "rhetoric",
+              "path": "/rhetoric",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "bias-profiler",
+              "path": "/bias-profiler",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "incentive-detector",
+              "path": "/incentive-detector",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "stakeholder",
+              "path": "/stakeholder",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "persona-mixer",
+              "path": "/persona-mixer",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "bop-tracker",
+              "path": "/bop-tracker",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "got-deliberation",
+              "path": "/got-deliberation",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "shadow-opponent",
+              "path": "/shadow-opponent",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "adversarial-source",
+              "path": "/adversarial-source",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "vuln-targeting",
+              "path": "/vuln-targeting",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "justification",
+              "path": "/justification",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "logical-form",
+              "path": "/logical-form",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "what-if",
+              "path": "/what-if",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "counterfactual",
+              "path": "/counterfactual",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "simulation",
+              "path": "/simulation",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "gov-stress-test",
+              "path": "/gov-stress-test",
+              "kind": "static-route"
+            }
+          ]
+        },
+        {
+          "id": "research",
+          "label": "Исследования и открытия",
+          "tabEntry": {
+            "path": "/knowledge-generator",
+            "featureId": "knowledge-generator",
+            "behavior": "open-existing-feature-route",
+            "approval": "proposed-not-approved",
+            "selectionBasis": "first-feature-in-pass47-manifest-order; requires owner review"
+          },
+          "featureCount": 21,
+          "features": [
+            {
+              "featureId": "knowledge-generator",
+              "path": "/knowledge-generator",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "research-gemini",
+              "path": "/research-gemini",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "stochastic-search",
+              "path": "/stochastic-search",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "stochastic-exclusion-search",
+              "path": "/stochastic-exclusion-search",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "role-stochastic-search",
+              "path": "/role-stochastic-search",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "research-engine",
+              "path": "/research-engine",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "component-enriched-knowledge",
+              "path": "/component-enriched-knowledge",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "topic-research",
+              "path": "/topic-research",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "concept-blender",
+              "path": "/concept-blender",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "research-cockpit",
+              "path": "/research-cockpit",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "debate-system-research",
+              "path": "/debate-system-research",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "research-reports",
+              "path": "/research-reports",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "research-advanced",
+              "path": "/research-advanced",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "hypothesis-gen",
+              "path": "/hypothesis-gen",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "rival-labs",
+              "path": "/rival-labs",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "rivals-catalog",
+              "path": "/rivals-catalog",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "eval-datasets",
+              "path": "/eval-datasets",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "routing-experiments",
+              "path": "/routing-experiments",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "playground",
+              "path": "/playground",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "ab-testing",
+              "path": "/ab-testing",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "prompt-audit",
+              "path": "/prompt-audit",
+              "kind": "static-route"
+            }
+          ]
+        },
+        {
+          "id": "strategy",
+          "label": "Стратегия и прогнозирование",
+          "tabEntry": {
+            "path": "/outcome-forecaster",
+            "featureId": "outcome-forecaster",
+            "behavior": "open-existing-feature-route",
+            "approval": "proposed-not-approved",
+            "selectionBasis": "first-feature-in-pass47-manifest-order; requires owner review"
+          },
+          "featureCount": 4,
+          "features": [
+            {
+              "featureId": "outcome-forecaster",
+              "path": "/outcome-forecaster",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "minimax-planner",
+              "path": "/minimax-planner",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "similarity",
+              "path": "/similarity",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "drift-detector",
+              "path": "/drift-detector",
+              "kind": "static-route"
+            }
+          ]
+        },
+        {
+          "id": "techniques",
+          "label": "Библиотека техник",
+          "tabEntry": {
+            "path": "/cross-examination",
+            "featureId": "cross-examination",
+            "behavior": "open-existing-feature-route",
+            "approval": "proposed-not-approved",
+            "selectionBasis": "first-feature-in-pass47-manifest-order; requires owner review"
+          },
+          "featureCount": 58,
+          "features": [
+            {
+              "featureId": "cross-examination",
+              "path": "/cross-examination",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "delta-focusing",
+              "path": "/delta-focusing",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "vulnerability-targeting",
+              "path": "/vulnerability-targeting",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "agreement-anchoring",
+              "path": "/agreement-anchoring",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "graph-minimax",
+              "path": "/graph-minimax",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "burden-of-proof",
+              "path": "/burden-of-proof",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "consistency-check",
+              "path": "/consistency-check",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "credibility-scoring",
+              "path": "/credibility-scoring",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "causal-graph",
+              "path": "/causal-graph",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "pre-publish-critic",
+              "path": "/pre-publish-critic",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "fact-checking",
+              "path": "/fact-checking",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "epistemic-calibration",
+              "path": "/epistemic-calibration",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "socratic-pivot",
+              "path": "/socratic-pivot",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "concession-engine",
+              "path": "/concession-engine",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "bayesian-judges",
+              "path": "/bayesian-judges",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "dpo-sampler",
+              "path": "/dpo-sampler",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "critic",
+              "path": "/critic",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "pivot",
+              "path": "/pivot",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "concession",
+              "path": "/concession",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "triangulation",
+              "path": "/triangulation",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "empathy",
+              "path": "/empathy",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "heat",
+              "path": "/heat",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "sentinel",
+              "path": "/sentinel",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "redundancy",
+              "path": "/redundancy",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "replay",
+              "path": "/replay",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "enthymeme",
+              "path": "/enthymeme",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "multi-hop",
+              "path": "/multi-hop",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "bias-exploit",
+              "path": "/bias-exploit",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "interrupt",
+              "path": "/interrupt",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "frame",
+              "path": "/frame",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "rhetorical-device",
+              "path": "/rhetorical-device",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "narrative-arc",
+              "path": "/narrative-arc",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "abstraction-ladder",
+              "path": "/abstraction-ladder",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "role-reversal",
+              "path": "/role-reversal",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "fog-of-war",
+              "path": "/fog-of-war",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "evidence-revelation",
+              "path": "/evidence-revelation",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "humor",
+              "path": "/humor",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "status-dynamics",
+              "path": "/status-dynamics",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "style-matching",
+              "path": "/style-matching",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "dynamic-persona",
+              "path": "/dynamic-persona",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "strategist",
+              "path": "/strategist",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "whisper-channels",
+              "path": "/whisper-channels",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "alliance",
+              "path": "/alliance",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "prediction-market",
+              "path": "/prediction-market",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "rtom",
+              "path": "/rtom",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "strategy-fingerprint",
+              "path": "/strategy-fingerprint",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "objection-anticipation",
+              "path": "/objection-anticipation",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "evidence-triangulation",
+              "path": "/evidence-triangulation",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "hegelian-synthesis",
+              "path": "/hegelian-synthesis",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "uncertainty-propagation",
+              "path": "/uncertainty-propagation",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "rhetoric-safety",
+              "path": "/rhetoric-safety",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "blind-evaluation",
+              "path": "/blind-evaluation",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "bidding-time",
+              "path": "/bidding-time",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "adaptive-order",
+              "path": "/adaptive-order",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "executable-evidence",
+              "path": "/executable-evidence",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "hidden-incentives",
+              "path": "/hidden-incentives",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "semantic-blending",
+              "path": "/semantic-blending",
+              "kind": "generated-technique"
+            },
+            {
+              "featureId": "judge-deliberation",
+              "path": "/judge-deliberation",
+              "kind": "generated-technique"
+            }
+          ]
+        },
+        {
+          "id": "builder",
+          "label": "Конструктор",
+          "tabEntry": {
+            "path": "/builder",
+            "featureId": "builder",
+            "behavior": "open-existing-feature-route",
+            "approval": "proposed-not-approved",
+            "selectionBasis": "first-feature-in-pass47-manifest-order; requires owner review"
+          },
+          "featureCount": 1,
+          "features": [
+            {
+              "featureId": "builder",
+              "path": "/builder",
+              "kind": "static-route"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agents",
+      "label": "Agents",
+      "workspaceEntry": {
+        "path": "/agents",
+        "featureId": "agents",
+        "behavior": "existing-route-reference",
+        "approval": "proposed-not-approved"
+      },
+      "tabs": [
+        {
+          "id": "directory",
+          "label": "Каталог и идентичность",
+          "tabEntry": {
+            "path": "/agents",
+            "featureId": "agents",
+            "behavior": "open-existing-feature-route",
+            "approval": "proposed-not-approved",
+            "selectionBasis": "first-feature-in-pass47-manifest-order; requires owner review"
+          },
+          "featureCount": 6,
+          "features": [
+            {
+              "featureId": "agents",
+              "path": "/agents",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "roles",
+              "path": "/roles",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "agent-comparison",
+              "path": "/agent-comparison",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "agent-protocol",
+              "path": "/agent-protocol",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "persona-picker",
+              "path": "/persona-picker",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "skills",
+              "path": "/skills",
+              "kind": "static-route"
+            }
+          ]
+        },
+        {
+          "id": "runtime",
+          "label": "Работа агентов",
+          "tabEntry": {
+            "path": "/autonomy",
+            "featureId": "autonomy",
+            "behavior": "open-existing-feature-route",
+            "approval": "proposed-not-approved",
+            "selectionBasis": "first-feature-in-pass47-manifest-order; requires owner review"
+          },
+          "featureCount": 6,
+          "features": [
+            {
+              "featureId": "autonomy",
+              "path": "/autonomy",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "presence",
+              "path": "/presence",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "agent-journal",
+              "path": "/agent-journal",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "assistant-admin",
+              "path": "/assistant-admin",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "mission",
+              "path": "/mission",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "meta-agent",
+              "path": "/meta-agent",
+              "kind": "static-route"
+            }
+          ]
+        },
+        {
+          "id": "teams",
+          "label": "Команды и флот",
+          "tabEntry": {
+            "path": "/roles-consortia",
+            "featureId": "roles-consortia",
+            "behavior": "open-existing-feature-route",
+            "approval": "proposed-not-approved",
+            "selectionBasis": "first-feature-in-pass47-manifest-order; requires owner review"
+          },
+          "featureCount": 9,
+          "features": [
+            {
+              "featureId": "roles-consortia",
+              "path": "/roles-consortia",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "fleet",
+              "path": "/fleet",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "fleet-crews",
+              "path": "/fleet-crews",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "fleet-councils",
+              "path": "/fleet-councils",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "fleet-graphs",
+              "path": "/fleet-graphs",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "fleet-persona",
+              "path": "/fleet-persona",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "fleet-interop",
+              "path": "/fleet-interop",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "fleet-frontier",
+              "path": "/fleet-frontier",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "companies",
+              "path": "/companies",
+              "kind": "static-route"
+            }
+          ]
+        },
+        {
+          "id": "ecosystem",
+          "label": "Экосистема",
+          "tabEntry": {
+            "path": "/agent-marketplace",
+            "featureId": "agent-marketplace",
+            "behavior": "open-existing-feature-route",
+            "approval": "proposed-not-approved",
+            "selectionBasis": "first-feature-in-pass47-manifest-order; requires owner review"
+          },
+          "featureCount": 3,
+          "features": [
+            {
+              "featureId": "agent-marketplace",
+              "path": "/agent-marketplace",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "persona-marketplace",
+              "path": "/persona-marketplace",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "leaderboard",
+              "path": "/leaderboard",
+              "kind": "static-route"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "knowledge",
+      "label": "Knowledge",
+      "workspaceEntry": {
+        "path": "/knowledge",
+        "featureId": "knowledge",
+        "behavior": "existing-route-reference",
+        "approval": "proposed-not-approved"
+      },
+      "tabs": [
+        {
+          "id": "library",
+          "label": "База знаний",
+          "tabEntry": {
+            "path": "/knowledge",
+            "featureId": "knowledge",
+            "behavior": "open-existing-feature-route",
+            "approval": "proposed-not-approved",
+            "selectionBasis": "first-feature-in-pass47-manifest-order; requires owner review"
+          },
+          "featureCount": 6,
+          "features": [
+            {
+              "featureId": "knowledge",
+              "path": "/knowledge",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "wiki",
+              "path": "/wiki",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "wiki-brain",
+              "path": "/wiki-brain",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "knowledge-gap-discovery",
+              "path": "/knowledge-gap-discovery",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "provenance",
+              "path": "/provenance",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "tutorials",
+              "path": "/tutorials",
+              "kind": "static-route"
+            }
+          ]
+        },
+        {
+          "id": "graphs",
+          "label": "Графы знаний",
+          "tabEntry": {
+            "path": "/ai-graph-builder",
+            "featureId": "ai-graph-builder",
+            "behavior": "open-existing-feature-route",
+            "approval": "proposed-not-approved",
+            "selectionBasis": "first-feature-in-pass47-manifest-order; requires owner review"
+          },
+          "featureCount": 7,
+          "features": [
+            {
+              "featureId": "ai-graph-builder",
+              "path": "/ai-graph-builder",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "topic-graph",
+              "path": "/topic-graph",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "nav-graph",
+              "path": "/nav-graph",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "graph-studio",
+              "path": "/graph-studio",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "universal-graph",
+              "path": "/universal-graph",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "crystals",
+              "path": "/crystals",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "junctions",
+              "path": "/junctions",
+              "kind": "static-route"
+            }
+          ]
+        },
+        {
+          "id": "memory",
+          "label": "Память",
+          "tabEntry": {
+            "path": "/memory-center",
+            "featureId": "memory-center",
+            "behavior": "open-existing-feature-route",
+            "approval": "proposed-not-approved",
+            "selectionBasis": "first-feature-in-pass47-manifest-order; requires owner review"
+          },
+          "featureCount": 5,
+          "features": [
+            {
+              "featureId": "memory-center",
+              "path": "/memory-center",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "memory",
+              "path": "/memory",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "memory-palace",
+              "path": "/memory-palace",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "federated-memory",
+              "path": "/federated-memory",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "memory-export-import",
+              "path": "/memory-export-import",
+              "kind": "static-route"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "engineering",
+      "label": "Engineering",
+      "workspaceEntry": {
+        "path": "/project-os",
+        "featureId": "project-os",
+        "behavior": "existing-route-reference",
+        "approval": "proposed-not-approved"
+      },
+      "tabs": [
+        {
+          "id": "architecture",
+          "label": "Архитектура и проект",
+          "tabEntry": {
+            "path": "/project-os",
+            "featureId": "project-os",
+            "behavior": "open-existing-feature-route",
+            "approval": "proposed-not-approved",
+            "selectionBasis": "first-feature-in-pass47-manifest-order; requires owner review"
+          },
+          "featureCount": 8,
+          "features": [
+            {
+              "featureId": "project-os",
+              "path": "/project-os",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "dependency-map",
+              "path": "/dependency-map",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "architecture-map",
+              "path": "/architecture-map",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "service-registry",
+              "path": "/service-registry",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "topology-templates",
+              "path": "/topology-templates",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "arch-review",
+              "path": "/arch-review",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "contribution-graph",
+              "path": "/contribution-graph",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "component-registry",
+              "path": "/component-registry",
+              "kind": "component-passport"
+            }
+          ]
+        },
+        {
+          "id": "observability",
+          "label": "Наблюдаемость",
+          "tabEntry": {
+            "path": "/graph-workbench",
+            "featureId": "graph-workbench",
+            "behavior": "open-existing-feature-route",
+            "approval": "proposed-not-approved",
+            "selectionBasis": "first-feature-in-pass47-manifest-order; requires owner review"
+          },
+          "featureCount": 17,
+          "features": [
+            {
+              "featureId": "graph-workbench",
+              "path": "/graph-workbench",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "defect-map",
+              "path": "/defect-map",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "logs",
+              "path": "/logs",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "debugger",
+              "path": "/debugger",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "router-trace",
+              "path": "/router-trace",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "health",
+              "path": "/health",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "system-health",
+              "path": "/system-health",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "docs-health",
+              "path": "/docs-health",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "pressure",
+              "path": "/pressure",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "runtime-pressure",
+              "path": "/runtime-pressure",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "diagnostics",
+              "path": "/diagnostics",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "state-inspector",
+              "path": "/state-inspector",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "performance-profiler",
+              "path": "/performance-profiler",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "shadow",
+              "path": "/shadow",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "causal-debugger",
+              "path": "/causal-debugger",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "obs-gaps",
+              "path": "/obs-gaps",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "custom-metrics",
+              "path": "/custom-metrics",
+              "kind": "static-route"
+            }
+          ]
+        },
+        {
+          "id": "reliability",
+          "label": "Надёжность и SRE",
+          "tabEntry": {
+            "path": "/lenses",
+            "featureId": "lenses",
+            "behavior": "open-existing-feature-route",
+            "approval": "proposed-not-approved",
+            "selectionBasis": "first-feature-in-pass47-manifest-order; requires owner review"
+          },
+          "featureCount": 3,
+          "features": [
+            {
+              "featureId": "lenses",
+              "path": "/lenses",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "exceptions",
+              "path": "/exceptions",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "sre",
+              "path": "/sre",
+              "kind": "static-route"
+            }
+          ]
+        },
+        {
+          "id": "platform",
+          "label": "Платформа и расширения",
+          "tabEntry": {
+            "path": "/cache",
+            "featureId": "cache",
+            "behavior": "open-existing-feature-route",
+            "approval": "proposed-not-approved",
+            "selectionBasis": "first-feature-in-pass47-manifest-order; requires owner review"
+          },
+          "featureCount": 4,
+          "features": [
+            {
+              "featureId": "cache",
+              "path": "/cache",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "plugin-sdk",
+              "path": "/plugin-sdk",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "adapters",
+              "path": "/adapters",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "portability",
+              "path": "/portability",
+              "kind": "static-route"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "administration",
+      "label": "Administration",
+      "workspaceEntry": {
+        "path": "/keys",
+        "featureId": "keys",
+        "behavior": "existing-route-reference",
+        "approval": "proposed-not-approved"
+      },
+      "tabs": [
+        {
+          "id": "providers",
+          "label": "Провайдеры и модели",
+          "tabEntry": {
+            "path": "/keys",
+            "featureId": "keys",
+            "behavior": "open-existing-feature-route",
+            "approval": "proposed-not-approved",
+            "selectionBasis": "first-feature-in-pass47-manifest-order; requires owner review"
+          },
+          "featureCount": 15,
+          "features": [
+            {
+              "featureId": "keys",
+              "path": "/keys",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "google-studio",
+              "path": "/google-studio",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "google-cache",
+              "path": "/google-cache",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "pools",
+              "path": "/pools",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "groups",
+              "path": "/groups",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "key-notes",
+              "path": "/key-notes",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "rotations",
+              "path": "/rotations",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "smart-routing",
+              "path": "/smart-routing",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "routing",
+              "path": "/routing",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "provider-dashboard",
+              "path": "/provider-dashboard",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "model-explorer",
+              "path": "/model-explorer",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "provider-marketplace",
+              "path": "/provider-marketplace",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "groq-speed",
+              "path": "/groq-speed",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "nvidia-enterprise",
+              "path": "/nvidia-enterprise",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "openrouter",
+              "path": "/openrouter",
+              "kind": "static-route"
+            }
+          ]
+        },
+        {
+          "id": "usage",
+          "label": "Использование и расходы",
+          "tabEntry": {
+            "path": "/analytics",
+            "featureId": "analytics",
+            "behavior": "open-existing-feature-route",
+            "approval": "proposed-not-approved",
+            "selectionBasis": "first-feature-in-pass47-manifest-order; requires owner review"
+          },
+          "featureCount": 8,
+          "features": [
+            {
+              "featureId": "analytics",
+              "path": "/analytics",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "pricing",
+              "path": "/pricing",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "budget",
+              "path": "/budget",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "cost-analytics",
+              "path": "/cost-analytics",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "cost-optimization",
+              "path": "/cost-optimization",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "budget-alerts",
+              "path": "/budget-alerts",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "costs",
+              "path": "/costs",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "key-usage-analytics",
+              "path": "/key-usage-analytics",
+              "kind": "static-route"
+            }
+          ]
+        },
+        {
+          "id": "integrations",
+          "label": "Интеграции и плагины",
+          "tabEntry": {
+            "path": "/template-sharing",
+            "featureId": "template-sharing",
+            "behavior": "open-existing-feature-route",
+            "approval": "proposed-not-approved",
+            "selectionBasis": "first-feature-in-pass47-manifest-order; requires owner review"
+          },
+          "featureCount": 7,
+          "features": [
+            {
+              "featureId": "template-sharing",
+              "path": "/template-sharing",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "session-bindings",
+              "path": "/session-bindings",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "connectors",
+              "path": "/connectors",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "mcp",
+              "path": "/mcp",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "webhooks",
+              "path": "/webhooks",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "plugins",
+              "path": "/plugins",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "plugin-marketplace",
+              "path": "/plugin-marketplace",
+              "kind": "static-route"
+            }
+          ]
+        },
+        {
+          "id": "security",
+          "label": "Безопасность и управление",
+          "tabEntry": {
+            "path": "/guardians",
+            "featureId": "guardians",
+            "behavior": "open-existing-feature-route",
+            "approval": "proposed-not-approved",
+            "selectionBasis": "first-feature-in-pass47-manifest-order; requires owner review"
+          },
+          "featureCount": 8,
+          "features": [
+            {
+              "featureId": "guardians",
+              "path": "/guardians",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "policies",
+              "path": "/policies",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "policy-editor",
+              "path": "/policy-editor",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "audit",
+              "path": "/audit",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "governance",
+              "path": "/governance",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "guardrails",
+              "path": "/guardrails",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "security",
+              "path": "/security",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "approvals",
+              "path": "/approvals",
+              "kind": "static-route"
+            }
+          ]
+        },
+        {
+          "id": "settings",
+          "label": "Настройки и данные",
+          "tabEntry": {
+            "path": "/settings",
+            "featureId": "settings",
+            "behavior": "open-existing-feature-route",
+            "approval": "proposed-not-approved",
+            "selectionBasis": "first-feature-in-pass47-manifest-order; requires owner review"
+          },
+          "featureCount": 6,
+          "features": [
+            {
+              "featureId": "settings",
+              "path": "/settings",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "history",
+              "path": "/history",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "export-import",
+              "path": "/export-import",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "time-machine",
+              "path": "/time-machine",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "prompts",
+              "path": "/prompts",
+              "kind": "static-route"
+            },
+            {
+              "featureId": "prompt-versions",
+              "path": "/prompt-versions",
+              "kind": "static-route"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "invariants": [
+    "No new routes or synthetic overview pages are introduced.",
+    "No feature is removed, merged, renamed, or reassigned.",
+    "All 281 canonical feature IDs are retained exactly once.",
+    "The 58 techniques remain grouped under Cognitive Lab > Technique Library.",
+    "Tab destination candidates are proposals, not approved product decisions.",
+    "Workspace and tab selection must never construct paths from IDs.",
+    "UI navigation state is separate from chat/debate/project/task/agent execution sessions.",
+    "Search Center /search remains unapproved and absent.",
+    "Component Registry passport/detail routes remain catalogue context outside the 281 feature baseline.",
+    "Dynamic plugin routes remain outside the static 281-feature manifest."
+  ],
+  "acceptanceCriteria": [
+    "Workspace selection uses only an existing explicitly registered route.",
+    "Tab selection uses an explicit destination mapping, never a derived slug.",
+    "Direct deep links reconstruct the same active navigation context.",
+    "Back/Forward updates selected workspace, tab, and feature from route resolution.",
+    "Query and hash are preserved according to existing route compatibility.",
+    "No viewport change resets route or active context.",
+    "No implicit persistence of last workspace/tab/route is added.",
+    "No unsaved domain state is silently discarded by navigation shell.",
+    "All 281 canonical features remain reachable in the navigation manifest."
+  ],
+  "openDecisions": [
+    "Approve or change the six workspace entry destinations.",
+    "Approve or change the 28 tab destination candidates.",
+    "Decide whether selecting a workspace should always open its primary route or restore a last valid route in a later, separately designed preference layer.",
+    "Decide whether tabs are navigation destinations or grouping-only expanders where multiple tools exist.",
+    "Define unsaved-work guards per feature/domain, not in the generic navigation shell.",
+    "Approve implementation separately."
+  ],
+  "verification": {
+    "workspaces": 6,
+    "tabs": 28,
+    "features": 281,
+    "missing": 0,
+    "duplicateFeatureIds": 0,
+    "sourceCodeChanged": false,
+    "testsRun": false,
+    "buildRun": false,
+    "ciRun": false,
+    "browserE2eRun": false,
+    "documentationOnly": true
+  }
+}
