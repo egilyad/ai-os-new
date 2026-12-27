@@ -1,0 +1,77 @@
+{
+  "pass": 36,
+  "title": "Navigation State & History Contract",
+  "date": "2026-12-27",
+  "repository": "egilyad/ai-os-new",
+  "branch": "main",
+  "mode": "read-only audit and architecture specification",
+  "runtime_changes": false,
+  "layers": [
+    "Browser history",
+    "Navigation state",
+    "Workbench state",
+    "Domain lifecycle"
+  ],
+  "auditedFiles": [
+    "src/routes.tsx",
+    "src/route-registry-core.ts",
+    "src/plugin-panels.tsx",
+    "src/shared/utils/normalize-app-route.ts",
+    "src/stores/uiPreferencesStore.ts",
+    "src/kernel/services/session-manager-service.ts",
+    "src/hooks/useCommandPalette.ts",
+    "src/components/Common/Breadcrumbs.tsx",
+    "src/components/Layout/BottomNav.tsx",
+    "src/components/ChatDock/ChatDock.tsx",
+    "src/components/AppLayout.tsx",
+    "src/kernel/services/assistant/assistant-navigation-service.ts"
+  ],
+  "findings": {
+    "ordinaryNavigation": "useNavigate without replace adds history entries",
+    "redirects": "Navigate uses replace for compatibility redirects",
+    "breadcrumbs": "pathname heuristic; breadcrumb clicks use push navigation",
+    "routeNormalization": "only whitespace and leading slash normalization",
+    "uiPreferences": "Zustand localStorage v4; no active route or general Workbench tabs",
+    "domainSessions": "SessionManager owns chat/debate records; separate from UI sessions",
+    "chatDock": "component-local state, maximum five docks",
+    "assistantNavigation": "explicit UI confirmation required; timeout means not confirmed",
+    "mobileNavigation": "five fixed destinations; needs reconciliation with six workspaces",
+    "searchRoute": "/search not yet registered per prior route audit"
+  },
+  "invariants": [
+    "Browser history is not Workbench persistence",
+    "Workbench tab close never deletes domain data",
+    "Back/Forward re-resolves objects and permissions",
+    "Domain session stores remain authoritative",
+    "No secrets or content payloads in URLs",
+    "Assistant navigation succeeds only after UI confirmation"
+  ],
+  "recommendedHistoryPolicy": {
+    "workspaceOrFeature": "push",
+    "objectOpen": "push",
+    "legacyRedirect": "replace",
+    "canonicalization": "replace",
+    "searchTyping": "local state, no history entry per keystroke",
+    "searchFilters": "replace or local state, consistent policy",
+    "objectPreview": "push when independently addressable",
+    "existingWorkbenchTab": "focus existing tab; do not duplicate tab"
+  },
+  "recoveryOrder": [
+    "Current valid URL determines active view",
+    "Load Workbench tabs from dedicated Dexie repository",
+    "Activate matching saved tab or create route tab",
+    "Restore safe UI preferences and view context",
+    "Lazy-load active panel",
+    "Revalidate object, plugin, availability and permissions",
+    "Show recoverable unavailable state when unresolved"
+  ],
+  "testCriteria": 20,
+  "openDecisions": [
+    "Whether each Workbench tab switch creates browser history entry",
+    "Workspace switch restores last-active tab or workspace home",
+    "Whether per-tab scroll restoration belongs in v1",
+    "Manual versus automatic named WorkSessions",
+    "Cross-window conflict policy: CAS or last-write-wins with warning"
+  ],
+  "nextPass": "Pass37 — Navigation Lifecycle, Recovery & Multi-Window Consistency Contract"
+}
