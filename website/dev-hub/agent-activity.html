@@ -51,7 +51,7 @@ for(const s of stats){
  const el=document.createElement('article');el.className='agent';
  const state=s.agent.status||'planned';
  el.innerHTML='<div class="bar"><h2>'+esc(s.agent.name)+'</h2><span class="pill '+(state==='active'?'good':'wait')+'">'+esc(statusLabel[state]||state)+'</span></div>'+
- '<p><span class="pill">Inbox: '+s.inbox+'</span><span class="pill good">Принято: '+s.accepted+'</span><span class="pill">На проверке: '+s.review+'</span><span class="pill">Новое: '+s.new+'</span><span class="pill bad">Отклонено: '+s.rejected+'</span><span class="pill good">Vault: '+s.vault+'</span></p>'+
+ '<p><span class="pill">Вклад: '+s.contrib+'</span><span class="pill">Выполнено: '+s.completed+'</span><span class="pill">Проверено: '+s.verified+'</span><span class="pill">Inbox: '+s.inbox+'</span><span class="pill good">Принято: '+s.accepted+'</span><span class="pill">На проверке: '+s.review+'</span><span class="pill">Новое: '+s.new+'</span><span class="pill bad">Отклонено: '+s.rejected+'</span><span class="pill good">Vault: '+s.vault+'</span></p>'+
  '<small>Статус интеграции не выводится из количества материалов.</small>';
  host.append(el);
 }
