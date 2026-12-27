@@ -1231,6 +1231,81 @@
           "note": "Вложение импортировано в Research и Inbox; автоматического принятия нет."
         }
       ]
+    },
+    "docs/research/sources/email-import-2026-12/cognitive-specs/Knowledge_Gap_Discovery_and_Enriched_Knowledge_Engineering_Spec_2026-12-17.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive completeness pass",
+      "lifecycleNote": "Полный текст self-sent письма сохранён как историческая инженерная спецификация. Предложения и точки интеграции требуют сверки с текущим кодом; не считать реализацией.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive completeness pass",
+          "note": "Документ импортирован в Research и сгруппирован в Inbox; автоматического принятия нет."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/stochastic-search/Stochastic_Exclusion_Search_Research_and_Spec_2026-12-17.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive completeness pass",
+      "lifecycleNote": "Полный текст self-sent письма сохранён как историческая инженерная спецификация. Предложения и точки интеграции требуют сверки с текущим кодом; не считать реализацией.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive completeness pass",
+          "note": "Документ импортирован в Research и сгруппирован в Inbox; автоматического принятия нет."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/cognitive-specs/Failure_Mode_Catalog_Engineering_Spec_2026-12-22.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive completeness pass",
+      "lifecycleNote": "Полный текст self-sent письма сохранён как историческая инженерная спецификация. Предложения и точки интеграции требуют сверки с текущим кодом; не считать реализацией.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive completeness pass",
+          "note": "Документ импортирован в Research и сгруппирован в Inbox; автоматического принятия нет."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/browser/Internal_Browser_Agent_Engineering_Spec_2026-12-21.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive completeness pass",
+      "lifecycleNote": "Полный текст self-sent письма сохранён как историческая инженерная спецификация. Предложения и точки интеграции требуют сверки с текущим кодом; не считать реализацией.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive completeness pass",
+          "note": "Документ импортирован в Research и сгруппирован в Inbox; автоматического принятия нет."
+        }
+      ]
+    },
+    "website/dev-hub/inbox/email-2026-12-27-cognitive-specs-batch.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive completeness pass",
+      "lifecycleNote": "Полный текст self-sent письма сохранён как историческая инженерная спецификация. Предложения и точки интеграции требуют сверки с текущим кодом; не считать реализацией.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive completeness pass",
+          "note": "Документ импортирован в Research и сгруппирован в Inbox; автоматического принятия нет."
+        }
+      ]
     }
   }
 }
