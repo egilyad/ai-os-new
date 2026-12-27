@@ -76,7 +76,7 @@ html,body{max-width:100%;overflow-x:clip}
 <div class="stat"><div class="statlabel">Основная ветка</div><div class="statnum">main</div><div class="statnote" id="branchsha">Проверка GitHub…</div></div>
 <div class="stat"><div class="statlabel">Открытые задачи</div><div class="statnum" id="issues">—</div><div class="statnote">GitHub Issues</div></div>
 <div class="stat"><div class="statlabel">Открытые PR</div><div class="statnum" id="prs">—</div><div class="statnote">Pull requests</div></div>
-<div class="stat"><div class="statlabel">Последний CI</div><div class="statnum" id="ci">—</div><div class="statnote" id="ciinfo">GitHub Actions</div></div>
+<div class="stat"><div class="statlabel">CI для HEAD main</div><div class="statnum" id="ci">—</div><div class="statnote" id="ciinfo">GitHub Actions</div></div>
 </div>
 <div class="sectionhead"><h2>Разделы рабочей среды</h2><span>Открытая карта проекта</span></div>
 <div class="tiles">
@@ -121,7 +121,7 @@ const jobs=[
 ['branch',()=>get('/branches/main'),v=>{el('branchsha').textContent='HEAD '+short(v.commit.sha)},()=>{el('branchsha').textContent='Статус недоступен'}],
 ['issues',()=>get('/issues?state=open&per_page=100'),v=>{const n=v.filter(x=>!x.pull_request).length;el('issues').textContent=v.length===100?n+'+':n},()=>{el('issues').textContent='—'}],
 ['prs',()=>get('/pulls?state=open&per_page=100'),v=>{el('prs').textContent=v.length===100?'100+':v.length},()=>{el('prs').textContent='—'}],
-['ci',()=>get('/actions/runs?branch=main&per_page=1'),v=>{const r=v.workflow_runs?.[0];el('ci').textContent=r?(r.status!=='completed'?'RUN':r.conclusion==='success'?'PASS':r.conclusion==='failure'?'FAIL':'—'):'—';el('ciinfo').textContent=r?r.name+' · '+ago(r.updated_at):'Нет доступных запусков'},()=>{el('ci').textContent='—';el('ciinfo').textContent='Статус недоступен'}],
+['ci',async()=>{const b=await get('/branches/main');return get('/actions/runs?branch=main&head_sha='+encodeURIComponent(b.commit.sha)+'&per_page=100')},v=>{const runs=v.workflow_runs||[];const latest=new Map();for(const r of runs){if(!latest.has(r.workflow_id))latest.set(r.workflow_id,r)}const a=[...latest.values()];const failed=a.filter(r=>['failure','timed_out','action_required','startup_failure'].includes(r.conclusion)).length;const pending=a.filter(r=>r.status!=='completed').length;const passed=a.filter(r=>r.conclusion==='success').length;el('ci').textContent=failed?'FAIL':pending?'RUN':a.length&&passed===a.length?'PASS':'—';el('ciinfo').textContent=a.length?passed+' OK · '+pending+' в работе · '+failed+' ошибок'+(v.total_count>100?' · частично':''):'Нет запусков для HEAD main'},()=>{el('ci').textContent='—';el('ciinfo').textContent='Статус недоступен'}],
 ['commits',()=>get('/commits?sha=main&per_page=5'),v=>{el('feed').innerHTML=v.map(c=>'<div class="feeditem"><i data-lucide="git-commit-horizontal"></i><div>'+escapeHtml(c.commit.message.split('\\n')[0])+'<small>'+short(c.sha)+' · '+ago(c.commit.author.date)+'</small></div></div>').join('');if(window.lucide)lucide.createIcons()},()=>{el('feed').textContent='История временно недоступна'}]
 ];
 let failed=0;
