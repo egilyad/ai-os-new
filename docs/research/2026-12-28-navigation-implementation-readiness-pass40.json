@@ -1,0 +1,214 @@
+{
+  "pass": 40,
+  "title": "Navigation Implementation Readiness & Approval Matrix",
+  "date": "2026-12-28",
+  "repository": "egilyad/ai-os-new",
+  "branch": "main",
+  "status": "readiness-planning-read-only",
+  "runtimeChanges": false,
+  "ciOrE2ERun": false,
+  "currentFacts": {
+    "workspaces": 6,
+    "tabs": 28,
+    "canonicalFeatures": 281,
+    "panelMappings": 290,
+    "componentPassports": 8,
+    "existingRouteE2E": 23,
+    "searchRouteRegistered": false,
+    "genericWorkbenchFound": false,
+    "uiPreferencesStore": "Zustand localStorage version 4",
+    "dexieSchema": "centralized DEXIE_VERSION_DEFS; recheck latest version before implementation",
+    "pluginNavigation": "dynamic PluginHost panel projection"
+  },
+  "workPackages": [
+    {
+      "id": "WP-00",
+      "name": "Baseline and manifest freeze",
+      "status": "documented; revalidation needed",
+      "risk": "low",
+      "dependsOn": [],
+      "gate": "reproducible 281-feature and route/panel/plugin/passport inventory"
+    },
+    {
+      "id": "WP-01",
+      "name": "Read-only Feature Descriptor projection",
+      "status": "candidate for first approval",
+      "risk": "low",
+      "dependsOn": [
+        "WP-00"
+      ],
+      "touchpoints": [
+        "src/types/routing",
+        "src/route-registry.tsx",
+        "src/route-registry-core.ts",
+        "src/route-registry-system.ts",
+        "src/route-registry-content.ts",
+        "src/route-imports.ts"
+      ],
+      "gate": "deterministic read-only projection; no UI change"
+    },
+    {
+      "id": "WP-02",
+      "name": "Route and compatibility resolver",
+      "status": "specified; blocked",
+      "risk": "medium",
+      "dependsOn": [
+        "WP-01"
+      ],
+      "touchpoints": [
+        "src/routes.tsx",
+        "src/shared/utils/normalize-app-route.ts",
+        "src/route-registry.tsx",
+        "plugin route module",
+        "Breadcrumbs",
+        "route tests"
+      ],
+      "gate": "all old URLs resolve to intended feature/panel"
+    },
+    {
+      "id": "WP-03",
+      "name": "Six-workspace shell prototype",
+      "status": "design ready; blocked",
+      "risk": "high",
+      "dependsOn": [
+        "WP-01",
+        "WP-02"
+      ],
+      "touchpoints": [
+        "src/components/AppLayout.tsx",
+        "Sidebar components",
+        "src/components/Layout/BottomNav.tsx",
+        "src/components/Layout/ResponsiveShell.tsx",
+        "i18n",
+        "styles"
+      ],
+      "gate": "six workspaces/28 tabs, feature flag and old shell fallback"
+    },
+    {
+      "id": "WP-04",
+      "name": "Search Center global utility",
+      "status": "architecture ready; approval and security prerequisites",
+      "risk": "high",
+      "dependsOn": [
+        "WP-01",
+        "WP-02"
+      ],
+      "touchpoints": [
+        "src/routes.tsx",
+        "src/components/AppLayout.tsx",
+        "CommandPalette",
+        "src/components/MessageSearchPanel.tsx",
+        "search adapters"
+      ],
+      "gate": "permission-safe /search; no raw query URL by default"
+    },
+    {
+      "id": "WP-05",
+      "name": "Workbench tabs and WorkSessions",
+      "status": "not implemented in audited paths",
+      "risk": "high",
+      "dependsOn": [
+        "WP-01",
+        "WP-03"
+      ],
+      "touchpoints": [
+        "new typed contracts/repository",
+        "src/kernel/services/dexie/schema-versions.ts",
+        "database registration",
+        "CrossTabStateSync",
+        "shell tab rail"
+      ],
+      "gate": "additive migration, CAS recovery, no domain data mutation"
+    },
+    {
+      "id": "WP-06",
+      "name": "Navigation diagnostics and observability",
+      "status": "contract defined; nav diagnostics absent",
+      "risk": "medium",
+      "dependsOn": [
+        "WP-01",
+        "WP-02"
+      ],
+      "touchpoints": [
+        "diagnostic contracts/state",
+        "logger/event bus",
+        "route resolver",
+        "ErrorBoundary",
+        "E2E report"
+      ],
+      "gate": "redacted metrics with separate denominators"
+    },
+    {
+      "id": "WP-07",
+      "name": "QA expansion and CI integration",
+      "status": "23-route E2E spine exists",
+      "risk": "high",
+      "dependsOn": [
+        "WP-01",
+        "WP-02",
+        "WP-03",
+        "WP-04",
+        "WP-05",
+        "WP-06"
+      ],
+      "touchpoints": [
+        "e2e/routes-a-flow.spec.ts",
+        "e2e/routes-b-flow.spec.ts",
+        "e2e/playwright.config.ts",
+        "Vitest config",
+        "registry tests"
+      ],
+      "gate": "deterministic contract and route tests; Wiki sync outside code CI"
+    },
+    {
+      "id": "WP-08",
+      "name": "Controlled activation and rollback",
+      "status": "blocked",
+      "risk": "high",
+      "dependsOn": [
+        "WP-01",
+        "WP-02",
+        "WP-03",
+        "WP-04",
+        "WP-05",
+        "WP-06",
+        "WP-07"
+      ],
+      "gate": "successful rollback drill and observation window"
+    },
+    {
+      "id": "WP-09",
+      "name": "Legacy retirement",
+      "status": "not ready; separate approval",
+      "risk": "critical",
+      "dependsOn": [
+        "WP-08"
+      ],
+      "gate": "zero lost features/routes and explicit removal approval"
+    }
+  ],
+  "pendingApprovals": [
+    "Project canonical owner Engineering while projects remains Workspace surface",
+    "ProjectTask/ProjectRun remain source-domain-owned",
+    "Plugin fallback owner Administration/Integrations & Plugins",
+    "Search Center /search as global utility",
+    "WorkSession autosave/checkpoint semantics and local-only v1",
+    "Workspace switch last-active tab vs home",
+    "Desktop/mobile composition",
+    "Alerts/approvals and assistant dock placement",
+    "Diagnostics placement/history and E2E/CI split",
+    "Explicit approval for WP-01 implementation"
+  ],
+  "prohibitedWithoutSeparateApproval": [
+    "Shell/sidebar/BottomNav change",
+    "Route or feature ID rename/removal",
+    "Workbench/Dexie schema change",
+    "Search Center route activation",
+    "Plugin lifecycle/registration change",
+    "Domain ownership migration",
+    "CI/Wiki policy change",
+    "Default navigation switch",
+    "Legacy route retirement"
+  ],
+  "nextPass": "Pass41 — Descriptor Contract Finalization & Baseline Revalidation"
+}
