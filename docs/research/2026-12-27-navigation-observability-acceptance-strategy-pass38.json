@@ -1,0 +1,81 @@
+{
+  "pass": 38,
+  "title": "Navigation Observability, Diagnostics & Acceptance Test Strategy",
+  "date": "2026-12-27",
+  "repository": "egilyad/ai-os-new",
+  "branch": "main",
+  "mode": "read-only audit and architecture specification",
+  "runtime_changes": false,
+  "auditedFiles": [
+    "src/route-registry-core.ts",
+    "src/route-registry-system.ts",
+    "src/route-registry-content.ts",
+    "src/route-registry.tsx",
+    "src/component-registry/validation.ts",
+    "src/component-registry/registry.ts",
+    "src/component-registry/selectors.ts",
+    "src/component-registry/navigation.test.ts",
+    "src/kernel/services/assistant/assistant-navigation-service.test.ts",
+    "e2e/routes-a-flow.spec.ts",
+    "e2e/routes-b-flow.spec.ts",
+    "e2e/playwright.config.ts",
+    "vitest.config.ts",
+    "src/kernel/contracts/diagnostic-service.ts",
+    "src/kernel/state/diagnostic-state.ts"
+  ],
+  "currentState": {
+    "staticNavigationSections": [
+      "CORE_SECTIONS",
+      "SYSTEM_SECTIONS",
+      "CONTENT_SECTIONS",
+      "COMPONENT_PASSPORT_SECTION"
+    ],
+    "pluginNavigation": "getPluginNavSections reads pluginHost.listPanels and emits plugin:<panelId>",
+    "duplicateHandling": "DEV static ID guard plus runtime filtering of duplicate IDs/paths",
+    "passportValidation": [
+      "KEY_ID_MISMATCH",
+      "EMPTY_REQUIRED_FIELD",
+      "DUPLICATE_DOCUMENT_ID",
+      "SELF_RELATION",
+      "UNKNOWN_RELATION_TARGET",
+      "INVALID_DATE"
+    ],
+    "routeSpineE2E": 23,
+    "e2eAssertion": "no Panel-not-found marker and body text length > 300",
+    "vitest": "jsdom; src/**/*.test.ts(x); coverage limited to selected directories",
+    "diagnosticScopes": [
+      "system",
+      "session",
+      "provider"
+    ],
+    "navigationDiagnosticsContract": false,
+    "searchRoute": "not registered per prior audit",
+    "workbenchDiagnostics": "not implemented"
+  },
+  "denominators": {
+    "canonicalFeatures": 281,
+    "uniquePanelMappings": 290,
+    "componentPassports": 8,
+    "dynamicPlugins": "runtime-dependent; separately counted",
+    "routes": "canonical paths, aliases, redirects, nested and legacy routes separately",
+    "objectResolvers": "only object-backed destinations"
+  },
+  "diagnosticLevels": [
+    "L0 static contract",
+    "L1 unit/contract",
+    "L2 integration",
+    "L3 browser E2E",
+    "L4 multi-window E2E",
+    "L5 redacted operational telemetry"
+  ],
+  "testCriteria": 18,
+  "acceptanceCriteria": 12,
+  "nextPass": "Pass39 — Six-Workspace Navigation Rollout, Migration & Reversibility Plan",
+  "openDecisions": [
+    "Navigation Diagnostics placement: Engineering/Observability recommended",
+    "Bounded local diagnostic history vs latest snapshot",
+    "PR versus nightly route E2E split",
+    "Plugin fixture failure gating policy",
+    "Evidence freshness thresholds"
+  ]
+}
