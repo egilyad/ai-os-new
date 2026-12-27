@@ -15,14 +15,15 @@
     "byRendererKind": {
       "special-root": 1,
       "panel-map": 222,
-      "missing": 58
+      "generated-technique": 58
     },
     "explicitPanelMapKeys": 232,
-    "techniquePanelMappings": 0,
-    "uniquePanelMappings": 232,
-    "canonicalRowsWithoutOrdinaryPanelKey": 59,
+    "techniquePanelMappings": 58,
+    "uniquePanelMappings": 290,
+    "canonicalRowsWithoutOrdinaryPanelKey": 1,
     "componentIdMetadataRows": 8,
     "actualComponentIdFallbackRows": 0,
+    "missingRendererRows": 0,
     "canonicalPathCollisions": 0,
     "passportDetailRoutes": 8,
     "extraPanelKeysOutsideInventory": 10
@@ -2920,12 +2921,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/cross-examination",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "cross-examination",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "delta-focusing",
@@ -2933,12 +2934,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/delta-focusing",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "delta-focusing",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "vulnerability-targeting",
@@ -2946,12 +2947,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/vulnerability-targeting",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "vulnerability-targeting",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "agreement-anchoring",
@@ -2959,12 +2960,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/agreement-anchoring",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "agreement-anchoring",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "graph-minimax",
@@ -2972,12 +2973,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/graph-minimax",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "graph-minimax",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "burden-of-proof",
@@ -2985,12 +2986,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/burden-of-proof",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "burden-of-proof",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "consistency-check",
@@ -2998,12 +2999,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/consistency-check",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "consistency-check",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "credibility-scoring",
@@ -3011,12 +3012,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/credibility-scoring",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "credibility-scoring",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "causal-graph",
@@ -3024,12 +3025,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/causal-graph",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "causal-graph",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "pre-publish-critic",
@@ -3037,12 +3038,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/pre-publish-critic",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "pre-publish-critic",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "fact-checking",
@@ -3050,12 +3051,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/fact-checking",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "fact-checking",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "epistemic-calibration",
@@ -3063,12 +3064,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/epistemic-calibration",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "epistemic-calibration",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "socratic-pivot",
@@ -3076,12 +3077,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/socratic-pivot",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "socratic-pivot",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "concession-engine",
@@ -3089,12 +3090,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/concession-engine",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "concession-engine",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "bayesian-judges",
@@ -3102,12 +3103,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/bayesian-judges",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "bayesian-judges",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "dpo-sampler",
@@ -3115,12 +3116,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/dpo-sampler",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "dpo-sampler",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "critic",
@@ -3128,12 +3129,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/critic",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "critic",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "pivot",
@@ -3141,12 +3142,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/pivot",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "pivot",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "concession",
@@ -3154,12 +3155,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/concession",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "concession",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "triangulation",
@@ -3167,12 +3168,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/triangulation",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "triangulation",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "empathy",
@@ -3180,12 +3181,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/empathy",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "empathy",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "heat",
@@ -3193,12 +3194,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/heat",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "heat",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "sentinel",
@@ -3206,12 +3207,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/sentinel",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "sentinel",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "redundancy",
@@ -3219,12 +3220,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/redundancy",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "redundancy",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "replay",
@@ -3232,12 +3233,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/replay",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "replay",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "enthymeme",
@@ -3245,12 +3246,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/enthymeme",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "enthymeme",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "multi-hop",
@@ -3258,12 +3259,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/multi-hop",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "multi-hop",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "bias-exploit",
@@ -3271,12 +3272,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/bias-exploit",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "bias-exploit",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "interrupt",
@@ -3284,12 +3285,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/interrupt",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "interrupt",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "frame",
@@ -3297,12 +3298,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/frame",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "frame",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "rhetorical-device",
@@ -3310,12 +3311,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/rhetorical-device",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "rhetorical-device",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "narrative-arc",
@@ -3323,12 +3324,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/narrative-arc",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "narrative-arc",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "abstraction-ladder",
@@ -3336,12 +3337,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/abstraction-ladder",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "abstraction-ladder",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "role-reversal",
@@ -3349,12 +3350,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/role-reversal",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "role-reversal",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "fog-of-war",
@@ -3362,12 +3363,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/fog-of-war",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "fog-of-war",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "evidence-revelation",
@@ -3375,12 +3376,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/evidence-revelation",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "evidence-revelation",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "humor",
@@ -3388,12 +3389,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/humor",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "humor",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "status-dynamics",
@@ -3401,12 +3402,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/status-dynamics",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "status-dynamics",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "style-matching",
@@ -3414,12 +3415,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/style-matching",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "style-matching",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "dynamic-persona",
@@ -3427,12 +3428,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/dynamic-persona",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "dynamic-persona",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "strategist",
@@ -3440,12 +3441,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/strategist",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "strategist",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "whisper-channels",
@@ -3453,12 +3454,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/whisper-channels",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "whisper-channels",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "alliance",
@@ -3466,12 +3467,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/alliance",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "alliance",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "prediction-market",
@@ -3479,12 +3480,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/prediction-market",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "prediction-market",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "rtom",
@@ -3492,12 +3493,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/rtom",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "rtom",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "strategy-fingerprint",
@@ -3505,12 +3506,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/strategy-fingerprint",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "strategy-fingerprint",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "objection-anticipation",
@@ -3518,12 +3519,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/objection-anticipation",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "objection-anticipation",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "evidence-triangulation",
@@ -3531,12 +3532,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/evidence-triangulation",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "evidence-triangulation",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "hegelian-synthesis",
@@ -3544,12 +3545,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/hegelian-synthesis",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "hegelian-synthesis",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "uncertainty-propagation",
@@ -3557,12 +3558,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/uncertainty-propagation",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "uncertainty-propagation",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "rhetoric-safety",
@@ -3570,12 +3571,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/rhetoric-safety",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "rhetoric-safety",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "blind-evaluation",
@@ -3583,12 +3584,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/blind-evaluation",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "blind-evaluation",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "bidding-time",
@@ -3596,12 +3597,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/bidding-time",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "bidding-time",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "adaptive-order",
@@ -3609,12 +3610,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/adaptive-order",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "adaptive-order",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "executable-evidence",
@@ -3622,12 +3623,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/executable-evidence",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "executable-evidence",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "hidden-incentives",
@@ -3635,12 +3636,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/hidden-incentives",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "hidden-incentives",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "semantic-blending",
@@ -3648,12 +3649,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/semantic-blending",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "semantic-blending",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "judge-deliberation",
@@ -3661,12 +3662,12 @@
       "workspaceId": "cognitive-lab",
       "groupId": "techniques",
       "canonicalPath": "/judge-deliberation",
-      "rendererKind": "missing",
-      "panelKey": null,
-      "panelExport": null,
+      "rendererKind": "generated-technique",
+      "panelKey": "judge-deliberation",
+      "panelExport": "lazyTechnique(...) in TECHNIQUE_PANEL_COMPONENTS",
       "componentId": null,
-      "routeStatus": "not-registered",
-      "panelResolution": "AppRoutes filter"
+      "routeStatus": "registered-primary-route",
+      "panelResolution": "technique-map"
     },
     {
       "featureId": "component-registry",
@@ -3794,52 +3795,52 @@
     {
       "panelKey": "component-stochastic-exclusion-search",
       "panelExport": "StochasticExclusionSearchPanelLazy",
-      "reason": "extra panel key outside canonical 281 inventory"
+      "reason": "outside canonical 281 inventory"
     },
     {
       "panelKey": "component-role-stochastic-search",
       "panelExport": "RoleStochasticSearchPanelLazy",
-      "reason": "extra panel key outside canonical 281 inventory"
+      "reason": "outside canonical 281 inventory"
     },
     {
       "panelKey": "component-concept-blending",
       "panelExport": "ConceptBlenderPanelLazy",
-      "reason": "extra panel key outside canonical 281 inventory"
+      "reason": "outside canonical 281 inventory"
     },
     {
       "panelKey": "component-knowledge-gap-discovery",
       "panelExport": "KnowledgeGapDiscoveryPanelLazy",
-      "reason": "extra panel key outside canonical 281 inventory"
+      "reason": "outside canonical 281 inventory"
     },
     {
       "panelKey": "component-topic-research-system",
       "panelExport": "TopicResearchPanelLazy",
-      "reason": "extra panel key outside canonical 281 inventory"
+      "reason": "outside canonical 281 inventory"
     },
     {
       "panelKey": "component-agent-presence-system",
       "panelExport": "PresencePanelLazy",
-      "reason": "extra panel key outside canonical 281 inventory"
+      "reason": "outside canonical 281 inventory"
     },
     {
       "panelKey": "component-ai-graph-builder",
       "panelExport": "AIGraphBuilderPanelLazy",
-      "reason": "extra panel key outside canonical 281 inventory"
+      "reason": "outside canonical 281 inventory"
     },
     {
       "panelKey": "model-distillation",
       "panelExport": "DistillationPanelLazy",
-      "reason": "extra panel key outside canonical 281 inventory"
+      "reason": "outside canonical 281 inventory"
     },
     {
       "panelKey": "health-sla",
       "panelExport": "HealthSlaPanelLazy",
-      "reason": "extra panel key outside canonical 281 inventory"
+      "reason": "outside canonical 281 inventory"
     },
     {
       "panelKey": "deploy",
       "panelExport": "DeployPanelLazy",
-      "reason": "extra panel key outside canonical 281 inventory"
+      "reason": "outside canonical 281 inventory"
     }
   ],
   "rendererRules": {
