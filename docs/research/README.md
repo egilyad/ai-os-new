@@ -184,3 +184,12 @@
 - [SuperAgents_OS_SaaS_Feasibility_Report_EN.pdf](attachments/SuperAgents_OS_SaaS_Feasibility_Report_EN.pdf)
 - [Разделение_SuperAgents_OS_на_проекты.docx](attachments/Разделение_SuperAgents_OS_на_проекты.docx)
 - [Разделение_SuperAgents_OS_на_проекты.pdf](attachments/Разделение_SuperAgents_OS_на_проекты.pdf)
+
+
+## Self-sent email archive import — 27 December 2026
+
+The curated import of 70 self-sent Gmail threads from the previous 30 days is indexed in [Self-sent email archive import and deduplication index](sources/email-import-2026-12/Self_Sent_Email_Archive_Import_Index_2026-12-27.md).
+
+The source materials are grouped under [sources/email-import-2026-12/](sources/email-import-2026-12/). This batch adds cognitive-component specifications and research, Android/desktop agent references, Muse and Big AGI research, project audits, and archived implementation packages. Exact duplicate attachments and material already present in the existing 90-document research library were not copied again.
+
+All 59 new source documents have Document Status = `analyzing`. The six corresponding Knowledge Inbox cards remain `review`; no material was automatically accepted into Knowledge Vault. Historical claims and branch/commit references are not current-state assertions.
