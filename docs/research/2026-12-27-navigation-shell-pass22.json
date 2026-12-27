@@ -1,0 +1,339 @@
+{
+  "schemaVersion": 1,
+  "manifestId": "superagents-navigation-shell-pass22",
+  "date": "2026-12-27",
+  "status": "proposed-shell-spec-no-runtime-changes",
+  "basedOn": "docs/research/2026-12-27-navigation-six-workspace-layout-pass21.json",
+  "layers": [
+    {
+      "id": "global",
+      "name": "Global shell",
+      "contains": [
+        "Six-workspace switcher",
+        "Global search / command palette",
+        "Current context and breadcrumbs",
+        "Notifications/alerts",
+        "Approvals when required",
+        "Assistant dock",
+        "Help and keyboard shortcuts"
+      ],
+      "rule": "Global elements persist across workspace changes; only workspace context changes."
+    },
+    {
+      "id": "workspace",
+      "name": "Workspace navigation",
+      "contains": [
+        "Workspace home",
+        "Workspace-local tabs",
+        "Tab overflow/scroll on narrow screens"
+      ],
+      "rule": "Only one active workspace; its tab rail contains only the tabs declared in pass21."
+    },
+    {
+      "id": "feature",
+      "name": "Feature surface",
+      "contains": [
+        "Existing panel",
+        "Feature-local actions and state",
+        "Contextual links to shared objects"
+      ],
+      "rule": "Existing feature routes remain canonical and deep links continue to work."
+    }
+  ],
+  "persistentElements": [
+    {
+      "id": "workspace-switcher",
+      "desktop": "Six compact icon+label destinations in the primary sidebar.",
+      "mobile": "Compact switcher in top app bar or drawer; mobile bottom navigation must not expose an unrelated fixed five-item product menu.",
+      "activeState": "Highlight exactly one workspace; active state is derived from canonical route metadata, not only first URL segment."
+    },
+    {
+      "id": "global-search",
+      "desktop": "Always reachable from header; shortcut Ctrl/Cmd+K.",
+      "mobile": "Search icon/button in top bar; opens full-screen search.",
+      "scope": "Feature names/IDs, workspace and tab, agents, documents, saved knowledge, tasks/runs, sessions, and available plugin panels.",
+      "result": "Show title, type, canonical workspace/tab, truthful status and destination. Search must not expose secret values."
+    },
+    {
+      "id": "breadcrumbs",
+      "desktop": "Workspace > tab > feature, with parent links.",
+      "mobile": "Compact workspace/tab context and back affordance; full path available in overflow.",
+      "rule": "Use route metadata; do not infer all ancestry from pathname segments."
+    },
+    {
+      "id": "alerts",
+      "desktop": "Global alert center with severity and source context.",
+      "mobile": "Compact indicator and full-screen alert list.",
+      "rule": "Only actionable alerts; persistent alerts link to canonical feature."
+    },
+    {
+      "id": "approvals",
+      "desktop": "Approval layer appears only when action requires approval.",
+      "mobile": "Same semantic flow, touch-friendly controls.",
+      "rule": "Do not silently downgrade approval requirements on mobile."
+    },
+    {
+      "id": "assistant-dock",
+      "desktop": "Persistent collapsible dock, contextual to active route.",
+      "mobile": "Collapsed launcher; expands into a full-screen sheet.",
+      "rule": "Assistant context may know current route, but screen content is not automatically sent as sensitive data."
+    },
+    {
+      "id": "help",
+      "desktop": "Keyboard shortcuts and contextual help.",
+      "mobile": "Accessible help entry in overflow menu.",
+      "rule": "No new top-level navigation destination."
+    }
+  ],
+  "workspaceHomes": [
+    {
+      "workspace": "workspace",
+      "route": "/",
+      "existingFeature": "dashboard",
+      "purpose": "Общий операционный обзор активной работы.",
+      "sections": [
+        "Current focus: active project/session/task",
+        "My tasks and recent runs",
+        "Recent conversations and quick resume",
+        "Pinned tools and files",
+        "System alerts only when actionable"
+      ],
+      "primaryActions": [
+        "Продолжить сессию",
+        "Создать задачу",
+        "Открыть проект",
+        "Открыть ассистента"
+      ],
+      "avoid": [
+        "Не дублировать полный список всех 281 функций",
+        "Не превращать обзор в системную панель администратора"
+      ]
+    },
+    {
+      "workspace": "cognitive-lab",
+      "route": "/synthesis",
+      "existingFeature": "synthesis",
+      "purpose": "Вход в когнитивную работу: начать эксперимент или продолжить исследование.",
+      "sections": [
+        "Continue experiment/research",
+        "Start debate or synthesis",
+        "Recent hypotheses and findings",
+        "Evaluation and technique shortcuts",
+        "Research-to-Knowledge handoff"
+      ],
+      "primaryActions": [
+        "Новый эксперимент",
+        "Новые дебаты",
+        "Продолжить исследование",
+        "Сохранить результат в Knowledge"
+      ],
+      "avoid": [
+        "Не выводить все 58 техник на домашний экран",
+        "Не смешивать результаты исследований с постоянной базой знаний"
+      ]
+    },
+    {
+      "workspace": "agents",
+      "route": "/agents",
+      "existingFeature": "agents",
+      "purpose": "Обзор каталога и состояния агентной экосистемы.",
+      "sections": [
+        "Agent directory and favorites",
+        "Running/available/paused agents",
+        "Roles and personas",
+        "Teams and fleet activity",
+        "Recent agent runs (link to Workspace task/run)"
+      ],
+      "primaryActions": [
+        "Открыть агента",
+        "Выбрать роль",
+        "Создать команду",
+        "Посмотреть активность"
+      ],
+      "avoid": [
+        "Не превращать home в отдельную панель задач; канонические задачи остаются в Workspace"
+      ]
+    },
+    {
+      "workspace": "knowledge",
+      "route": "/knowledge",
+      "existingFeature": "knowledge",
+      "purpose": "Найти, открыть и пополнить устойчивые знания.",
+      "sections": [
+        "Recent and pinned knowledge objects",
+        "Collections and knowledge sources",
+        "Graph entry points",
+        "Memory status and retrieval",
+        "Recently saved research artifacts"
+      ],
+      "primaryActions": [
+        "Найти знание",
+        "Добавить материал",
+        "Открыть граф",
+        "Открыть память"
+      ],
+      "avoid": [
+        "Не дублировать инструменты графового редактирования на home",
+        "Не выдавать transient chat за проверенное знание"
+      ]
+    },
+    {
+      "workspace": "engineering",
+      "route": "/project-os",
+      "existingFeature": "project-os",
+      "purpose": "Обзор состояния самой системы и инженерной работы.",
+      "sections": [
+        "Project/repository overview",
+        "Build and test status when data exists",
+        "Runtime health and alerts",
+        "Recent diagnostics/traces",
+        "Architecture and component registry shortcuts"
+      ],
+      "primaryActions": [
+        "Открыть архитектуру",
+        "Открыть диагностику",
+        "Посмотреть изменения",
+        "Открыть Component Registry"
+      ],
+      "avoid": [
+        "Не показывать зелёный статус без фактических данных",
+        "Не смешивать engineering health с provider billing"
+      ]
+    },
+    {
+      "workspace": "administration",
+      "route": "/keys",
+      "existingFeature": "keys",
+      "purpose": "Состояние конфигурации провайдеров, безопасности и расходов.",
+      "sections": [
+        "Provider connection/configuration status",
+        "Credential health without exposing secrets",
+        "Usage and cost summary",
+        "Pending approvals and policy alerts",
+        "Integration/plugin status"
+      ],
+      "primaryActions": [
+        "Проверить провайдеры",
+        "Открыть расходы",
+        "Управлять интеграциями",
+        "Проверить approvals"
+      ],
+      "avoid": [
+        "Не показывать секреты и полные API keys",
+        "Не копировать runtime traces из Engineering"
+      ]
+    }
+  ],
+  "desktopLayout": {
+    "sidebar": "Six workspace destinations; selecting one shows that workspace's local tab rail, not the 281-item inventory.",
+    "contentHeader": "Search, breadcrumbs, global state/alerts and contextual actions.",
+    "tabRail": "One row; long tab labels may truncate with accessible full labels; avoid a second permanent rail.",
+    "mainArea": "Workspace home or feature surface.",
+    "rightRail": "Optional and collapsible; contextual inspector only, never required for basic navigation.",
+    "visual": "Warm light paper base, restrained terracotta accent; default theme remains light."
+  },
+  "mobileLayout": {
+    "breakpointReference": "Current ResponsiveShell uses mobile below 768px, tablet below 1024px, desktop otherwise.",
+    "primaryNavigation": "Six workspaces via compact switcher/drawer; no 5-destination bottom nav that competes with workspace ownership.",
+    "workspaceTabs": "Horizontal scroll or overflow menu; current tab remains visibly selected.",
+    "header": "Search, current workspace/tab context, alerts; avoid squeezing desktop controls into one row.",
+    "featurePanels": "Preserve current desktop-recommended notices for complex panels; mobile must offer truthful view-only/limited capability rather than silently hide them.",
+    "safeAreas": "Respect safe-area insets and bottom action-sheet clearance."
+  },
+  "routingAndState": [
+    "Workspace selection is derived from a canonical featureId -> workspace/tab registry.",
+    "Feature route is the source of truth; selected workspace/tab must be reconstructed on reload and deep link.",
+    "Browser Back/Forward restores route and active workspace/tab.",
+    "Cross-workspace deep link changes active workspace and opens the feature in its canonical owner.",
+    "Unknown or plugin route shows an explicit fallback owner and a working return path; never silently disappear.",
+    "Workspace home routes reuse the existing six home feature routes from pass21.",
+    "Do not introduce nested route changes solely to make breadcrumbs look hierarchical; metadata can provide ancestry."
+  ],
+  "searchAndCommandModel": {
+    "searchModes": [
+      "Navigate to feature",
+      "Open object",
+      "Resume task/session",
+      "Run safe quick action"
+    ],
+    "ranking": "Exact ID/title first, then exact aliases, recent/favorite, then semantic relevance; always show owning workspace.",
+    "filters": [
+      "All",
+      "Features",
+      "Agents",
+      "Knowledge",
+      "Tasks & Runs",
+      "Sessions",
+      "Plugins"
+    ],
+    "statusLabels": [
+      "Ready",
+      "Experimental",
+      "Partially implemented",
+      "Mock / simulated",
+      "Provider required",
+      "Desktop recommended",
+      "Unavailable"
+    ],
+    "security": "Never index API key contents, secrets, private vault values or approval tokens."
+  },
+  "statusModel": {
+    "separateDimensions": [
+      "implementation readiness",
+      "menu visibility",
+      "route reachability",
+      "runtime availability",
+      "device capability"
+    ],
+    "principle": "A feature can be reachable and visible while still experimental or simulated; no single green badge should collapse these dimensions.",
+    "unavailableBehavior": "Keep entry visible where appropriate, explain exact blocker and preserve route; do not imply it is working."
+  },
+  "accessibility": [
+    "All six workspace entries have accessible names and visible keyboard focus.",
+    "Keyboard navigation works across workspace switcher, tab rail, search results and dialogs.",
+    "Current workspace and current tab expose aria-current or equivalent state.",
+    "Color is never the only carrier of status.",
+    "Mobile controls meet comfortable touch target sizing and safe-area spacing.",
+    "Skip-to-content remains available."
+  ],
+  "existingCodeFindings": [
+    "AppLayout already supplies Sidebar, command palette, breadcrumbs, alert and tool-approval layers, ChatDock, keyboard shortcuts, responsive layout and a mobile BottomNav.",
+    "Sidebar currently consumes getNavigationSections(), which combines static and plugin navigation; it represents the current large navigation model.",
+    "CommandPalette already supports Ctrl/Cmd+K and includes navigation plus dynamic agent/session entries; its search scope is not yet the complete six-workspace object search proposed here.",
+    "Breadcrumbs already render from the current pathname, but six-workspace ancestry requires canonical workspace/tab metadata.",
+    "BottomNav currently exposes five fixed destinations (Home, Agents, Tasks, Inbox, Chat), which conflicts with the new six-workspace top-level model and must be redesigned as part of migration.",
+    "ResponsiveShell currently uses mobile <768px, tablet <1024px, desktop otherwise; retain one breakpoint source rather than inventing competing breakpoints.",
+    "DashboardPanel already has stats, quick actions, system/runtime views and get-started content; the new Workspace home should reuse or reorganize these capabilities rather than duplicate them.",
+    "AppLayout initializes currentTheme from document data-theme with light fallback, but its theme selector still offers dark and other themes; the light-default policy must be enforced by theme initialization/default, not by removing user-selectable theme options."
+  ],
+  "acceptanceChecks": [
+    "Exactly six workspace destinations are visible in primary navigation.",
+    "All 28 tabs remain reachable through their owning workspace.",
+    "Every one of 281 canonical features resolves to exactly one workspace/tab.",
+    "Each workspace home uses its existing route and has a clear set of meaningful next actions.",
+    "Global search finds features and supported object types and displays canonical owner metadata.",
+    "Ctrl/Cmd+K remains supported; mobile search has an equivalent accessible entry.",
+    "Breadcrumbs correctly resolve workspace/tab/feature on direct deep links and redirects.",
+    "Browser Back/Forward restores active workspace and tab.",
+    "Mobile navigation does not show the legacy five-item BottomNav as a competing top-level menu.",
+    "Alerts, approvals, assistant dock and keyboard shortcuts remain available.",
+    "Status labels preserve readiness, runtime, route and device distinctions.",
+    "Existing route aliases, passports, legacy URLs and plugin routes remain compatible.",
+    "Light remains the initial default theme; theme choices remain a separate preference."
+  ],
+  "rollout": [
+    "Create a read-only clickable shell prototype using pass21 metadata and existing routes.",
+    "Add route metadata selectors and tests without changing route paths.",
+    "Prototype desktop six-workspace navigation and tab rail.",
+    "Prototype mobile workspace switcher and tab overflow; replace legacy BottomNav only after equivalent actions are preserved.",
+    "Expand command palette search index with typed results and owner metadata.",
+    "Validate all acceptance checks in parallel with the current sidebar.",
+    "Only after explicit approval, migrate default navigation."
+  ],
+  "openQuestions": [
+    "Should the workspace switcher be a vertical six-item sidebar or a compact horizontal top-level switcher on desktop?",
+    "Should alerts and approvals share one center, or remain separate global surfaces with one shared indicator?",
+    "Should Assistant Dock stay permanently visible on desktop or collapse to a launcher by default?",
+    "Which object types are indexed by global search in the first migration increment: feature routes only, or features plus agents/knowledge/tasks/sessions?"
+  ]
+}
