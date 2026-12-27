@@ -1,0 +1,197 @@
+{
+  "schemaVersion": 1,
+  "manifestId": "superagents-workbench-tabs-pass23",
+  "date": "2026-12-27",
+  "status": "proposed-architecture-audit-no-runtime-changes",
+  "principle": "Separate navigation tabs, open workbench tabs and saved work sessions. Existing chat/debate sessions remain domain-owned.",
+  "definitions": [
+    {
+      "id": "navigation-tab",
+      "meaning": "One of the 28 stable category tabs from pass21."
+    },
+    {
+      "id": "workbench-tab",
+      "meaning": "One concrete open feature/object instance."
+    },
+    {
+      "id": "work-session",
+      "meaning": "A named arrangement of open tabs, active tab, workspace context and safe layout metadata."
+    },
+    {
+      "id": "domain-session",
+      "meaning": "Existing chat/debate/task/project lifecycle and data; not replaced by UI work sessions."
+    }
+  ],
+  "currentImplementationFindings": [
+    {
+      "area": "LayoutContext",
+      "file": "src/components/Layout/LayoutContext.tsx",
+      "finding": "Seven layout modes and global/per-route preferences; no multi-instance tab model."
+    },
+    {
+      "area": "uiPreferencesStore",
+      "file": "src/stores/uiPreferencesStore.ts",
+      "finding": "Persists theme, layouts, pinned sidebar, recent commands and selected preferences; no workbench tab collection."
+    },
+    {
+      "area": "ChatDock",
+      "file": "src/components/ChatDock/ChatDock.tsx",
+      "finding": "Up to five chat docks; open/minimized state lives in component-local useState and is not durable."
+    },
+    {
+      "area": "Desktop",
+      "file": "src/components/DashboardPanel/Desktop.tsx",
+      "finding": "Quick launch and favorites persisted in localStorage; active section/search are local state. Launcher, not a multi-panel workbench."
+    },
+    {
+      "area": "ChatSession",
+      "file": "src/stores/chat/types.ts",
+      "finding": "Chat sessions already persist history, tags, folder, archive/pin and provider/model/agent context."
+    },
+    {
+      "area": "SessionManager",
+      "file": "src/kernel/contracts/session-manager.ts",
+      "finding": "Owns chat/debate domain sessions, links, status and archive. Do not overload it with UI work-session state."
+    },
+    {
+      "area": "ProjectStore",
+      "file": "src/stores/project-store.ts",
+      "finding": "Tracks projects, tasks, runs, files and selected project; not UI tab state."
+    },
+    {
+      "area": "WorkspaceService",
+      "file": "src/kernel/services/workspace-service.ts",
+      "finding": "Workspace currently means attached local filesystem directory. Avoid naming UI arrangements simply Workspace."
+    }
+  ],
+  "recommendedModel": {
+    "layers": [
+      {
+        "level": 1,
+        "name": "Workspace navigation",
+        "contents": "Six workspaces and 28 navigation tabs; stable and not user-closable."
+      },
+      {
+        "level": 2,
+        "name": "Workbench tabs",
+        "contents": "Open feature/object instances; switch, pin, reorder, intentionally duplicate and close."
+      },
+      {
+        "level": 3,
+        "name": "Work Sessions",
+        "contents": "Named snapshots of open tabs, active tab, workspace and safe UI context."
+      },
+      {
+        "level": 4,
+        "name": "Domain sessions",
+        "contents": "Existing chat/debate/task/project data and lifecycle; referenced, never copied."
+      }
+    ],
+    "identityRules": [
+      "Default identity is featureId + canonical objectId when present.",
+      "Reopening same feature/object focuses existing tab.",
+      "Explicit duplicate is allowed for comparison or separate object contexts.",
+      "Use stable IDs, never array index or display title.",
+      "Keep canonical featureId and route on each tab.",
+      "Missing plugin/object restores as unavailable, not silently replaced."
+    ],
+    "tabMetadata": [
+      "tabInstanceId",
+      "featureId",
+      "canonicalPath",
+      "workspaceId",
+      "navigationTabId",
+      "objectType?",
+      "objectId?",
+      "titleSnapshot",
+      "iconKey?",
+      "openedAt",
+      "lastFocusedAt",
+      "isPinned",
+      "isDirty?",
+      "availabilityStatus",
+      "restorePolicy",
+      "safeContextRef?"
+    ],
+    "persistence": {
+      "storage": "Dedicated Dexie/IndexedDB repository via repository abstraction; do not put tab collections into uiPreferences localStorage.",
+      "save": "Debounced writes after open/close/reorder/focus and meaningful layout changes.",
+      "snapshot": "Persist tab identity, route, safe object references, selection and supported layout metadata only.",
+      "restore": "Restore last active work session and eligible tabs; missing features/plugins/objects become recoverable unavailable tabs.",
+      "recovery": "Persist structural changes continuously, not only on unload; version and migrate the schema."
+    },
+    "limits": {
+      "visibleStrip": "Show about 6–8 tabs depending on width; remaining tabs in overflow.",
+      "totalTabs": "No arbitrary tiny hard cap on saved tabs.",
+      "memory": "Active and explicitly pinned/live panels may stay mounted; suspend/unmount others only where panel lifecycle permits.",
+      "duplicates": "Prevent accidental duplicates; allow explicit compare/duplicate.",
+      "chatDock": "Keep as a separate multi-chat convenience dock, not the general feature-tab container."
+    },
+    "tabLifecycle": [
+      "Open creates or focuses a tab.",
+      "Switch restores its safe panel state and route.",
+      "Pin protects tab from bulk close.",
+      "Dirty marker appears only when panel reliably reports unsaved changes.",
+      "Close affects the UI view only, never domain data.",
+      "Bulk close excludes pinned tabs by default.",
+      "Recently closed list stores bounded metadata only.",
+      "Unavailable tabs remain visible with an explanation and close action."
+    ],
+    "workSessionLifecycle": [
+      "Create and name an arrangement.",
+      "Switch/restore a saved arrangement.",
+      "Autosave a recoverable last arrangement.",
+      "Duplicate as a branch of UI arrangement.",
+      "Archive/delete work-session metadata without deleting domain objects.",
+      "Export/import safe metadata; unresolved references remain unresolved."
+    ],
+    "crossWorkspace": [
+      "Cross-workspace link switches to canonical owner and focuses/creates tab.",
+      "Switching workspace retains open tabs and last selected navigation tab.",
+      "One work session may contain tabs from multiple workspaces; group visually by owner.",
+      "Carry stable object IDs and provenance where available."
+    ],
+    "mobile": [
+      "Compact horizontal tab strip and overflow.",
+      "Full-screen tab switcher grouped by workspace.",
+      "Restore active tab first; suspend background panels on constrained devices.",
+      "Work-session switcher remains separate from chat switcher.",
+      "ChatDock becomes a full-screen chat convenience surface."
+    ]
+  },
+  "nonGoals": [
+    "Do not create a second chat/debate history system.",
+    "Do not duplicate panel content into UI snapshots.",
+    "Do not change 281 feature IDs or 28 navigation tabs.",
+    "Do not change canonical routes in this pass.",
+    "Do not implement split view until panel lifecycle and memory behavior are audited."
+  ],
+  "rollout": [
+    "Define WorkbenchTab and WorkSession metadata types.",
+    "Audit panel-specific state persistence and dirty-state capabilities.",
+    "Add repository/store with stable identity, migration and recovery tests.",
+    "Prototype tab strip on existing routes behind a feature flag.",
+    "Add save/restore without changing domain sessions.",
+    "Add mobile switcher and suspension after performance tests.",
+    "Enable by default only after explicit approval."
+  ],
+  "acceptanceChecks": [
+    "28 navigation tabs and 281 canonical feature IDs remain unchanged.",
+    "Reopening same feature/object focuses existing tab by default.",
+    "Explicit duplicate supports comparison without identity collision.",
+    "Browser Back/Forward and deep links remain correct.",
+    "Reload restores last active work session and eligible tabs.",
+    "Closing UI tab never deletes chat, debate, task, project or knowledge object.",
+    "Deleting work session never deletes domain data.",
+    "Missing feature/plugin/object restores as recoverable unavailable tab.",
+    "Unsaved warning appears only with reliable dirty state.",
+    "ChatDock remains separate.",
+    "Mobile switching remains usable on constrained devices.",
+    "No secrets or private payloads are copied into UI snapshots."
+  ],
+  "openQuestions": [
+    "Global tab strip across all workspaces, or current-workspace tabs plus global switcher?",
+    "Manual named Work Sessions only, or automatic named checkpoints too?",
+    "Split view in first workbench release, or deferred?"
+  ]
+}
