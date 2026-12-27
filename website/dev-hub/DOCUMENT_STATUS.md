@@ -41,4 +41,6 @@ Agent Intake v1 accepts optional `lifecycleStatus`; older payloads remain valid 
 
 ## Scope
 
-Current dashboard manages published Markdown files in Knowledge Inbox and Knowledge Vault. Local drafts can select a lifecycle status in their editor and retain it locally. Status updates are explicit user-confirmed writes, not automatic agent actions.
+Current dashboard manages published Markdown files in Knowledge Inbox, Knowledge Vault, the initiative register (`website/dev-hub/initiatives/`), and research/decision records (`website/dev-hub/records/`). Files that already use the JSON frontmatter retain their metadata. Plain Markdown files are displayed with a derived title and author where available; when a lifecycle status is first saved, a JSON frontmatter block is added and the original Markdown body is preserved. Local drafts can select a lifecycle status in their editor and retain it locally. Status updates are explicit user-confirmed writes, not automatic agent actions.
+
+The current scanner covers these four Dev Hub collections only. It does not yet scan the wider `docs/` tree, GitHub Wiki, or arbitrary repository Markdown. Those sources should be added through an explicit collection registry in a later phase rather than silently scanning the entire repository.
