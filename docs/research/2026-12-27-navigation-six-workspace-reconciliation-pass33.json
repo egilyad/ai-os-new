@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "pass": 33,
+  "date": "2026-12-27",
+  "branch": "main",
+  "status": "read-only-reconciliation-no-runtime-changes",
+  "sources": [
+    "docs/research/2026-12-27-navigation-route-inventory-pass15.json",
+    "docs/research/2026-12-27-navigation-six-workspace-layout-pass21.json",
+    "docs/research/2026-12-27-navigation-migration-manifest-pass20.json",
+    "docs/research/2026-12-27-navigation-search-workbench-object-model-pass32.json",
+    "src/route-registry-core.ts",
+    "src/routes.tsx"
+  ],
+  "reconciliation": {
+    "inventoryIds": 281,
+    "layoutAssignments": 281,
+    "missing": 0,
+    "extra": 0,
+    "duplicates": 0,
+    "workspaceMismatches": 0,
+    "workspaces": 6,
+    "tabs": 28,
+    "counts": {
+      "workspace": 32,
+      "cognitive-lab": 131,
+      "agents": 24,
+      "knowledge": 18,
+      "engineering": 32,
+      "administration": 44
+    },
+    "techniquesGrouped": 58
+  },
+  "identityLayers": [
+    "feature-id",
+    "route-identity",
+    "domain-object-ref",
+    "workbench-tab-identity"
+  ],
+  "keyFindings": [
+    {
+      "id": "N33-01",
+      "severity": "high",
+      "finding": "Exact structural coverage does not prove semantic ownership; feature navigation and domain-object ownership must remain distinct."
+    },
+    {
+      "id": "N33-02",
+      "severity": "high",
+      "finding": "projects is a Workspace feature while project-os is Engineering; proposed Project container owner is Engineering. Split UI surface from object owner."
+    },
+    {
+      "id": "N33-03",
+      "severity": "high",
+      "finding": "Task/run feature surfaces span ProjectTask, AgemsTask, ProjectRun and AgentExecution; keep typed domain identities and repositories."
+    },
+    {
+      "id": "N33-04",
+      "severity": "medium",
+      "finding": "Plugin fallback owner Administration/Plugins is proposed but not enforced."
+    },
+    {
+      "id": "N33-05",
+      "severity": "medium",
+      "finding": "10 panel map keys lie outside the canonical 281; eight are passport aliases and three are extra panels with overlap in mapping counts."
+    },
+    {
+      "id": "N33-06",
+      "severity": "medium",
+      "finding": "Provider health/SLA belongs Administration; system health and runtime diagnostics belong Engineering."
+    },
+    {
+      "id": "N33-07",
+      "severity": "medium",
+      "finding": "Search Center /search is not registered; treat as a global shell utility, not seventh workspace."
+    },
+    {
+      "id": "N33-08",
+      "severity": "medium",
+      "finding": "Passport aliases must not create duplicate sidebar features."
+    },
+    {
+      "id": "N33-09",
+      "severity": "medium",
+      "finding": "Project, knowledge, argument and runtime graphs share UI vocabulary but require distinct object domains."
+    }
+  ],
+  "proposedOwnership": {
+    "project": "engineering",
+    "projectsFeature": "workspace",
+    "projectTasks": "domain-owned project task repository; workspace execution surface",
+    "agemsTasks": "agems task domain; workspace/agents workflow surfaces",
+    "projectRuns": "project execution domain; workspace/engineering links",
+    "agentIdentity": "agents",
+    "agentExecutionAndPresence": "agents",
+    "chatSession": "workspace",
+    "debateSession": "cognitive-lab",
+    "researchRun": "cognitive-lab",
+    "knowledgeDocumentAndWiki": "knowledge",
+    "crystal": "knowledge",
+    "knowledgeGraph": "knowledge",
+    "projectGraphAndArchitectureGraph": "engineering",
+    "runtimeEventAndTrace": "engineering",
+    "providerAndModel": "administration",
+    "providerHealthSla": "administration",
+    "systemHealth": "engineering",
+    "policyAndApproval": "administration",
+    "pluginConfig": "administration",
+    "pluginDefinedObject": "declared plugin domain or explicit fallback",
+    "provenanceNode": "provenance service with typed source ref"
+  },
+  "countsFromPanelManifest": {
+    "canonicalFeatures": 281,
+    "staticNavEntries": 222,
+    "generatedTechniques": 58,
+    "componentRegistryEntry": 1,
+    "componentPassports": 8,
+    "explicitPanelMapKeys": 232,
+    "generatedTechniqueMappings": 58,
+    "totalUniquePanelMappings": 290,
+    "panelMapKeysOutsideCanonicalFeatureInventory": 10,
+    "passportAliases": 8,
+    "extraPanels": 3,
+    "redirects": 7,
+    "nestedCompatibilityRoutes": 17,
+    "legacyDirectRoutes": 2
+  },
+  "specialCases": {
+    "dashboard": {
+      "route": "/",
+      "specialRenderer": true
+    },
+    "searchCenter": {
+      "route": "/search",
+      "currentlyRegistered": false,
+      "placement": "global shell utility"
+    },
+    "plugins": {
+      "routes": "runtime-dependent",
+      "fallbackOwner": "administration/plugins",
+      "fallbackStatus": "proposed-not-enforced"
+    }
+  },
+  "decisionsRequiringApproval": [
+    "Project container canonical owner Engineering while projects remains Workspace feature surface",
+    "ProjectTask and ProjectRun remain source-domain-owned while opened from Workspace",
+    "Plugin fallback to Administration/Integrations & Plugins absent owner metadata",
+    "Search Center /search as global shell utility"
+  ],
+  "acceptanceCriteria": 18,
+  "nextPass": "Pass 34 — feature registry and plugin ownership contract"
+}
