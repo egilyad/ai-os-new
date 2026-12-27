@@ -26,13 +26,14 @@
       "assignee": "chatgpt",
       "kind": "research",
       "priority": "high",
-      "status": "backlog",
+      "status": "review",
       "due": null,
       "description": "Сверить число уникальных тредов, исключения и ссылки; разрешить расхождение 70/71.",
       "acceptance": "Есть сверяемый перечень и объяснение расхождений.",
-      "result": "",
+      "result": "Проверен канонический индекс и реестр доступа к вложениям. Индекс сообщает 71 уникальный тред основной выборки и 16 пересекающихся тредов второго адреса. Резюме Inbox исправлено. Проверка по исходной выдаче Gmail и побайтовая дедупликация не выполнялись; требуется отдельная сверка.",
       "evidence": [
-        "https://github.com/egilyad/ai-os-new/blob/main/website/dev-hub/inbox/email-2026-12-27-import-index.md"
+        "https://github.com/egilyad/ai-os-new/blob/main/website/dev-hub/inbox/email-2026-12-27-import-index.md",
+        "https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12/EMAIL_ATTACHMENT_ACCESS_REGISTER_2026-12-27.md"
       ],
       "createdAt": "2026-12-27T00:00:00Z",
       "updatedAt": "2026-12-27T00:00:00Z"
