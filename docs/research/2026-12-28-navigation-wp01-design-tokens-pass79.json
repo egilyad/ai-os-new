@@ -1,0 +1,58 @@
+{
+  "pass": 79,
+  "status": "proposal-only",
+  "approval": "NAV-027 pending",
+  "baseline": {
+    "workspaces": 6,
+    "tabs": 28,
+    "features": 281
+  },
+  "tokens": {
+    "color": {
+      "paper": "#FAF9F5",
+      "surface": "#F4F2EC",
+      "ink": "#141413",
+      "accent": "#D97757",
+      "accentStrong": "#C96442"
+    },
+    "size": {
+      "sidebarExpanded": 280,
+      "sidebarCompact": 64,
+      "drawerMax": 360,
+      "icon": 20,
+      "rowMin": 40,
+      "touchTargetMin": 44
+    },
+    "spacing": {
+      "xs": 4,
+      "sm": 8,
+      "md": 12,
+      "lg": 16,
+      "xl": 24
+    },
+    "radius": {
+      "sm": 6,
+      "md": 10,
+      "lg": 16
+    },
+    "type": {
+      "sectionLabel": 11,
+      "item": 14,
+      "workspace": 15
+    },
+    "motion": {
+      "fastMs": 150,
+      "normalMs": 200,
+      "reducedMotion": "disable nonessential transitions"
+    }
+  },
+  "units": "CSS px reference; typography scalable; motion ms",
+  "workspaceColors": "provisional",
+  "rules": [
+    "Reuse existing theme tokens and ResponsiveShell breakpoints",
+    "Active state uses tint, weight and indicator; focus distinct",
+    "Verify contrast and touch targets; no color-only information",
+    "No runtime changes before approval"
+  ],
+  "verification": "Documentation only; no contrast or runtime tests executed."
+}
