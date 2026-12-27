@@ -127,3 +127,8 @@ The most interesting candidates are not interchangeable memory products:
 - `MEGAMEMORY_MEMORY_MODEL.md`
 - `Report_CrossMem_Memory_RU.md`
 - `Self_Evolving_Multi_Agent_Ecosystems_Research.md`
+
+
+## Source-level correction (2026-12-27)
+
+The deeper audit in [`Memory_Projects_Deep_Audit_2026-12-27.md`](./Memory_Projects_Deep_Audit_2026-12-27.md) supersedes any ambiguity in the first-pass Cognee assessment: its inspected defaults are SQLite + Ladybug + LanceDB, not PostgreSQL. PostgreSQL/Neo4j are optional configurations. Hindsight's embedded client, conversely, starts a separate pg0 PostgreSQL daemon and is not a lightweight browser-style embedded store. MemPalace's default Chroma backend is local/embedded; its optional SQLite exact-vector backend performs full exact scans. Use the deep audit for current architectural conclusions.
