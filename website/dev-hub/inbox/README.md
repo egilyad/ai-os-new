@@ -51,7 +51,7 @@ A design proposal grounded in existing Dexie/MemoryEntry/SessionMemory contracts
 
 ## Complete Meta AI WhatsApp archive import — 2026-12-27
 
-The two Gmail ZIP exports have now been organized into six research documents and six Inbox intake cards. The latest export contains 878 messages (518 Meta AI, 360 user messages) across 2026-07-03–2026-12-27. The combined source inventory contains **179 unique GitHub repository URLs**. This is a source inventory, not a verified ranking or technical audit.
+The two Gmail ZIP exports have now been organized into seven research documents and seven Inbox intake cards. The latest export contains 878 messages (518 Meta AI, 360 user messages) across 2026-07-03–2026-12-27. The combined source inventory contains **179 unique GitHub repository URLs**. This is a source inventory, not a verified ranking or technical audit.
 
 ### New archive documents
 - [Complete GitHub source index — all 179 repositories](../../../docs/research/sources/Meta_AI_WhatsApp_Complete_Source_Index_2026-12-27.md)
@@ -62,12 +62,13 @@ The two Gmail ZIP exports have now been organized into six research documents an
 
 ### Import policy
 - Existing 26 project cards were retained; no duplicate cards were created for those projects.
-- Six new intake cards point to the complete archive index, thematic research documents and technical chronology.
-- All six new cards are `state: review` and `lifecycleStatus: analyzing`; nothing was automatically accepted or moved to Knowledge Vault.
+- Seven new intake cards point to the complete archive index, thematic research documents, technical chronology and model/news snapshots.
+- All seven new cards are `state: review` and `lifecycleStatus: analyzing`; nothing was automatically accepted or moved to Knowledge Vault.
 - Historical model/news digests are treated as dated snapshots, not current facts.
 - Personal/private conversation, raw WhatsApp ZIPs, credentials and unrelated details are not published.
 - Claims and repository descriptions from Meta AI remain unverified unless a separate primary-source audit is linked.
 
 - [Technical chronology and project context](../../../docs/research/sources/Meta_AI_WhatsApp_Technical_Chronology_2026-12-27.md)
+- [Model and AI news snapshots, 17–27 December](../../../docs/research/sources/Meta_AI_WhatsApp_Model_News_Snapshots_2026-12-27.md)
 
 The chronology distinguishes user-confirmed historical intent from Meta AI's generated interpretations and dated news claims. It is context, not a current implementation specification.
