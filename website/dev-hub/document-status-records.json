@@ -1081,6 +1081,21 @@
           "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
         }
       ]
+    },
+    "docs/research/sources/email-import-2026-12/gemini/TZ_Google_Gemini_Update_RU.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Полный текст ZIP-вложения извлечён и сохранён как историческая спецификация. Указанные модели/API-статусы требуют проверки по официальной документации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Сохранён полный текст спецификации из self-sent email."
+        }
+      ]
     }
   }
 }
