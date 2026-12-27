@@ -1,6 +1,7 @@
 ---
 {
   "schema": "superagents-inbox-v1",
+  "taskId": "task-email-cognitive-specs-batch",
   "id": "email-2026-12-27-cognitive-specs-batch",
   "title": "Cognitive component specifications — KGD/EK, SES, FMC and Internal Browser Agent",
   "author": "Email archive",
