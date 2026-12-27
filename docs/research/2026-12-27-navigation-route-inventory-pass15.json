@@ -12,10 +12,10 @@
     "dynamicPluginRoutes": "runtime-dependent",
     "workspaceOwnership": {
       "workspace": 32,
-      "cognitive-lab": 130,
+      "cognitive-lab": 131,
       "agents": 24,
       "knowledge": 18,
-      "engineering": 33,
+      "engineering": 32,
       "administration": 44
     }
   },
@@ -184,9 +184,9 @@
       "id": "builder",
       "source": "src/route-registry-core.ts",
       "kind": "static-route",
-      "workspace": "engineering",
-      "group": "developer-tools",
-      "classification": "proposed"
+      "workspace": "cognitive-lab",
+      "group": "cognitive-building",
+      "classification": "revised-after-component-map-audit"
     },
     {
       "id": "director",
@@ -2332,6 +2332,7 @@
     "58 generated technique IDs are grouped under Cognitive Lab / techniques; their P0/P1/P2 priority metadata is preserved.",
     "Dynamic plugin panels are not included in the 281 static/generated inventory; runtime plugin ownership must be assigned by plugin metadata with an Administration fallback.",
     "Dashboard is Workspace / overview. Graph Workbench is Engineering / observability. Graph Studio and Universal Graph remain Knowledge / graphs.",
-    "This is an ownership proposal, not an implemented navigation change. Preserve current IDs, paths, aliases, query parameters, lazy loading, and direct links."
+    "This is an ownership proposal, not an implemented navigation change. Preserve current IDs, paths, aliases, query parameters, lazy loading, and direct links.",
+    "Pass 16 component-map audit: builder maps to CognitiveBuilder in src/route-imports.ts and is reassigned from Engineering to Cognitive Lab / cognitive-building."
   ]
 }
