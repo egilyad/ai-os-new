@@ -1,0 +1,205 @@
+{
+  "pass": 65,
+  "title": "Navigation Approval & Implementation Scope",
+  "date": "2026-12-28",
+  "repository": "egilyad/ai-os-new",
+  "branch": "main",
+  "status": "approval-package-documented-user-decisions-pending-runtime-not-approved",
+  "sourcePasses": [
+    58,
+    63,
+    64
+  ],
+  "protectedBaseline": {
+    "workspaces": 6,
+    "tabs": 28,
+    "canonicalFeatures": 281,
+    "groupedTechniques": 58,
+    "passportRoutes": 8,
+    "redirects": 7,
+    "nestedRoutes": 17,
+    "legacyDirectRoutes": 2,
+    "pluginRoutes": "dynamic-outside-static-281"
+  },
+  "arithmetic": {
+    "workspaceFeatures": [
+      32,
+      131,
+      24,
+      18,
+      32,
+      44
+    ],
+    "featureTotal": 281,
+    "workspaceTabs": [
+      6,
+      6,
+      4,
+      3,
+      4,
+      5
+    ],
+    "tabTotal": 28
+  },
+  "approvalBundles": [
+    {
+      "id": "A",
+      "name": "Navigation semantics",
+      "decisions": [
+        "NAV-010",
+        "NAV-011",
+        "NAV-012"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "B",
+      "name": "Responsive shell",
+      "decisions": [
+        "NAV-013",
+        "NAV-014",
+        "NAV-015"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "C",
+      "name": "Global utilities",
+      "decisions": [
+        "NAV-017",
+        "NAV-018",
+        "NAV-020"
+      ],
+      "status": "pending",
+      "precondition": "audit existing palette mounts/listeners and plugin contracts"
+    },
+    {
+      "id": "D",
+      "name": "Visual and interaction details",
+      "decisions": [
+        "NAV-026"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "E",
+      "name": "Runtime implementation gate",
+      "decisions": [
+        "NAV-027"
+      ],
+      "status": "not-approved"
+    }
+  ],
+  "proposedImplementationSlices": [
+    {
+      "id": "S1",
+      "name": "Characterization and read-only foundation",
+      "status": "not-authorized",
+      "includes": [
+        "baseline tests",
+        "pure descriptor projection",
+        "pure route-context resolver",
+        "parity tests"
+      ],
+      "excludes": [
+        "AppLayout/Sidebar changes",
+        "visual shell",
+        "mobile sheet",
+        "palette consolidation",
+        "Quick Access migration",
+        "plugin manifest changes",
+        "persistence",
+        "route additions"
+      ]
+    },
+    {
+      "id": "S2",
+      "name": "Desktop shell prototype",
+      "status": "separate-approval-required"
+    },
+    {
+      "id": "S3",
+      "name": "Tablet/mobile parity",
+      "status": "separate-approval-required"
+    },
+    {
+      "id": "S4",
+      "name": "Global utilities and cutover",
+      "status": "separate-approval-required"
+    }
+  ],
+  "hardExclusions": [
+    "no feature/business logic changes",
+    "no inventory/ownership changes",
+    "no new workspace/tab/feature",
+    "no /search or synthetic routes",
+    "no URL guessing",
+    "no persistence schema",
+    "no plugin runtime redesign",
+    "no palette consolidation in S1",
+    "no Quick Access migration in S1",
+    "no domain status/session changes",
+    "no Sidebar deletion",
+    "no Wiki generated sync CI gate"
+  ],
+  "decisions": [
+    [
+      "NAV-010",
+      "approval-pending"
+    ],
+    [
+      "NAV-011",
+      "approval-pending"
+    ],
+    [
+      "NAV-012",
+      "approval-pending"
+    ],
+    [
+      "NAV-013",
+      "approval-pending"
+    ],
+    [
+      "NAV-014",
+      "approval-pending"
+    ],
+    [
+      "NAV-015",
+      "approval-pending"
+    ],
+    [
+      "NAV-016",
+      "deferred"
+    ],
+    [
+      "NAV-017",
+      "approval-pending"
+    ],
+    [
+      "NAV-018",
+      "approval-pending"
+    ],
+    [
+      "NAV-020",
+      "approval-pending"
+    ],
+    [
+      "NAV-026",
+      "approval-pending"
+    ],
+    [
+      "NAV-027",
+      "not-approved"
+    ]
+  ],
+  "verification": {
+    "sourceChanged": false,
+    "testsRun": false,
+    "typecheckRun": false,
+    "lintRun": false,
+    "buildRun": false,
+    "ciRun": false,
+    "browserE2ERun": false,
+    "inventoryArithmeticChecked": true
+  }
+}
