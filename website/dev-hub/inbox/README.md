@@ -35,3 +35,7 @@ The first-pass primary-source check of the nine memory/context projects is docum
 ## Second verification report — self-evolving agents
 
 The first-pass source check of ACE, Reflexion, Voyager and Darwin Gödel Machine is documented in [`docs/research/sources/Self_Evolving_Projects_First_Pass_2026-12-27.md`](../../../docs/research/sources/Self_Evolving_Projects_First_Pass_2026-12-27.md). ACE is the next deep-audit candidate; DGM remains research-only. All related Inbox cards remain in review/analyzing status.
+
+## Deep source audit — ACE
+
+The selected ACE source-code audit is documented in [`docs/research/sources/ACE_Source_Audit_2026-12-27.md`](../../../docs/research/sources/ACE_Source_Audit_2026-12-27.md). Important correction: the inspected implementation applies ADD operations only; general UPDATE/MERGE/DELETE are TODO. ACE is a design reference, not a drop-in runtime.
