@@ -1,0 +1,293 @@
+{
+  "schemaVersion": 1,
+  "pass": 49,
+  "date": "2026-12-28",
+  "repository": "egilyad/ai-os-new",
+  "branch": "main",
+  "title": "Route Collision, Alias and Canonical URL Audit",
+  "status": "read-only-source-audit",
+  "runtimeChanges": false,
+  "testsRun": false,
+  "buildRun": false,
+  "ciRun": false,
+  "baseline": {
+    "canonicalFeatures": 281,
+    "passportDetailRoutes": 8,
+    "redirects": 7,
+    "nestedRoutes": 17,
+    "legacyDirectRoutes": 2,
+    "staticDeclaredRouteRecords": 315,
+    "pluginRoutes": "dynamic"
+  },
+  "counts": {
+    "canonicalRoutes": 281,
+    "passportRoutes": 8,
+    "redirectRoutes": 7,
+    "nestedRoutes": 17,
+    "legacyRoutes": 2,
+    "staticDeclaredRouteRecords": 315,
+    "exactPathCollisions": 0,
+    "canonicalNormalizedPathCollisions": 0,
+    "nonDefaultCanonicalPaths": 0,
+    "canonicalFeaturesInPluginNamespace": 0,
+    "canonicalFeaturesInComponentsNamespace": 0,
+    "unresolvedRedirectTargets": 0
+  },
+  "canonicalPathAudit": {
+    "result": "pass",
+    "source": "Pass48 281-row renderer matrix joined with Pass20 migration manifest",
+    "collisionMethod": "Exact path and normalizeAppRoute-equivalent comparison across canonical rows",
+    "collisions": [],
+    "allNonDashboardPathsFollowIdConvention": true,
+    "dashboardSpecialPath": "/"
+  },
+  "routeFamilies": {
+    "redirects": [
+      {
+        "from": "/dashboard",
+        "to": "/",
+        "targetKind": "canonical"
+      },
+      {
+        "from": "/events",
+        "to": "/timeline",
+        "targetKind": "legacy"
+      },
+      {
+        "from": "/message-search",
+        "to": "/chat",
+        "targetKind": "canonical"
+      },
+      {
+        "from": "/chat-export",
+        "to": "/chat",
+        "targetKind": "canonical"
+      },
+      {
+        "from": "/debate-runtime",
+        "to": "/debate?mode=runtime",
+        "targetKind": "canonical-path-with-query",
+        "pathPart": "/debate",
+        "query": "mode=runtime"
+      },
+      {
+        "from": "/topic-suggester",
+        "to": "/topics",
+        "targetKind": "canonical"
+      },
+      {
+        "from": "/debates/live",
+        "to": "/debates/arena",
+        "targetKind": "nested"
+      }
+    ],
+    "nestedRoutes": [
+      {
+        "path": "/debates/arena",
+        "renderer": "Panel('debate')"
+      },
+      {
+        "path": "/debates/replay",
+        "renderer": "Panel('debate-replay')"
+      },
+      {
+        "path": "/debates/tournament",
+        "renderer": "Panel('debate-tournament')"
+      },
+      {
+        "path": "/debates/history",
+        "renderer": "Panel('debate-history')"
+      },
+      {
+        "path": "/debates/analysis",
+        "renderer": "Panel('debate-analysis')"
+      },
+      {
+        "path": "/debates/graph",
+        "renderer": "Panel('argument-graph)"
+      },
+      {
+        "path": "/debates/topics",
+        "renderer": "Panel('topics')"
+      },
+      {
+        "path": "/diagnostics/logs",
+        "renderer": "Panel('logs')"
+      },
+      {
+        "path": "/diagnostics/health",
+        "renderer": "Panel('health')"
+      },
+      {
+        "path": "/diagnostics/system",
+        "renderer": "Panel('system-health')"
+      },
+      {
+        "path": "/diagnostics/traces",
+        "renderer": "Panel('debugger')"
+      },
+      {
+        "path": "/diagnostics/memory",
+        "renderer": "Panel('memory')"
+      },
+      {
+        "path": "/diagnostics/aquarium",
+        "renderer": "Panel('aquarium')"
+      },
+      {
+        "path": "/services/keys",
+        "renderer": "ProviderManager"
+      },
+      {
+        "path": "/services/groups",
+        "renderer": "GroupsPanel"
+      },
+      {
+        "path": "/services/connectors",
+        "renderer": "ConnectorsPanel"
+      },
+      {
+        "path": "/services/mcp",
+        "renderer": "MCPPanel"
+      }
+    ],
+    "legacy": [
+      {
+        "path": "/chat-admin",
+        "renderer": "ChatAdminPanel"
+      },
+      {
+        "path": "/timeline",
+        "renderer": "EventsTimeline"
+      }
+    ],
+    "passport": {
+      "pattern": "/components/{passportId}",
+      "count": 8,
+      "renderer": "ComponentInfoPage",
+      "separateFromCanonicalFeatures": true
+    },
+    "plugin": {
+      "pattern": "/plugin/{panelId}",
+      "dynamic": true,
+      "canonicalNamespaceCollisions": 0,
+      "registrationDependent": true
+    }
+  },
+  "normalization": {
+    "source": "src/shared/utils/normalize-app-route.ts",
+    "implementation": "path.trim().replace(/^\\/+/, '') then add exactly one leading slash; empty -> '/'",
+    "handles": [
+      "surrounding whitespace",
+      "one or more leading slashes",
+      "empty input"
+    ],
+    "doesNotHandle": [
+      "trailing slash",
+      "case normalization",
+      "query/hash normalization",
+      "URL encoding/decoding",
+      "alias resolution",
+      "path uniqueness validation"
+    ],
+    "examples": [
+      {
+        "input": " /assistant ",
+        "output": "/assistant"
+      },
+      {
+        "input": "assistant",
+        "output": "/assistant"
+      },
+      {
+        "input": "///assistant",
+        "output": "/assistant"
+      },
+      {
+        "input": "/assistant/",
+        "output": "/assistant/"
+      },
+      {
+        "input": "/Assistant",
+        "output": "/Assistant"
+      },
+      {
+        "input": "/assistant?tab=x",
+        "output": "/assistant?tab=x"
+      },
+      {
+        "input": "/assistant#panel",
+        "output": "/assistant#panel"
+      },
+      {
+        "input": "//assistant//",
+        "output": "/assistant//"
+      },
+      {
+        "input": "  ",
+        "output": "/"
+      }
+    ],
+    "frameworkMatching": "routes.tsx does not set caseSensitive; actual React Router matching behavior is framework-level and was not browser-tested in this pass."
+  },
+  "findings": [
+    {
+      "id": "F49-01",
+      "severity": "high",
+      "title": "Route collision guard is not applied by AppRoutes",
+      "detail": "getNavigationSections() deduplicates IDs and normalized paths for navigation projection, but AppRoutes builds routes directly from NAV_SECTIONS. The development guard checks duplicate IDs only, not duplicate paths. Current 281 canonical paths have zero collisions, but future additions can create sidebar/router divergence."
+    },
+    {
+      "id": "F49-02",
+      "severity": "medium",
+      "title": "URL normalizer is deliberately narrow",
+      "detail": "It only trims whitespace and leading slashes. It preserves trailing slashes, case, query and hash text, and does not resolve aliases or validate uniqueness."
+    },
+    {
+      "id": "F49-03",
+      "severity": "medium",
+      "title": "Redirect target /events intentionally lands on legacy /timeline",
+      "detail": "The source comment near legacy routes says /events was replaced by /logs, but the actual redirect target is /timeline. This discrepancy remains documented from Pass45."
+    },
+    {
+      "id": "F49-04",
+      "severity": "medium",
+      "title": "Plugin route namespace is dynamic and registration-dependent",
+      "detail": "The static canonical inventory has no /plugin or /components namespace collision. Plugin routes only exist for panels visible through PluginHost.listPanels(); a manifest contribution alone does not guarantee a route."
+    },
+    {
+      "id": "F49-05",
+      "severity": "low",
+      "title": "Search Center route remains absent",
+      "detail": "/search is not registered; it remains a pending architecture decision and is not part of the 281 canonical features."
+    }
+  ],
+  "compatibilityDecisions": {
+    "preserveAllExistingRedirects": true,
+    "preserveNestedRoutes": true,
+    "preserveLegacyDirectRoutes": true,
+    "preservePassportDetailRoutes": true,
+    "pluginRoutesRemainDynamic": true,
+    "doNotIntroduceNewCanonicalPathsDuringMenuRestructure": true,
+    "searchCenterRouteNotApproved": true
+  },
+  "verification": {
+    "sourceFiles": [
+      "src/routes.tsx",
+      "src/route-registry.tsx",
+      "src/shared/utils/normalize-app-route.ts",
+      "src/plugin-panels.tsx"
+    ],
+    "sourceArtifacts": [
+      "Pass20 migration manifest",
+      "Pass45 route compatibility audit",
+      "Pass48 281-row renderer matrix"
+    ],
+    "sourceCodeChanged": false,
+    "testsRun": false,
+    "buildRun": false,
+    "ciRun": false,
+    "browserE2eRun": false
+  },
+  "nextPass": "Pass50 — Navigation Projection vs Router Route-Set Reconciliation"
+}
