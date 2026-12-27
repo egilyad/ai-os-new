@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Development — SuperAgents OS</title>
+<style>body{margin:0;background:#faf9f5;color:#141413;font:16px/1.55 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:24px 16px}a{color:#a6462c}h1{font-size:2.2rem;line-height:1.1}section,article{background:white;border:1px solid #e4dfd5;border-radius:16px;padding:18px;margin:12px 0}h2,h3{margin:0 0 8px}small{color:#625c54}.links{display:flex;flex-wrap:wrap;gap:10px 20px}code{overflow-wrap:anywhere}nav{margin-bottom:24px}</style>
+<main><nav><a href="./index.html">← Dev Hub</a></nav><h1>Development</h1><p>Компоненты, архитектура и технические дорожные карты SuperAgents OS.</p>
+<section><h2>Навигация</h2><div class="links"><a href="./component-registry.html">Паспорта компонентов</a><a href="./component-status.html">Состояние компонентов</a><a href="./initiatives.html">Инициативы</a><a href="./research.html">AI Research</a><a href="https://github.com/egilyad/ai-os-new/blob/main/docs/roadmaps/component-development-map.md">Карта разработки</a><a href="https://github.com/egilyad/ai-os-new/blob/main/docs/roadmaps/ROADMAP_00_INDEX.md">Индекс дорожных карт</a></div></section>
+<h2>Компоненты: исходный срез</h2><p>По карте разработки от 20 декабря 2026. Это исторический срез, не подтверждение текущей готовности. Актуальное состояние сверяется с кодом и CI.</p>
+<article><h3>Stochastic Exclusion Search</h3><p>R0-аудит завершён; отдельная реализация SES в срезе не подтверждена.</p></article>
+<article><h3>Role Stochastic Search</h3><p>Есть базовая инфраструктура R1; оркестрация и анализ остаются предметом дальнейшей работы.</p></article>
+<article><h3>Concept Blending</h3><p>Частичная реализация в debate helper; отдельный workflow требует работы.</p></article>
+<article><h3>Knowledge Gap Discovery / Enriched Knowledge</h3><p>Есть E0-аудиты и смежные блоки. Отдельные компоненты в срезе не реализованы.</p></article>
+<article><h3>Topic Research System</h3><p>R0-аудит; единый workflow требует проектирования и пилота.</p></article>
+<article><h3>Agent Presence System</h3><p>Базовая реализация R1; проверка CI и доступности — отдельные задачи.</p></article>
+<section><h2>Архитектурные направления</h2><p>Local-first SPA · Kernel → Services → Panels · EventBus · IndexedDB · агентные рантаймы.</p><a href="https://github.com/egilyad/ai-os-new/tree/main/docs/roadmaps">Все исходные дорожные карты ↗</a></section>
+<small>Источник: <a href="https://github.com/egilyad/ai-os-new/blob/main/docs/roadmaps/component-development-map.md">Component Development Map</a>. Аудит и планы не равны завершённой реализации.</small></main></html>
