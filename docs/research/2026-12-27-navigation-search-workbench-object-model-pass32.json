@@ -1,0 +1,68 @@
+{
+  "pass": 32,
+  "title": "Search / Workbench Canonical Object Model",
+  "date": "2026-12-27",
+  "branch": "main",
+  "mode": "read-only audit and proposal",
+  "no_runtime_changes": true,
+  "verified": {
+    "genericObjectRefFound": false,
+    "workbenchTabModelFound": false,
+    "domainIdentityExamples": {
+      "project": "Project.id",
+      "projectTask": "ProjectTask.id scoped by projectId",
+      "agemsTask": "AgemsTask.id separate domain",
+      "projectRun": "ProjectRun.id",
+      "agent": "AgemsAgentCore.id",
+      "agentExecution": "AgentExecution.id optional",
+      "chatSession": "ChatSession.id",
+      "debateSession": "DebateSessionRecord.id",
+      "sessionProjection": "SessionMeta.id plus type",
+      "crystal": "crystalId plus version",
+      "knowledgeGraph": "KnowledgeGraph.id",
+      "projectGraphNode": "projectId plus id",
+      "provenanceNode": "ProvenanceNode.id and optional ref",
+      "handoff": "HandoffRecord.id"
+    },
+    "crossTab": {
+      "channel": "provider-state-sync",
+      "transport": [
+        "BroadcastChannel",
+        "localStorage fallback"
+      ],
+      "hasGenericObjectInvalidation": false,
+      "existingScope": [
+        "provider",
+        "system",
+        "debate",
+        "chat-session"
+      ]
+    },
+    "dexie": "Complete schema snapshots in DEXIE_VERSION_DEFS; latest is extended additively by derived next version; no Workbench stores"
+  },
+  "proposed": {
+    "objectRef": {
+      "schema": 1,
+      "tuple": [
+        "domain",
+        "scope",
+        "id",
+        "revision when immutable"
+      ],
+      "noPayload": true
+    },
+    "resolverRegistry": "One domain-owned resolver per object domain via DI/factory; resolves state, safe preview, canonical route and revision",
+    "workspaceOwnership": "Single canonical owner; cross-workspace visibility by links only",
+    "workbench": "Dedicated Dexie stores for WorkbenchTab and WorkSession; refs and safe metadata only",
+    "crossTab": "Broadcast minimal object refs and source revisions; Dexie remains source of truth",
+    "migration": "Additive complete schema snapshot with upgrade/fresh-install parity"
+  },
+  "tests": 17,
+  "decisions_requiring_approval": [
+    "Project primary workspace: Engineering vs Workspace",
+    "Crystal version opens snapshot or diff",
+    "WorkSession autosave vs named checkpoints",
+    "Cross-device sync out of scope for local-first v1"
+  ],
+  "next_pass_recommendation": "Pass 33 — reconcile all 281 feature IDs against canonical object domains and resolver coverage"
+}
