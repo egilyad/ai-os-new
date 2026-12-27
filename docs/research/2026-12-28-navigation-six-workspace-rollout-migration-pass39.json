@@ -1,0 +1,112 @@
+{
+  "pass": 39,
+  "title": "Six-Workspace Navigation Rollout, Migration & Reversibility Plan",
+  "date": "2026-12-28",
+  "repository": "egilyad/ai-os-new",
+  "branch": "main",
+  "status": "proposed-plan-read-only-no-runtime-changes",
+  "target": {
+    "workspaces": 6,
+    "tabs": 28,
+    "canonicalFeatures": 281,
+    "featureCounts": {
+      "workspace": 32,
+      "cognitive-lab": 131,
+      "agents": 24,
+      "knowledge": 18,
+      "engineering": 32,
+      "administration": 44
+    },
+    "generatedTechniques": 58,
+    "panelMappings": 290,
+    "componentPassports": 8
+  },
+  "invariants": [
+    "Preserve all 281 feature IDs",
+    "Preserve canonical routes, aliases, query params, redirects, nested and legacy routes",
+    "Do not move domain records into Workbench",
+    "Keep plugin contributions separately counted",
+    "Separate visibility, reachability, readiness, availability and permissions",
+    "Search Center is global utility, not seventh workspace; approval pending",
+    "No Wiki auto-sync code CI gate"
+  ],
+  "phases": [
+    {
+      "id": 0,
+      "name": "Baseline freeze",
+      "gate": "Reproducible route/feature/panel/plugin/passport inventory"
+    },
+    {
+      "id": 1,
+      "name": "Read-only descriptor projection",
+      "gate": "281/281 exactly once; zero unexplained collisions"
+    },
+    {
+      "id": 2,
+      "name": "Route/resolver compatibility",
+      "gate": "All existing routes resolve to same feature/panel"
+    },
+    {
+      "id": 3,
+      "name": "Six-workspace shell prototype",
+      "gate": "Six homes, 28 tabs, desktop/mobile, old shell fallback"
+    },
+    {
+      "id": 4,
+      "name": "Deep links, history and search",
+      "gate": "Direct URL, reload, Back/Forward, permission recheck"
+    },
+    {
+      "id": 5,
+      "name": "Workbench persistence",
+      "gate": "Additive Dexie migration, CAS, recovery, domain stores unchanged"
+    },
+    {
+      "id": 6,
+      "name": "Observability and QA",
+      "gate": "L0-L5 checks, redaction, evidence and explicit denominators"
+    },
+    {
+      "id": 7,
+      "name": "Controlled activation",
+      "gate": "Observation window and successful rollback drill"
+    },
+    {
+      "id": 8,
+      "name": "Legacy retirement",
+      "gate": "Separate approval; zero lost features/routes"
+    }
+  ],
+  "rollbackLevels": [
+    "UI flag rollback",
+    "Descriptor/route projection rollback",
+    "Workbench safe read-only recovery; no destructive Dexie downgrade",
+    "Domain data remains outside navigation rollback"
+  ],
+  "stopConditions": [
+    "Missing/duplicate/misowned feature ID",
+    "Old route resolves to wrong feature",
+    "Permission or approval bypass",
+    "Secrets/raw content in telemetry or URLs",
+    "Destructive migration or domain data loss",
+    "Automatic tool/action execution on restore",
+    "Stale multi-window writer overwrites newer revision",
+    "Silent panel disappearance on collision",
+    "Critical errors exceed baseline or rollback unavailable"
+  ],
+  "approvalRequired": [
+    "Project canonical owner Engineering while projects remains Workspace surface",
+    "ProjectTask and ProjectRun remain source-domain-owned",
+    "Plugin fallback owner Administration / Integrations & Plugins",
+    "Search Center /search as global shell utility",
+    "WorkSession autosave/checkpoint semantics and local-only v1",
+    "Workspace switch activates last-active tab or home",
+    "Desktop/mobile shell arrangement",
+    "Alerts/approvals and assistant dock behavior",
+    "PR/nightly E2E split and evidence freshness thresholds",
+    "Approval to begin Phase 1 implementation after descriptor contract"
+  ],
+  "nextPass": "Pass40 — Implementation Readiness & Approval Matrix",
+  "runtimeChanges": false,
+  "fullCIorE2ERun": false
+}
