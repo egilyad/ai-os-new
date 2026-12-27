@@ -207,7 +207,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         const sectionCollapsed = collapsedSections.has(section.id);
                         const q = sidebarSearchQuery.toLowerCase();
                         const hasSearch = q.length > 0;
-                        const showItems = hasSearch || !sectionCollapsed;
+                        const showItems = isCollapsed || hasSearch || !sectionCollapsed;
                         const visibleItems = section.items.filter((item) => {
                             if (q) {
                                 const searchLabel = item.label ?? t(item.labelKey);
