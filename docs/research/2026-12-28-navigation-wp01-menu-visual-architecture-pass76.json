@@ -1,0 +1,67 @@
+{
+  "pass": 76,
+  "title": "Navigation Menu Visual Architecture",
+  "status": "proposal-only",
+  "approval": "NAV-027 pending",
+  "baseline": {
+    "workspaces": 6,
+    "tabs": 28,
+    "features": 281
+  },
+  "inputs": [
+    75,
+    74,
+    73,
+    72,
+    71
+  ],
+  "rules": [
+    {
+      "area": "shell",
+      "rule": "Desktop sidebar with logo header, search, quick access, workspace navigation and runtime status footer; scroll navigation independently."
+    },
+    {
+      "area": "hierarchy",
+      "rule": "Workspace > tab > feature; use indentation and typography, not extra routes. Workspace expansion is separate from navigation."
+    },
+    {
+      "area": "active",
+      "rule": "Mark resolved active entry and ancestor workspace/tab; distinguish hover, focus, active and disabled states. Unknown owner has no invented highlight."
+    },
+    {
+      "area": "palette",
+      "rule": "Light default, warm paper #FAF9F5, surface #F4F2EC, ink #141413, terracotta #D97757 or #C96442; workspace accents supplementary, not sole indicators."
+    },
+    {
+      "area": "icons",
+      "rule": "Lucide icons, consistent size and alignment; existing superagents-mark.svg from admin; labels remain visible in expanded mode."
+    },
+    {
+      "area": "compact",
+      "rule": "Collapsed desktop rail needs accessible names and tooltips; provide a way to reveal workspace entries without changing route."
+    },
+    {
+      "area": "mobile",
+      "rule": "Same hierarchy in dismissible drawer; close on navigation, restore focus, support Escape and scroll long lists. Use existing responsive shell as baseline; breakpoint pending."
+    },
+    {
+      "area": "controls",
+      "rule": "Search and quick access remain distinct from workspace hierarchy; keep runtime status and settings discoverable without duplicating navigation ownership."
+    },
+    {
+      "area": "accessibility",
+      "rule": "Keyboard-operable buttons and links, visible focus, aria-expanded and current page, adequate contrast and reduced motion; test with zoom and narrow screens."
+    },
+    {
+      "area": "scope",
+      "rule": "Proposal only; no runtime edits, no new routes, no seventh workspace; plugins dynamic and outside static counts."
+    }
+  ],
+  "open": [
+    "Exact breakpoint and compact rail behavior",
+    "Multiple expanded workspaces versus accordion",
+    "Final accent mapping and contrast verification",
+    "Legacy route ownership"
+  ],
+  "verification": "Documentation only; no runtime changes or tests executed."
+}
