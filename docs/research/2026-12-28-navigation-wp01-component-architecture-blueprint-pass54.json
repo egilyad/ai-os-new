@@ -1,0 +1,553 @@
+{
+  "schemaVersion": 1,
+  "pass": 54,
+  "date": "2026-12-28",
+  "repository": "egilyad/ai-os-new",
+  "branch": "main",
+  "title": "Navigation Component Architecture and UI Composition Blueprint",
+  "status": "architecture-blueprint-not-implemented",
+  "runtimeChanges": false,
+  "testsRun": false,
+  "buildRun": false,
+  "ciRun": false,
+  "browserE2eRun": false,
+  "baseline": {
+    "workspaces": 6,
+    "tabs": 28,
+    "canonicalFeatures": 281,
+    "passportRoutes": 8,
+    "redirects": 7,
+    "nestedRoutes": 17,
+    "legacyRoutes": 2,
+    "pluginRoutes": "dynamic"
+  },
+  "composition": {
+    "root": "NavigationShell",
+    "desktop": [
+      "DesktopNavigationRail",
+      "WorkspaceHeader",
+      "GlobalUtilityBar",
+      "BreadcrumbTrail",
+      "FeatureOutlet"
+    ],
+    "mobile": [
+      "MobileNavigationSheet",
+      "BottomShortcutBar",
+      "GlobalUtilityBar",
+      "BreadcrumbTrail",
+      "FeatureOutlet"
+    ],
+    "sharedDataModel": true,
+    "sharedRouteContext": true
+  },
+  "components": [
+    {
+      "id": "NavigationShell",
+      "layer": "shell",
+      "responsibility": "Compose global navigation surfaces and provide responsive layout slots.",
+      "ownsState": [
+        "mobile overlay visibility",
+        "shell presentation"
+      ],
+      "inputs": [
+        "resolved route context",
+        "responsive breakpoint",
+        "navigation actions"
+      ],
+      "children": [
+        "DesktopNavigationRail",
+        "WorkspaceHeader",
+        "GlobalUtilityBar",
+        "MobileNavigationSheet",
+        "Breadcrumbs"
+      ],
+      "mustNotOwn": [
+        "canonical feature manifest",
+        "domain sessions",
+        "route resolution logic"
+      ]
+    },
+    {
+      "id": "WorkspaceSwitcher",
+      "layer": "primary-navigation",
+      "responsibility": "Display and switch between the six workspaces.",
+      "ownsState": [
+        "open/closed selector state"
+      ],
+      "inputs": [
+        "workspace descriptors",
+        "active workspace ID"
+      ],
+      "actions": [
+        "select workspace home destination"
+      ],
+      "mustNotOwn": [
+        "tab registry",
+        "feature list",
+        "workspace destination inference"
+      ]
+    },
+    {
+      "id": "WorkspaceTabNavigator",
+      "layer": "secondary-navigation",
+      "responsibility": "Display only the 28 tabs belonging to the active workspace.",
+      "ownsState": [
+        "expanded/collapsed presentation state"
+      ],
+      "inputs": [
+        "active workspace descriptor",
+        "active tab ID"
+      ],
+      "actions": [
+        "select explicit tab landing behavior"
+      ],
+      "mustNotOwn": [
+        "invented tab URLs",
+        "feature ownership reassignment"
+      ]
+    },
+    {
+      "id": "FeatureNavigator",
+      "layer": "feature-navigation",
+      "responsibility": "Present canonical features belonging to the selected tab.",
+      "ownsState": [
+        "filter/query presentation state"
+      ],
+      "inputs": [
+        "tab feature descriptors",
+        "active feature ID"
+      ],
+      "actions": [
+        "navigate to canonical path",
+        "pin/unpin feature"
+      ],
+      "mustNotOwn": [
+        "duplicate feature registry",
+        "readiness inference"
+      ]
+    },
+    {
+      "id": "GlobalUtilityBar",
+      "layer": "global-utility",
+      "responsibility": "Expose cross-workspace tools without changing feature ownership.",
+      "ownsState": [
+        "utility popover visibility"
+      ],
+      "inputs": [
+        "global actions and availability"
+      ],
+      "children": [
+        "CommandPaletteTrigger",
+        "NotificationsEntry",
+        "AssistantEntry",
+        "QuickAccessEntry",
+        "SearchEntry (future only)"
+      ],
+      "mustNotOwn": [
+        "workspace/tab selection state"
+      ]
+    },
+    {
+      "id": "CommandPaletteHost",
+      "layer": "global-utility",
+      "responsibility": "Own one canonical command/navigation palette instance and its keyboard shortcut.",
+      "ownsState": [
+        "palette open state",
+        "focus restoration"
+      ],
+      "inputs": [
+        "canonical route descriptors",
+        "registered actions",
+        "authorized dynamic entries"
+      ],
+      "mustNotOwn": [
+        "second global key listener",
+        "domain command execution without authorization"
+      ]
+    },
+    {
+      "id": "QuickAccessPanel",
+      "layer": "personal-shortcuts",
+      "responsibility": "Show pinned and recent canonical feature shortcuts.",
+      "ownsState": [
+        "pinned/recent preference data"
+      ],
+      "inputs": [
+        "feature IDs",
+        "canonical ID-to-route resolver"
+      ],
+      "mustNotOwn": [
+        "canonical feature ownership",
+        "raw ID-as-path navigation"
+      ]
+    },
+    {
+      "id": "BreadcrumbTrail",
+      "layer": "context",
+      "responsibility": "Render workspace > tab > feature hierarchy from resolved route metadata.",
+      "ownsState": [],
+      "inputs": [
+        "resolved route context",
+        "localized labels"
+      ],
+      "mustNotOwn": [
+        "pathname segment heuristics",
+        "route registration"
+      ]
+    },
+    {
+      "id": "MobileNavigationSheet",
+      "layer": "responsive-presentation",
+      "responsibility": "Expose the same workspace/tab/feature hierarchy in a touch-friendly overlay.",
+      "ownsState": [
+        "sheet open state",
+        "expanded workspace/tab"
+      ],
+      "inputs": [
+        "same navigation descriptors",
+        "resolved route context"
+      ],
+      "mustNotOwn": [
+        "mobile-only feature inventory",
+        "independent route mapping"
+      ]
+    },
+    {
+      "id": "BottomShortcutBar",
+      "layer": "responsive-shortcuts",
+      "responsibility": "Offer a small curated set of shortcuts on mobile.",
+      "ownsState": [],
+      "inputs": [
+        "approved shortcut descriptors"
+      ],
+      "mustNotOwn": [
+        "complete navigation ownership",
+        "different route identity"
+      ]
+    },
+    {
+      "id": "NavigationDescriptorAdapter",
+      "layer": "data-adapter",
+      "responsibility": "Project existing static route metadata, technique entries, passport metadata and plugin contributions into a read-only navigation view model.",
+      "ownsState": [],
+      "inputs": [
+        "existing specialized registries"
+      ],
+      "mustNotOwn": [
+        "mutable mega-registry",
+        "React component imports in pure projection",
+        "domain status normalization"
+      ]
+    },
+    {
+      "id": "RouteContextResolver",
+      "layer": "routing-adapter",
+      "responsibility": "Resolve current location to canonical feature, workspace and tab context, including special route classes.",
+      "ownsState": [],
+      "inputs": [
+        "router location",
+        "read-only descriptors",
+        "plugin route metadata"
+      ],
+      "mustNotOwn": [
+        "changing router history",
+        "guessing owner from URL segments"
+      ]
+    }
+  ],
+  "contracts": {
+    "descriptorFlow": "specialized registries -> pure read-only NavigationDescriptorAdapter -> Workspace/Tab/Feature view models -> presentation components",
+    "routeFlow": "router location -> RouteContextResolver -> resolved route context -> active state in all navigation surfaces",
+    "navigationFlow": "user interaction -> navigation action -> router navigate(canonicalPath) -> new location -> RouteContextResolver -> synchronized surfaces",
+    "stateBoundary": "UI state is local presentation preference; route state is router-owned; domain state remains domain-owned",
+    "pluginBoundary": "plugin contribution is dynamic and namespaced; placement requires explicit plugin metadata; no implicit static workspace assignment"
+  },
+  "componentRules": [
+    "One source of truth for canonical feature IDs, paths, workspace and tab assignment.",
+    "Presentation components consume descriptors and callbacks; they do not import route registries directly.",
+    "Pure descriptor projection must not import React.lazy values, route component maps, or runtime plugin host internals.",
+    "Navigation components do not own task, project, chat, debate, agent execution, crystal, or provenance state.",
+    "Desktop and mobile render the same descriptor and resolver contracts.",
+    "BottomNav is a curated shortcut layer, not a second full menu.",
+    "Component passports remain documentation/catalog entries, not canonical workspace features.",
+    "Plugin entries are appended as extension contributions only after validation; absent placement metadata uses neutral extension grouping.",
+    "Global command palette has one host and one keyboard shortcut owner.",
+    "Search Center remains a future global utility; /search is not authorized by this blueprint.",
+    "Feature readiness, menu visibility, route reachability and passport status remain separate fields."
+  ],
+  "currentToTarget": [
+    {
+      "current": "AppLayout",
+      "target": "NavigationShell composition host",
+      "note": "Already owns responsive shell and route location; avoid putting all navigation rules here."
+    },
+    {
+      "current": "Sidebar",
+      "target": "DesktopNavigationRail + WorkspaceSwitcher + WorkspaceTabNavigator + FeatureNavigator composition",
+      "note": "Refactor responsibility by layers; do not duplicate descriptors."
+    },
+    {
+      "current": "BottomNav",
+      "target": "BottomShortcutBar",
+      "note": "Keep compact curated shortcuts; remove any assumption it represents complete mobile menu."
+    },
+    {
+      "current": "Breadcrumbs",
+      "target": "BreadcrumbTrail",
+      "note": "Consume resolved route context instead of legacy NAV_SECTIONS pathname heuristics."
+    },
+    {
+      "current": "QuickAccess",
+      "target": "QuickAccessPanel",
+      "note": "Resolve stored feature IDs via canonical descriptor index before navigation."
+    },
+    {
+      "current": "CommandPalette + Common/CommandPalette",
+      "target": "one CommandPaletteHost",
+      "note": "Two implementations currently exist; consolidation requires explicit approval and regression plan."
+    },
+    {
+      "current": "route-registry + route-imports + plugin-panels",
+      "target": "read-only descriptor adapters plus existing router binding",
+      "note": "Do not replace specialized registries with one mutable registry."
+    }
+  ],
+  "notInScope": [
+    "No React component implementation",
+    "No route changes",
+    "No visual design token changes",
+    "No Search Center route creation",
+    "No forced plugin workspace ownership",
+    "No persistence migration",
+    "No merging or removing the 281 canonical features"
+  ],
+  "decisionsPending": [
+    "Approve component decomposition and names.",
+    "Approve desktop rail/header arrangement.",
+    "Approve mobile sheet/drawer pattern and BottomNav shortlist.",
+    "Approve one canonical Command Palette host.",
+    "Approve navigation descriptor adapter implementation as separate work package.",
+    "Approve plugin placement metadata contract.",
+    "Approve navigation UI preference persistence."
+  ],
+  "evidence": {
+    "pass52WorkspaceTabFeatureManifest": [
+      {
+        "id": "workspace",
+        "label": "Workspace",
+        "homePath": "/",
+        "count": 32,
+        "tabs": [
+          {
+            "id": "home",
+            "label": "Обзор",
+            "count": 1
+          },
+          {
+            "id": "assistant",
+            "label": "Ассистент",
+            "count": 1
+          },
+          {
+            "id": "work",
+            "label": "Работа",
+            "count": 9
+          },
+          {
+            "id": "execution",
+            "label": "Задачи и процессы",
+            "count": 10
+          },
+          {
+            "id": "communication",
+            "label": "Коммуникации",
+            "count": 9
+          },
+          {
+            "id": "voice-live",
+            "label": "Live и голос",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "id": "cognitive-lab",
+        "label": "Cognitive Lab",
+        "homePath": "/synthesis",
+        "count": 131,
+        "tabs": [
+          {
+            "id": "debate-studio",
+            "label": "Дебаты и синтез",
+            "count": 17
+          },
+          {
+            "id": "reasoning",
+            "label": "Рассуждение и эпистемика",
+            "count": 30
+          },
+          {
+            "id": "research",
+            "label": "Исследования и открытия",
+            "count": 21
+          },
+          {
+            "id": "strategy",
+            "label": "Стратегия и прогнозирование",
+            "count": 4
+          },
+          {
+            "id": "techniques",
+            "label": "Библиотека техник",
+            "count": 58
+          },
+          {
+            "id": "builder",
+            "label": "Конструктор",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "id": "agents",
+        "label": "Agents",
+        "homePath": "/agents",
+        "count": 24,
+        "tabs": [
+          {
+            "id": "directory",
+            "label": "Каталог и идентичность",
+            "count": 6
+          },
+          {
+            "id": "runtime",
+            "label": "Работа агентов",
+            "count": 6
+          },
+          {
+            "id": "teams",
+            "label": "Команды и флот",
+            "count": 9
+          },
+          {
+            "id": "ecosystem",
+            "label": "Экосистема",
+            "count": 3
+          }
+        ]
+      },
+      {
+        "id": "knowledge",
+        "label": "Knowledge",
+        "homePath": "/knowledge",
+        "count": 18,
+        "tabs": [
+          {
+            "id": "library",
+            "label": "База знаний",
+            "count": 6
+          },
+          {
+            "id": "graphs",
+            "label": "Графы знаний",
+            "count": 7
+          },
+          {
+            "id": "memory",
+            "label": "Память",
+            "count": 5
+          }
+        ]
+      },
+      {
+        "id": "engineering",
+        "label": "Engineering",
+        "homePath": "/project-os",
+        "count": 32,
+        "tabs": [
+          {
+            "id": "architecture",
+            "label": "Архитектура и проект",
+            "count": 8
+          },
+          {
+            "id": "observability",
+            "label": "Наблюдаемость",
+            "count": 17
+          },
+          {
+            "id": "reliability",
+            "label": "Надёжность и SRE",
+            "count": 3
+          },
+          {
+            "id": "platform",
+            "label": "Платформа и расширения",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "id": "administration",
+        "label": "Administration",
+        "homePath": "/keys",
+        "count": 44,
+        "tabs": [
+          {
+            "id": "providers",
+            "label": "Провайдеры и модели",
+            "count": 15
+          },
+          {
+            "id": "usage",
+            "label": "Использование и расходы",
+            "count": 8
+          },
+          {
+            "id": "integrations",
+            "label": "Интеграции и плагины",
+            "count": 7
+          },
+          {
+            "id": "security",
+            "label": "Безопасность и управление",
+            "count": 8
+          },
+          {
+            "id": "settings",
+            "label": "Настройки и данные",
+            "count": 6
+          }
+        ]
+      }
+    ],
+    "pass53InteractionContract": [
+      "Select workspace",
+      "Select tab",
+      "Select feature",
+      "Open Quick Access item",
+      "Open direct/deep link",
+      "Browser Back/Forward",
+      "Redirect / alias",
+      "Open passport route",
+      "Open plugin route",
+      "Resize viewport",
+      "Close mobile menu",
+      "Use keyboard navigation"
+    ],
+    "sourceFilesInspected": [
+      "src/components/AppLayout.tsx",
+      "src/components/Sidebar.tsx",
+      "src/components/Layout/BottomNav.tsx",
+      "src/components/Common/Breadcrumbs.tsx",
+      "src/components/Sidebar/QuickAccess.tsx",
+      "src/route-registry.tsx",
+      "src/routes.tsx"
+    ],
+    "sourceCodeChanged": false,
+    "testsRun": false,
+    "buildRun": false,
+    "ciRun": false,
+    "browserE2eRun": false
+  }
+}
