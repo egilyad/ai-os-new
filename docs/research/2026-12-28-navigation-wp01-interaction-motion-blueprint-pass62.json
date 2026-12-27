@@ -1,0 +1,96 @@
+{
+  "pass": 62,
+  "title": "Navigation Interaction & Motion Blueprint",
+  "date": "2026-12-28",
+  "repository": "egilyad/ai-os-new",
+  "branch": "main",
+  "status": "proposal-not-approved-documentation-only",
+  "sourcePasses": [
+    58,
+    60,
+    61
+  ],
+  "inventory": {
+    "workspaces": 6,
+    "tabs": 28,
+    "canonicalFeatures": 281,
+    "groupedTechniques": 58,
+    "passportRoutes": 8,
+    "redirects": 7,
+    "nestedRoutes": 17,
+    "legacyDirectRoutes": 2
+  },
+  "principles": [
+    "Router-derived route context is authoritative",
+    "Workspace, tab, and feature selection are distinct",
+    "Hover never navigates",
+    "Opening and closing navigation changes presentation only",
+    "Feature destinations use exact registered paths",
+    "Transient navigation state is not persisted",
+    "Global utilities remain outside the six-workspace hierarchy"
+  ],
+  "motionCandidatesMs": {
+    "hoverPressed": [
+      100,
+      140
+    ],
+    "workspaceSelection": [
+      140,
+      180
+    ],
+    "tabDisclosure": [
+      160,
+      200
+    ],
+    "contextualPane": [
+      180,
+      220
+    ],
+    "mobileSheet": [
+      220,
+      280
+    ],
+    "tooltipDelay": [
+      250,
+      350
+    ]
+  },
+  "responsive": {
+    "desktop": "Persistent workspace rail and contextual tab/feature pane candidate; dimensions and collapse remain open",
+    "tablet": "Same semantics; compact rail versus overlay remains open",
+    "mobile": "Full-height/near-full-height sheet candidate; drill-in versus accordion remains open"
+  },
+  "accessibility": {
+    "keyboard": true,
+    "screenReaderSemantics": true,
+    "visibleFocus": true,
+    "focusRestoration": true,
+    "reducedMotion": true,
+    "hoverNotRequired": true,
+    "colorNotSoleSignal": true
+  },
+  "openDecisions": [
+    "NAV-010",
+    "NAV-011",
+    "NAV-012",
+    "NAV-013",
+    "NAV-014",
+    "NAV-015",
+    "NAV-016",
+    "NAV-017",
+    "NAV-018",
+    "NAV-020",
+    "NAV-026",
+    "NAV-027"
+  ],
+  "verification": {
+    "sourceChanged": false,
+    "testsRun": false,
+    "typecheckRun": false,
+    "lintRun": false,
+    "buildRun": false,
+    "ciRun": false,
+    "browserE2ERun": false,
+    "inventoryReconciled": true
+  }
+}
