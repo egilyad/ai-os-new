@@ -38,6 +38,74 @@
       "summary": "Proposed independent interpretation and falsification checks before convergence; no runtime validation yet.",
       "confidence": "low",
       "validation": "Hypothesis only; implementation and tests not yet audited."
+    },
+    {
+      "recordId": "REC-2026-0003",
+      "title": "Research: Memory provenance and scope",
+      "path": "2026-12-27-research-memory-provenance.md",
+      "date": "2026-12-27",
+      "type": "research",
+      "status": "needs-validation",
+      "componentIds": [
+        "cross-cutting"
+      ],
+      "baseCommit": "401b5348bd97e0e1ab3cf71e02462ee2fde470ca",
+      "evidenceLevel": "E1",
+      "summary": "Synthesis of recurring provenance and scope requirements in the research library.",
+      "sourceUrls": [
+        "https://github.com/egilyad/ai-os-new/blob/401b5348bd97e0e1ab3cf71e02462ee2fde470ca/docs/research/knowledge-map.md"
+      ]
+    },
+    {
+      "recordId": "REC-2026-0004",
+      "title": "Audit: Component development baseline",
+      "path": "2026-12-27-audit-component-baseline.md",
+      "date": "2026-12-27",
+      "type": "audit",
+      "status": "needs-validation",
+      "componentIds": [
+        "cross-cutting"
+      ],
+      "baseCommit": "401b5348bd97e0e1ab3cf71e02462ee2fde470ca",
+      "evidenceLevel": "E1",
+      "summary": "Historical component audit baseline; current HEAD needs revalidation.",
+      "sourceUrls": [
+        "https://github.com/egilyad/ai-os-new/blob/401b5348bd97e0e1ab3cf71e02462ee2fde470ca/docs/roadmaps/component-development-map.md"
+      ]
+    },
+    {
+      "recordId": "REC-2026-0005",
+      "title": "Decision: Separate Knowledge Vault from Wiki sync",
+      "path": "2026-12-27-decision-knowledge-vault.md",
+      "date": "2026-12-27",
+      "type": "decision",
+      "status": "accepted",
+      "componentIds": [
+        "cross-cutting"
+      ],
+      "baseCommit": "401b5348bd97e0e1ab3cf71e02462ee2fde470ca",
+      "evidenceLevel": "E1",
+      "summary": "Separate repository-backed Knowledge Vault without automatic Wiki synchronization.",
+      "sourceUrls": [
+        "https://github.com/egilyad/ai-os-new/blob/401b5348bd97e0e1ab3cf71e02462ee2fde470ca/website/dev-hub/CONTRIBUTION_PROTOCOL.md"
+      ]
+    },
+    {
+      "recordId": "REC-2026-0006",
+      "title": "Idea: Explicit memory scopes",
+      "path": "2026-12-27-idea-memory-scopes.md",
+      "date": "2026-12-27",
+      "type": "idea",
+      "status": "proposed",
+      "componentIds": [
+        "cross-cutting"
+      ],
+      "baseCommit": "401b5348bd97e0e1ab3cf71e02462ee2fde470ca",
+      "evidenceLevel": "E0",
+      "summary": "Explore project, user and team memory scopes as distinct boundaries.",
+      "sourceUrls": [
+        "https://github.com/egilyad/ai-os-new/blob/401b5348bd97e0e1ab3cf71e02462ee2fde470ca/docs/research/knowledge-map.md"
+      ]
     }
   ]
 }
