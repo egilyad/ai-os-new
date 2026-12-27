@@ -1,6 +1,7 @@
 ---
 {
   "schema": "superagents-inbox-v1",
+  "taskId": "task-email-muse-bigagi",
   "id": "email-2026-12-27-muse-bigagi",
   "title": "Self-sent email archive — Muse, agent presence and Big AGI",
   "author": "Email archive",
