@@ -196,6 +196,891 @@
           "note": "Импортировано как workflow notes; реальные подключения не заявляются."
         }
       ]
+    },
+    "docs/research/sources/email-import-2026-12/AGENT_PRESENCE_SYSTEM_RESEARCH_RU.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/CONCEPT_BLENDING_IMPLEMENTATION_SPEC_RU.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/CONCEPT_BLENDING_REPOSITORY_AUDIT_RU.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/Gemini_Reference_Archives_2026-12-20-21.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/Implementation_Spec_Archives_2026-12-20.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/KGD_EK_ARCHITECTURE.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/KGD_EK_COVERAGE_AND_COMPLETENESS.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/KGD_EK_DATA_MODEL.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/KGD_EK_EVENTS_AND_CONTRACTS.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/KGD_EK_EXECUTION_PLAN.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/KGD_EK_FILE_TREE.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/KGD_EK_OPEN_QUESTIONS.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/KGD_EK_REPOSITORY_INTEGRATION.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/KGD_EK_TESTING_SPEC.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/KGD_EK_UI_SPEC.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/KNOWLEDGE_GAP_DISCOVERY_ENRICHED_KNOWLEDGE_ENGINEERING_SPEC_RU.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/QUESTION_GRID_COVERAGE_RESEARCH_RU.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/ROLE_STOCHASTIC_SEARCH_ENGINEERING_SPEC_RU.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/STOCHASTIC_EXCLUSION_SEARCH_ENGINEERING_SPEC_RU.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/Self_Sent_Email_Archive_Import_Index_2026-12-27.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/SuperAgents_OS_Full_Audit_Archive_2026-12-24.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/TOPIC_PROFILER_REPOSITORY_AUDIT_RU.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/TOPIC_RESEARCH_SYSTEM_PRE_SPEC_RU.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/agent-platforms/AgentPark_Research_2026-12-24.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/agent-platforms/Agent_Memory_and_Android_Server_News_Snapshot_2026-12-24.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/agent-platforms/Agent_Orchestration_and_Android_MCP_Snapshot_2026-12-24.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/agent-platforms/Persistent_Agents_LangSmith_Research_2026-12-23.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/agent-presence/Muse_Realtime_Avatar_and_Agent_Presence_Notes_2026-12-18.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/agent-tools/GitHub_Repository_Inspector_and_Discovery_Agent_2026-12-22.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/agent-tools/Perplexity_MCP_and_Search_Connectors_2026-12-24.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/android-projects/Droidance_SuperAgents_OS_research.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/android/Android_Multiagent_Projects_2026-12-26.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/android/Android_Phone_Agent_Landscape_2026-12-23.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/android/OpenAlly_Android_Agent_Comparison_2026-12-26.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/architecture/Modular_AI_Operating_System_Architecture_Research_2026-12-12.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/audits/SuperAgents_OS_Architecture_Review_2026-12-15.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/big-agi/00_anchors.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/big-agi/Deep Research Big Agi Architecture Ru.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/big-agi/ba_aix_server.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/big-agi/ba_attachments_context.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/big-agi/ba_llms_routing.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/big-agi/ba_tools_agentic.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/big-agi/ba_voice_multimodal.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/claude-audit/ai-os-audit.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/cognitive-specs/AI_Graph_Builder_Spec_v1.1_2026-12-20.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/cognitive-specs/Concept_Blending_Research_2026-12-17.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/cognitive-specs/Failure_Mode_Catalog_Design_Notes_2026-12-22.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/cognitive-specs/Internal_Browser_Agent_Spec_v1.0_2026-12-21.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/cognitive-specs/Knowledge_Gap_Discovery_Enriched_Knowledge_Research_2026-12-17.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/cognitive-specs/Stochastic_Exclusion_Search_Research_2026-12-17.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/desktop-agents/Windows_Computer_Use_Projects_2026-12-24.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/development-notes/Development_Intelligence_Dashboard_Concept_2026-12-26.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/development-notes/Historical_Project_Menu_Inventory_2026-12-26.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/ecosystem/AbacusAI_Ecosystem_Technical_Research_2026-12-15.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/knowledge-graph/DeepSeek_Graph_and_UPGS_Concept_2026-12-17.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/muse/Muse_from_Meta_and_applicable_ideas_for_SuperAgents_OS.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/muse/OPENMUSE_HERMES_AUTONOMOUS_SYSTEMS_RESEARCH_RU.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/muse/SuperAgents_OS_Recommendations.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
+    },
+    "docs/research/sources/email-import-2026-12/muse/muse-agent-research.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Email archive curation",
+      "lifecycleNote": "Импортировано из self-sent Gmail за последние 30 дней. Содержимое сохранено как исторический источник; заявления, версии, ветки и рекомендации требуют отдельной проверки. Не считать принятым решением или подтверждением реализации.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Email archive curation",
+          "note": "Материал добавлен в Dev Hub; требуется тематическая проверка и сверка с первоисточниками/текущим main."
+        }
+      ]
     }
   }
 }
