@@ -38,4 +38,7 @@ Curated from self-sent Gmail material dated within 27 November–27 December 202
 
 Additional preserved source: [full Gemini integration specification](https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12/gemini/TZ_Google_Gemini_Update_RU.md).
 
+
+Additional preserved source: [full Assistant companion and scheduler specification](https://github.com/egilyad/ai-os-new/blob/main/docs/research/sources/email-import-2026-12/agent-presence/TZ_Assistant_Companion_and_Scheduler_Bug_RU.md).
+
 This record is an intake entry, not an acceptance decision. Source claims remain dated and unverified unless a linked primary-source audit says otherwise.
