@@ -76,6 +76,81 @@
           "note": "Создан и поставлен на дальнейшую проверку."
         }
       ]
+    },
+    "docs/research/sources/Meta_AI_WhatsApp_Complete_Source_Index_2026-12-27.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Meta AI WhatsApp archive import",
+      "lifecycleNote": "Полный индекс 179 GitHub-репозиториев из WhatsApp-экспорта Meta AI; каталог наводок, первичная проверка не выполнена.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Meta AI WhatsApp archive import",
+          "note": "Импортировано в Dev Hub; ожидает проверки первоисточников."
+        }
+      ]
+    },
+    "docs/research/sources/Meta_AI_WhatsApp_PC_Cognitive_OS_2026-12-27.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Meta AI WhatsApp archive import",
+      "lifecycleNote": "Историческая карта PC Cognitive OS, Windows agents и computer-use; описания Meta AI требуют сверки с кодом.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Meta AI WhatsApp archive import",
+          "note": "Импортировано в Dev Hub; ожидает проверки первоисточников."
+        }
+      ]
+    },
+    "docs/research/sources/Meta_AI_WhatsApp_Android_Research_2026-12-27.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Meta AI WhatsApp archive import",
+      "lifecycleNote": "Карта Android phone-use/on-device agents и Compose UI; проекты требуют первичной проверки.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Meta AI WhatsApp archive import",
+          "note": "Импортировано в Dev Hub; ожидает проверки первоисточников."
+        }
+      ]
+    },
+    "docs/research/sources/Meta_AI_WhatsApp_Remote_Control_Research_2026-12-27.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Meta AI WhatsApp archive import",
+      "lifecycleNote": "Карта Android remote control, approval inbox и self-hosted remote control; security claims не проверены.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Meta AI WhatsApp archive import",
+          "note": "Импортировано в Dev Hub; ожидает проверки первоисточников."
+        }
+      ]
+    },
+    "docs/research/sources/Meta_AI_WhatsApp_Agent_Architecture_Skills_2026-12-27.md": {
+      "lifecycleStatus": "analyzing",
+      "lifecycleUpdatedAt": "2026-12-27",
+      "lifecycleUpdatedBy": "Meta AI WhatsApp archive import",
+      "lifecycleNote": "Историческая сводка agent topologies, tools/skills и self-evolving concepts; не текущая спецификация.",
+      "statusHistory": [
+        {
+          "from": "new",
+          "to": "analyzing",
+          "changedAt": "2026-12-27",
+          "changedBy": "Meta AI WhatsApp archive import",
+          "note": "Импортировано в Dev Hub; ожидает проверки первоисточников."
+        }
+      ]
     }
   }
 }
