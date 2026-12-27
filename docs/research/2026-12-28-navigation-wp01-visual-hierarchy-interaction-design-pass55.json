@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 1,
+  "pass": 55,
+  "date": "2026-12-28",
+  "repository": "egilyad/ai-os-new",
+  "branch": "main",
+  "title": "Navigation Visual Hierarchy and Interaction Design Specification",
+  "status": "visual-interaction-specification-proposed-not-implemented",
+  "runtimeChanges": false,
+  "sourceChanges": false,
+  "testsRun": false,
+  "buildRun": false,
+  "ciRun": false,
+  "browserE2eRun": false,
+  "baseline": {
+    "workspaces": 6,
+    "tabs": 28,
+    "canonicalFeatures": 281,
+    "techniques": 58,
+    "passportRoutes": 8,
+    "redirects": 7,
+    "nestedRoutes": 17,
+    "legacyDirectRoutes": 2,
+    "pluginRoutes": "dynamic"
+  },
+  "evidence": {
+    "currentAppLayout": [
+      "Sidebar",
+      "content-header-command-palette-trigger",
+      "Breadcrumbs",
+      "AlertLayer",
+      "ToolApprovalLayer",
+      "ChatDock",
+      "BottomNav"
+    ],
+    "currentSidebar": [
+      "getNavigationSections()",
+      "collapsible-sections",
+      "local-label-filter",
+      "QuickAccess",
+      "feature-flag-disabled-presentation"
+    ],
+    "currentMobile": [
+      "slide-in-sidebar-sheet",
+      "five-shortcut-bottom-bar"
+    ],
+    "currentBottomShortcuts": [
+      "Home",
+      "Agents",
+      "Tasks",
+      "Inbox",
+      "Chat"
+    ],
+    "currentBreadcrumbs": "pathname-segment heuristic; target is resolved route metadata",
+    "responsiveBreakpoints": {
+      "mobile": "<768px",
+      "tablet": "768px-1023px",
+      "desktop": ">=1024px"
+    },
+    "targetSixWorkspaceHierarchy": "not yet implemented in current static sidebar; design target only"
+  },
+  "designTokens": {
+    "warmCanvas": "#FAF9F5",
+    "secondaryPaper": "#F4F2EC",
+    "primaryInk": "#141413",
+    "terracotta": "#D97757",
+    "deepTerracotta": "#C96442",
+    "application": "reference values only; semantic tokens preferred; no hardcoded theme change"
+  },
+  "hierarchy": [
+    "workspace",
+    "active-workspace-tabs",
+    "selected-tab-features"
+  ],
+  "surfaces": {
+    "desktop": [
+      "brand",
+      "workspace-switcher",
+      "active-workspace-context",
+      "active-workspace-tabs",
+      "selected-tab-features",
+      "personal-quick-access",
+      "neutral-plugin-extensions",
+      "breadcrumb-trail",
+      "global-utility-bar",
+      "feature-outlet"
+    ],
+    "tablet": [
+      "compact-or-overlay-navigation",
+      "persistent-active-workspace-context",
+      "contextual-tabs-and-features",
+      "same-route-context"
+    ],
+    "mobile": [
+      "navigation-sheet",
+      "workspace-selector",
+      "active-workspace-tabs",
+      "selected-tab-features",
+      "global-utility-access",
+      "breadcrumb-context",
+      "feature-outlet",
+      "existing-bottom-shortcut-layer"
+    ]
+  },
+  "globalUtilities": {
+    "commandPalette": "one canonical host/shortcut owner is target, not yet implemented/approved",
+    "notificationsApprovals": "global utility",
+    "assistant": "global utility; ChatDock remains distinct",
+    "quickAccess": "personal shortcuts resolved by canonical feature ID",
+    "searchCenter": "/search future and unapproved"
+  },
+  "interactionStates": [
+    "default",
+    "hover",
+    "keyboard-focus",
+    "active-workspace",
+    "active-tab",
+    "active-feature",
+    "expanded",
+    "collapsed",
+    "feature-flag-disabled",
+    "unavailable",
+    "live-beta-planned-if-source-backed",
+    "pinned",
+    "recent",
+    "plugin-neutral-extension",
+    "passport-documentation-context"
+  ],
+  "accessibility": {
+    "semanticLandmarks": true,
+    "keyboardTraversal": true,
+    "enterSpaceActivation": true,
+    "escapeClosesOverlay": true,
+    "focusRestoration": true,
+    "accessibleNamesForIconControls": true,
+    "minimumTouchTargetCssPx": 44,
+    "reducedMotion": true,
+    "skipToContent": true,
+    "colorNotSoleSignal": true
+  },
+  "routeRules": {
+    "urlAuthoritative": true,
+    "activeContextFromResolvedDescriptor": true,
+    "noFirstPathSegmentInference": true,
+    "preserveQueryHash": true,
+    "browserBackForwardRecompute": true,
+    "breadcrumbsFromResolvedMetadata": true,
+    "noUrlFromTabOrFeatureIds": true
+  },
+  "invariants": {
+    "featureLossAllowed": 0,
+    "featureMergeAllowed": false,
+    "techniquesRemainGrouped": true,
+    "searchCenterCreationAllowed": false,
+    "viewportChangeResetsRoute": false,
+    "featureReadinessControlsVisibility": false
+  },
+  "acceptanceCriteria": [
+    "Represent all six workspaces as peer-level choices",
+    "Show only active workspace tabs in the primary tab navigator",
+    "Show only selected tab canonical features in its feature navigator",
+    "Preserve all 281 canonical feature IDs without removal or merge",
+    "Keep 58 techniques grouped under Technique Library",
+    "Share one descriptor and resolved route context across desktop/tablet/mobile",
+    "Derive active context from route resolution rather than pathname splitting",
+    "Preserve deep links, query/hash, redirects, aliases, nested/legacy, passport, and plugin route compatibility",
+    "Separate global utilities from workspace navigation",
+    "Resolve Quick Access IDs through canonical ID-to-route mapping",
+    "Keep mobile bottom bar as shortcut layer, not full catalogue",
+    "Keep flags, availability, readiness, passport status, and plugin status distinct",
+    "Meet keyboard, focus, accessible-name, touch-target, and reduced-motion requirements",
+    "Keep light theme as default and use semantic theme tokens",
+    "Viewport resize changes presentation only",
+    "Do not introduce unapproved Search Center, persistence, route, or workspace"
+  ],
+  "openDecisions": [
+    "Quick Access placement",
+    "workspace selector presentation",
+    "mobile accordion versus drill-in",
+    "feature metadata density",
+    "desktop rail width and collapsed mode",
+    "tablet navigation mode",
+    "whether bottom shortcut destinations change",
+    "motion durations and semantic token mapping",
+    "separate approval for implementation and persistence"
+  ],
+  "inspectedFiles": [
+    "src/components/AppLayout.tsx",
+    "src/components/Sidebar.tsx",
+    "src/components/Layout/BottomNav.tsx",
+    "src/components/Layout/ResponsiveShell.tsx",
+    "src/components/Sidebar/QuickAccess.tsx",
+    "src/components/Common/Breadcrumbs.tsx",
+    "Pass52 JSON",
+    "Pass53 JSON",
+    "Pass54 JSON"
+  ],
+  "verification": {
+    "sourceCodeChanged": false,
+    "testsRun": false,
+    "buildRun": false,
+    "ciRun": false,
+    "browserE2eRun": false,
+    "documentationOnly": true
+  }
+}
