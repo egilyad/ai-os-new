@@ -1,0 +1,169 @@
+{
+  "pass": 74,
+  "status": "proposed-not-executed",
+  "baseline": {
+    "workspaces": 6,
+    "tabs": 28,
+    "features": 281
+  },
+  "approval": "NAV-027 pending",
+  "cases": [
+    {
+      "id": "N74-01",
+      "group": "primary",
+      "input": "/components",
+      "expected": "Engineering / architecture candidate; registered feature identity, not guessed URL",
+      "status": "not-run"
+    },
+    {
+      "id": "N74-02",
+      "group": "deep-link",
+      "input": "/diagnostics/memory",
+      "expected": "Knowledge / memory candidate; direct load",
+      "status": "not-run"
+    },
+    {
+      "id": "N74-03",
+      "group": "nested",
+      "input": "/debates/arena",
+      "expected": "Cognitive Lab / debate-studio candidate",
+      "status": "not-run"
+    },
+    {
+      "id": "N74-04",
+      "group": "redirect",
+      "input": "/dashboard",
+      "expected": "Router redirects to /; resolve destination",
+      "status": "not-run"
+    },
+    {
+      "id": "N74-05",
+      "group": "redirect",
+      "input": "/debate-runtime",
+      "expected": "Router redirects to /debate?mode=runtime; inspect actual query/hash",
+      "status": "not-run"
+    },
+    {
+      "id": "N74-06",
+      "group": "redirect",
+      "input": "/debates/live",
+      "expected": "Router redirects to /debates/arena",
+      "status": "not-run"
+    },
+    {
+      "id": "N74-07",
+      "group": "redirect",
+      "input": "/events",
+      "expected": "Router redirects to /timeline; ownership unresolved",
+      "status": "not-run"
+    },
+    {
+      "id": "N74-08",
+      "group": "passport",
+      "input": "/components/{passport.id}",
+      "expected": "Resolve existing passport; no extra static feature",
+      "status": "not-run"
+    },
+    {
+      "id": "N74-09",
+      "group": "passport",
+      "input": "unknown passport ID",
+      "expected": "No fabricated owner; observe existing fallback",
+      "status": "not-run"
+    },
+    {
+      "id": "N74-10",
+      "group": "plugin",
+      "input": "/plugin/{panelId}",
+      "expected": "Installed plugin resolved dynamically",
+      "status": "not-run"
+    },
+    {
+      "id": "N74-11",
+      "group": "plugin",
+      "input": "missing plugin ID",
+      "expected": "No fabricated static feature; observe existing fallback",
+      "status": "not-run"
+    },
+    {
+      "id": "N74-12",
+      "group": "legacy",
+      "input": "/chat-admin",
+      "expected": "Reachable legacy route; owner unresolved",
+      "status": "not-run"
+    },
+    {
+      "id": "N74-13",
+      "group": "legacy",
+      "input": "/timeline",
+      "expected": "Reachable legacy route; owner unresolved",
+      "status": "not-run"
+    },
+    {
+      "id": "N74-14",
+      "group": "unknown",
+      "input": "unregistered path",
+      "expected": "Existing 404; no inferred owner",
+      "status": "not-run"
+    },
+    {
+      "id": "N74-15",
+      "group": "history",
+      "input": "back/forward",
+      "expected": "Active context follows router location",
+      "status": "not-run"
+    },
+    {
+      "id": "N74-16",
+      "group": "visibility",
+      "input": "hidden menu entry",
+      "expected": "Visibility independent of reachability and readiness",
+      "status": "not-run"
+    },
+    {
+      "id": "N74-17",
+      "group": "url-state",
+      "input": "query and hash on direct and redirected routes",
+      "expected": "Match actual router behavior; no preservation assumption",
+      "status": "not-run"
+    },
+    {
+      "id": "N74-18",
+      "group": "flags",
+      "input": "disabled flag or unavailable runtime",
+      "expected": "Report separately from ownership and visibility",
+      "status": "not-run"
+    },
+    {
+      "id": "N74-19",
+      "group": "inventory",
+      "input": "static projection",
+      "expected": "6 workspaces, 28 tabs, 281 features; plugins excluded",
+      "status": "not-run"
+    },
+    {
+      "id": "N74-20",
+      "group": "identity",
+      "input": "feature/panel/passport IDs",
+      "expected": "Keep identities distinct; no URL synthesis",
+      "status": "not-run"
+    }
+  ],
+  "layers": [
+    "unit: pure resolver and identity projection",
+    "integration: router and registry adapters",
+    "E2E: direct links, history, redirects and menu"
+  ],
+  "constraints": [
+    "No runtime changes",
+    "No new routes or aliases",
+    "No query/hash preservation guarantee beyond actual router behavior",
+    "Ownership candidates from Pass71/72 require verification"
+  ],
+  "inputs": [
+    "Pass71",
+    "Pass72",
+    "Pass73"
+  ],
+  "verification": "Documentation only; no tests or CI executed"
+}
