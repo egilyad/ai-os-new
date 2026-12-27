@@ -24,7 +24,7 @@
 <div class="actions"><button class="primary" type="submit">Сохранить черновик</button><button type="button" id="export">Экспорт .md</button><button type="button" id="publish">Опубликовать в GitHub</button><button type="button" id="cancel">Закрыть</button></div></form></section>
 <section class="browse" aria-label="Навигация по категориям"><h2>Каталог</h2><div id="categories" class="browse-grid"></div><div id="subnav" class="subnav"></div></section>
 <div class="toolbar"><input id="query" placeholder="Поиск по каталогу…" aria-label="Поиск"><select id="filter" aria-label="Категория"></select><select id="scope" aria-label="Источник"><option value="all">Все записи</option><option value="public">Публичные</option><option value="local">Черновики</option></select></div>
-<section class="panel"><button id="mapToggle" aria-expanded="false">Карта знаний</button><div id="mapPanel" hidden><p class="muted">Связи публичных записей. Выберите узел, чтобы открыть материал.</p><div id="mapView" style="overflow:auto"></div><div id="mapInfo" role="status"></div></div></section>
+<section class="panel"><button id="mapToggle" aria-expanded="false">Карта знаний</button><div id="mapPanel" hidden><p class="muted">Связи публичных записей. Выберите узел, чтобы открыть материал.</p><div id="mapView" style="overflow:auto"></div><div id="mapInfo" role="status"></div><div id="chainView"></div></div></section>
 <div id="status" class="muted" role="status">Загрузка каталога…</div><section id="list"></section>
 <p class="muted"><a href="./library/README.md">Формат библиотеки</a> · <a href="https://github.com/egilyad/ai-os-new/tree/main/website/dev-hub/library">Файлы на GitHub</a></p>
 </main><script>
@@ -112,9 +112,25 @@ function drawMap(){
  const pos=new Map(nodes.map((n,i)=>[n.filename,{x:20+(i%3)*250,y:18+Math.floor(i/3)*step}]));
  const shape=(tag,attrs)=>{const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e};
  let edges=0;for(const n of nodes){const a=pos.get(n.filename);for(const f of Array.isArray(n.related)?n.related:[]){const b=pos.get(f);if(!b||f===n.filename)continue;svg.append(shape('line',{x1:a.x+110,y1:a.y+17,x2:b.x+110,y2:b.y+17,stroke:'#b9a89b','stroke-width':1.5,opacity:.65}));edges++}}
- function select(n){info.replaceChildren(el('strong',n.title||n.filename),el('p',cats[n.category]||n.category||''));const a=el('a','Открыть материал на GitHub','btn');a.href=base+'/blob/main/website/dev-hub/library/'+encodeURIComponent(n.filename);info.append(a)}
+ function select(n){showChain(n);info.replaceChildren(el('strong',n.title||n.filename),el('p',cats[n.category]||n.category||''));const a=el('a','Открыть материал на GitHub','btn');a.href=base+'/blob/main/website/dev-hub/library/'+encodeURIComponent(n.filename);info.append(a)}
  for(const n of nodes){const p=pos.get(n.filename),g=shape('g',{tabindex:0,role:'button','aria-label':n.title||n.filename,transform:'translate('+p.x+' '+p.y+')',style:'cursor:pointer'});g.append(shape('rect',{width:220,height:34,rx:9,fill:'#fffefa',stroke:'#b95132'}));const t=shape('text',{x:8,y:22,fill:'#141413','font-size':12});const label=n.title||n.filename;t.textContent=label.length>29?label.slice(0,28)+'…':label;g.append(t);g.addEventListener('click',()=>select(n));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(n)}});svg.append(g)}
  view.append(svg);info.append(el('small','Записей: '+nodes.length+' · связей: '+edges));
+}
+function showChain(start){
+ const box=$('chainView');box.replaceChildren();
+ const byName=new Map(remote.map(n=>[n.filename,n]));
+ const seen=new Set([start.filename]),queue=[start.filename],found=[];
+ while(queue.length){const current=queue.shift(),node=byName.get(current);if(!node)continue;
+ const outgoing=Array.isArray(node.related)?node.related:[];
+ const incoming=remote.filter(n=>Array.isArray(n.related)&&n.related.includes(current)).map(n=>n.filename);
+ for(const name of [...outgoing,...incoming]){if(seen.has(name)||!byName.has(name))continue;seen.add(name);queue.push(name);found.push({name,via:current})}
+ }
+ box.append(el('h3','Связанные материалы'));
+ if(!found.length){box.append(el('p','Связей пока нет. Добавьте их при редактировании записи.'));return}
+ box.append(el('p','Доступные записи по прямым и обратным связям: '+found.length,'muted'));
+ const list=el('ol');
+ for(const item of found){const n=byName.get(item.name),li=el('li'),a=el('a',n.title||n.filename);a.href=base+'/blob/main/website/dev-hub/library/'+encodeURIComponent(n.filename);li.append(a,el('small',' · '+(cats[n.category]||n.category||'')+' · через '+(byName.get(item.via)?.title||item.via)));list.append(li)}
+ box.append(list);
 }
 async function load(){render();try{const res=await fetch(api+'?ref=main');if(!res.ok)throw Error(res.status);const files=await res.json();if(!Array.isArray(files))throw Error('format');let failed=0;const entries=await Promise.all(files.filter(f=>f.type==='file'&&f.name.endsWith('.md')&&f.name!=='README.md').map(async f=>{try{const r=await fetch(f.download_url);if(!r.ok)throw Error();return {...parse(await r.text()),filename:f.name,sha:f.sha}}catch(e){failed++;return null}}));remote=entries.filter(Boolean);render();if(failed)$('status').textContent+=' · Не загружено: '+failed}catch(e){render();$('status').textContent+=' · Публичный каталог недоступен; черновики доступны.'}}
 load();
