@@ -1,0 +1,98 @@
+{
+  "schema": "superagents-agent-registry-v1",
+  "version": 1,
+  "updated_at": "2026-12-27",
+  "agents": [
+    {
+      "id": "muse",
+      "name": "Muse",
+      "kind": "external-agent",
+      "status": "planned",
+      "intake": "superagents-agent-intake-v1",
+      "capabilities": [
+        "github-discovery",
+        "ai-news-research",
+        "knowledge-curation"
+      ],
+      "directions": [
+        "AI Research",
+        "Agent Runtime",
+        "SuperAgents OS"
+      ],
+      "sources": [
+        "GitHub",
+        "Public web",
+        "Approved documents"
+      ],
+      "notes": "Planned contributor. No direct repository write access; submit through reviewed Agent Intake."
+    },
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "kind": "external-agent",
+      "status": "planned",
+      "intake": "superagents-agent-intake-v1",
+      "capabilities": [
+        "architecture-review",
+        "research",
+        "documentation",
+        "implementation-support"
+      ],
+      "directions": [
+        "Architecture",
+        "Research",
+        "Development"
+      ],
+      "sources": [
+        "Public web",
+        "Approved conversation exports"
+      ],
+      "notes": "Planned contributor. Submissions are drafts until reviewed."
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini",
+      "kind": "external-agent",
+      "status": "planned",
+      "intake": "superagents-agent-intake-v1",
+      "capabilities": [
+        "research",
+        "technical-comparison",
+        "documentation"
+      ],
+      "directions": [
+        "AI Research",
+        "Models",
+        "Agent Runtime"
+      ],
+      "sources": [
+        "Public web",
+        "Approved documents"
+      ],
+      "notes": "Planned contributor. Submissions are drafts until reviewed."
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "kind": "external-agent",
+      "status": "planned",
+      "intake": "superagents-agent-intake-v1",
+      "capabilities": [
+        "code-review",
+        "architecture-review",
+        "research",
+        "documentation"
+      ],
+      "directions": [
+        "Architecture",
+        "Code Quality",
+        "Research"
+      ],
+      "sources": [
+        "Public web",
+        "Approved repository context"
+      ],
+      "notes": "Planned contributor. Submissions are drafts until reviewed."
+    }
+  ]
+}
