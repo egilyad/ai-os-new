@@ -19,6 +19,193 @@
       ],
       "createdAt": "2026-12-27T00:00:00Z",
       "updatedAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "id": "task-email-import-index",
+      "title": "Проверить индекс импорта и дубли",
+      "assignee": "chatgpt",
+      "kind": "research",
+      "priority": "high",
+      "status": "backlog",
+      "due": null,
+      "description": "Сверить число уникальных тредов, исключения и ссылки; разрешить расхождение 70/71.",
+      "acceptance": "Есть сверяемый перечень и объяснение расхождений.",
+      "result": "",
+      "evidence": [
+        "https://github.com/egilyad/ai-os-new/blob/main/website/dev-hub/inbox/email-2026-12-27-import-index.md"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z",
+      "updatedAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "id": "task-email-cognitive-components",
+      "title": "Сверить когнитивные компоненты с main",
+      "assignee": "chatgpt",
+      "kind": "research",
+      "priority": "high",
+      "status": "backlog",
+      "due": null,
+      "description": "Сопоставить SES, RSS, Concept Blending, KGD/EK и исследовательские компоненты с кодом.",
+      "acceptance": "Матрица: реализовано / частично / отсутствует, пути и тесты.",
+      "result": "",
+      "evidence": [
+        "https://github.com/egilyad/ai-os-new/blob/main/website/dev-hub/inbox/email-2026-12-27-cognitive-components.md"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z",
+      "updatedAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "id": "task-email-cognitive-specs-batch",
+      "title": "Разобрать пакет инженерных спецификаций",
+      "assignee": "chatgpt",
+      "kind": "research",
+      "priority": "high",
+      "status": "backlog",
+      "due": null,
+      "description": "Проверить KGD/EK, SES, FMC и Internal Browser Agent; не дублировать общий аудит компонентов.",
+      "acceptance": "Для каждой спецификации есть разрыв с кодом и решение по дальнейшему рассмотрению.",
+      "result": "",
+      "evidence": [
+        "https://github.com/egilyad/ai-os-new/blob/main/website/dev-hub/inbox/email-2026-12-27-cognitive-specs-batch.md"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z",
+      "updatedAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "id": "task-email-agent-platforms",
+      "title": "Сравнить платформы агентов и исполнения",
+      "assignee": "chatgpt",
+      "kind": "research",
+      "priority": "normal",
+      "status": "backlog",
+      "due": null,
+      "description": "Сравнить Android, Windows и внешние runtime по совместимости с архитектурой OS.",
+      "acceptance": "Сравнительная матрица с источниками и ограничениями.",
+      "result": "",
+      "evidence": [
+        "https://github.com/egilyad/ai-os-new/blob/main/website/dev-hub/inbox/email-2026-12-27-agent-platforms.md"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z",
+      "updatedAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "id": "task-email-historical-and-stochastic-search",
+      "title": "Разобрать историю проекта и Stochastic Search",
+      "assignee": "chatgpt",
+      "kind": "research",
+      "priority": "normal",
+      "status": "backlog",
+      "due": null,
+      "description": "Отделить исторический каталог от актуального состояния SES; сверить с аудитом компонентов.",
+      "acceptance": "Зафиксированы исторические решения и ссылки на актуальный аудит.",
+      "result": "",
+      "evidence": [
+        "https://github.com/egilyad/ai-os-new/blob/main/website/dev-hub/inbox/email-2026-12-27-historical-and-stochastic-search.md"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z",
+      "updatedAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "id": "task-email-muse-bigagi",
+      "title": "Изучить Muse и Big AGI",
+      "assignee": "chatgpt",
+      "kind": "research",
+      "priority": "normal",
+      "status": "backlog",
+      "due": null,
+      "description": "Выделить применимые идеи присутствия, runtime и мультимодальности.",
+      "acceptance": "Список идей с источниками, ограничениями и решением о применимости.",
+      "result": "",
+      "evidence": [
+        "https://github.com/egilyad/ai-os-new/blob/main/website/dev-hub/inbox/email-2026-12-27-muse-bigagi.md"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z",
+      "updatedAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "id": "task-email-project-audits",
+      "title": "Сверить исторические аудиты проекта",
+      "assignee": "chatgpt",
+      "kind": "research",
+      "priority": "high",
+      "status": "backlog",
+      "due": null,
+      "description": "Сопоставить выводы Claude и Gemini с текущим main, не принимать старые оценки за факты.",
+      "acceptance": "Таблица актуальных и устаревших замечаний с доказательствами.",
+      "result": "",
+      "evidence": [
+        "https://github.com/egilyad/ai-os-new/blob/main/website/dev-hub/inbox/email-2026-12-27-project-audits.md"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z",
+      "updatedAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "id": "task-email-project-control-dashboard",
+      "title": "Сверить концепцию Project Control Center",
+      "assignee": "chatgpt",
+      "kind": "research",
+      "priority": "normal",
+      "status": "backlog",
+      "due": null,
+      "description": "Сравнить историческое меню и концепцию с текущим Dev Hub.",
+      "acceptance": "Карта совпадений, пробелов и дублирования.",
+      "result": "",
+      "evidence": [
+        "https://github.com/egilyad/ai-os-new/blob/main/website/dev-hub/inbox/email-2026-12-27-project-control-dashboard.md"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z",
+      "updatedAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "id": "task-email-reference-archives",
+      "title": "Разобрать архивы Gemini и спецификации",
+      "assignee": "chatgpt",
+      "kind": "research",
+      "priority": "normal",
+      "status": "backlog",
+      "due": null,
+      "description": "Классифицировать архивы и проверить применимость к текущему стеку.",
+      "acceptance": "Перечень материалов с рекомендациями и без копирования в src.",
+      "result": "",
+      "evidence": [
+        "https://github.com/egilyad/ai-os-new/blob/main/website/dev-hub/inbox/email-2026-12-27-reference-archives.md"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z",
+      "updatedAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "id": "task-email-telegram-publishing-workflow",
+      "title": "Оценить Telegram publishing workflow",
+      "assignee": "chatgpt",
+      "kind": "research",
+      "priority": "low",
+      "status": "backlog",
+      "due": null,
+      "description": "Изучить референс для будущего Social Gateway без запуска публикаций.",
+      "acceptance": "Описаны этапы, разрешения и границы интеграции.",
+      "result": "",
+      "evidence": [
+        "https://github.com/egilyad/ai-os-new/blob/main/website/dev-hub/inbox/email-2026-12-27-telegram-publishing-workflow.md"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z",
+      "updatedAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "id": "task-email-visualmind",
+      "title": "Оценить VisualMind для AI Graph Builder",
+      "assignee": "chatgpt",
+      "kind": "research",
+      "priority": "normal",
+      "status": "backlog",
+      "due": null,
+      "description": "Сравнить подходы к раскрытию узлов и multi-agent графам.",
+      "acceptance": "Выводы с источниками и привязкой к текущему Graph Builder.",
+      "result": "",
+      "evidence": [
+        "https://github.com/egilyad/ai-os-new/blob/main/website/dev-hub/inbox/email-2026-12-27-visualmind.md"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z",
+      "updatedAt": "2026-12-27T00:00:00Z"
     }
   ]
 }
