@@ -1,0 +1,192 @@
+{
+  "pass": 68,
+  "title": "Navigation Component Inventory & Dependency Map",
+  "date": "2026-12-28",
+  "repository": "egilyad/ai-os-new",
+  "branch": "main",
+  "status": "logical-component-inventory-documented-source-verification-required-runtime-not-approved",
+  "inputs": [
+    "pass64-final-main-menu-architecture",
+    "pass65-approval-implementation-scope",
+    "pass67-visual-states-component-anatomy"
+  ],
+  "inventory": {
+    "workspaces": 6,
+    "tabs": 28,
+    "canonicalFeatures": 281,
+    "techniques": 58,
+    "passportRoutes": 8,
+    "redirects": 7,
+    "nestedRoutes": 17,
+    "legacyDirectRoutes": 2,
+    "pluginRoutes": "dynamic-outside-static-281"
+  },
+  "components": [
+    {
+      "id": "C01",
+      "name": "NavigationShell",
+      "layer": "presentation",
+      "dependsOn": [
+        "C11",
+        "C12",
+        "existing-router",
+        "existing-content-layout"
+      ],
+      "owns": [
+        "responsive-shell-composition",
+        "transient-shell-presentation"
+      ],
+      "mustNotOwn": [
+        "route-table",
+        "feature-business-logic",
+        "domain-sessions"
+      ]
+    },
+    {
+      "id": "C02",
+      "name": "WorkspaceSwitcher",
+      "layer": "presentation",
+      "dependsOn": [
+        "C01",
+        "workspace-descriptors",
+        "explicit-primary-route-refs"
+      ],
+      "decision": "NAV-010-pending"
+    },
+    {
+      "id": "C03",
+      "name": "WorkspaceTabNavigator",
+      "layer": "presentation",
+      "dependsOn": [
+        "C01",
+        "workspace-tab-descriptors"
+      ],
+      "decision": "NAV-011-pending"
+    },
+    {
+      "id": "C04",
+      "name": "FeatureNavigator",
+      "layer": "presentation",
+      "dependsOn": [
+        "C03",
+        "explicit-route-compatibility-metadata"
+      ]
+    },
+    {
+      "id": "C05",
+      "name": "GlobalUtilityBar",
+      "layer": "presentation",
+      "dependsOn": [
+        "existing-global-utility-owners"
+      ],
+      "mustNotOwn": [
+        "domain-utility-state",
+        "seventh-workspace"
+      ]
+    },
+    {
+      "id": "C06",
+      "name": "CommandPaletteHost",
+      "layer": "integration",
+      "dependsOn": [
+        "existing-palette-implementations"
+      ],
+      "precondition": "mount-shortcut-search-scope-audit",
+      "decision": "NAV-017-pending"
+    },
+    {
+      "id": "C07",
+      "name": "QuickAccessPanel",
+      "layer": "integration",
+      "dependsOn": [
+        "existing-pinned-recent-owner",
+        "explicit-id-to-route-map"
+      ],
+      "precondition": "persistence-owner-audit",
+      "decision": "NAV-018-pending"
+    },
+    {
+      "id": "C08",
+      "name": "BreadcrumbTrail",
+      "layer": "presentation",
+      "dependsOn": [
+        "C12",
+        "explicit-route-metadata"
+      ]
+    },
+    {
+      "id": "C09",
+      "name": "MobileNavigationSheet",
+      "layer": "presentation",
+      "dependsOn": [
+        "C01",
+        "C02",
+        "C03",
+        "C04"
+      ],
+      "decision": "NAV-015-pending"
+    },
+    {
+      "id": "C10",
+      "name": "BottomShortcutBar",
+      "layer": "presentation",
+      "dependsOn": [
+        "approved-shortcut-set",
+        "explicit-route-map"
+      ],
+      "decision": "NAV-016-deferred"
+    },
+    {
+      "id": "C11",
+      "name": "NavigationDescriptorAdapter",
+      "layer": "adapter",
+      "dependsOn": [
+        "static-navigation",
+        "techniques",
+        "passports",
+        "plugin-route-source"
+      ],
+      "output": "read-only-descriptors"
+    },
+    {
+      "id": "C12",
+      "name": "RouteContextResolver",
+      "layer": "pure-navigation",
+      "dependsOn": [
+        "router-location",
+        "explicit-route-metadata"
+      ],
+      "output": "typed-route-context"
+    }
+  ],
+  "layering": [
+    "specialized-source-registries-and-route-metadata",
+    "pure-navigation-contracts-and-resolver",
+    "narrow-read-only-adapters",
+    "presentation-components",
+    "existing-router-and-feature-outlet-content"
+  ],
+  "existingSourceTargetsRecheck": [
+    "src/App.tsx",
+    "src/components/AppLayout.tsx",
+    "src/components/Sidebar.tsx",
+    "src/routes.tsx",
+    "src/plugin-panels.tsx",
+    "CommandPalette implementations",
+    "existing UI preferences/theme owner",
+    "FeatureOutlet/panel map"
+  ],
+  "verification": {
+    "runtimeSourceInspected": false,
+    "sourceFilesChanged": false,
+    "testsRun": false,
+    "typecheckRun": false,
+    "lintRun": false,
+    "buildRun": false,
+    "ciRun": false,
+    "browserE2eRun": false
+  },
+  "approval": {
+    "NAV027": "not-approved"
+  }
+}
