@@ -7,20 +7,23 @@
 
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Bot, CheckSquare, Inbox, MessageCircle } from 'lucide-react';
+import { getNavigationSections } from '../../route-registry';
+import { useTranslation } from '../../i18n/useTranslation';
+import { normalizeAppRoute } from '../../shared/utils/normalize-app-route';
 
-const ITEMS: Array<{ id: string; path: string; label: string; Icon: React.ComponentType<{ size?: number }> }> = [
-    { id: 'home', path: 'dashboard', label: 'Home', Icon: LayoutDashboard },
-    { id: 'agents', path: 'agents', label: 'Agents', Icon: Bot },
-    { id: 'tasks', path: 'tasks', label: 'Tasks', Icon: CheckSquare },
-    { id: 'inbox', path: 'chat-sessions', label: 'Inbox', Icon: Inbox },
-    { id: 'chat', path: 'chat', label: 'Chat', Icon: MessageCircle },
-];
+// Curated shortcuts resolved from the canonical navigation registry.
+const SHORTCUT_IDS = ['dashboard', 'agents', 'tasks', 'chat-sessions', 'chat'] as const;
 
 export const BottomNav: React.FC = () => {
     const navigate = useNavigate();
     const location = useLocation();
-    const active = location.pathname.split('/')[1] || 'dashboard';
+    const { t } = useTranslation();
+    const routes = getNavigationSections().flatMap(section => section.items);
+    const items = SHORTCUT_IDS.flatMap(id => {
+        const item = routes.find(route => route.id === id);
+        return item ? [item] : [];
+    });
+    const active = normalizeAppRoute(location.pathname);
 
     return (
         <nav
@@ -42,13 +45,15 @@ export const BottomNav: React.FC = () => {
                 backdropFilter: 'blur(12px)',
             }}
         >
-            {ITEMS.map((it) => {
-                const isActive = active === it.path;
+            {items.map((it) => {
+                const path = normalizeAppRoute(it.path ?? (it.id === 'dashboard' ? '/' : it.id));
+                const label = it.label ?? t(it.labelKey);
+                const isActive = active === path || (it.id === 'dashboard' && active === '/dashboard');
                 return (
                     <button
                         key={it.id}
-                        onClick={() => navigate(`/${it.path}`)}
-                        aria-label={it.label}
+                        onClick={() => navigate(path)}
+                        aria-label={label}
                         aria-current={isActive ? 'page' : undefined}
                         style={{
                             flex: 1,
@@ -66,8 +71,8 @@ export const BottomNav: React.FC = () => {
                             fontWeight: isActive ? 700 : 600,
                         }}
                     >
-                        <it.Icon size={18} />
-                        <span>{it.label}</span>
+                        {it.icon}
+                        <span>{label}</span>
                     </button>
                 );
             })}
