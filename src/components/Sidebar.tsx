@@ -19,6 +19,8 @@ import {
     SIDEBAR_PINNED_UPDATED_EVENT,
     getCollapsedSections,
     saveCollapsedSections,
+    getCollapsedWorkspaces,
+    saveCollapsedWorkspaces,
 } from './Sidebar/sidebar-utils';
 import { QuickAccess } from './Sidebar/QuickAccess';
 import { NavBadge } from './Sidebar/NavBadge';
@@ -59,6 +61,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     const [sidebarSearchQuery, setSidebarSearchQuery] = useState('');
     const [pinned, setPinned] = useState<string[]>(getPinned);
     const [collapsedSections, setCollapsedSections] = useState<Set<string>>(getCollapsedSections);
+    const [collapsedWorkspaces, setCollapsedWorkspaces] = useState<Set<string>>(getCollapsedWorkspaces);
     const location = useLocation();
     const sidebarRef = useRef<HTMLElement | null>(null);
     const wasMobileMenuOpen = useRef(false);
@@ -166,27 +169,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
         (key) => t(key as TranslationKey),
     );
 
-    // Reveal the current destination after navigation, without preventing
-    // the user from subsequently collapsing its section.
-    const activeSectionId = findActiveNavigationSectionId(
-        navWorkspaces.flatMap((workspace) => workspace.sections),
-        activeTab,
-        location.pathname,
+    const allSectionIds = navWorkspaces.flatMap((workspace) =>
+        workspace.sections.map((section) => section.id),
     );
-    useEffect(() => {
-        if (!activeSectionId) return;
-        setCollapsedSections(previous => {
-            if (!previous.has(activeSectionId)) return previous;
-            const next = new Set(previous);
-            next.delete(activeSectionId);
-            saveCollapsedSections(next);
+    const allWorkspaceIds = navWorkspaces.map((workspace) => workspace.id);
+
+    // Keep the initial navigation quiet: users explicitly open each level.
+    const toggleWorkspace = (workspaceId: string) => {
+        setCollapsedWorkspaces((previous) => {
+            const next = previous.has('*') ? new Set(allWorkspaceIds) : new Set(previous);
+            if (next.has(workspaceId)) next.delete(workspaceId);
+            else next.add(workspaceId);
+            saveCollapsedWorkspaces(next);
             return next;
         });
-    }, [activeSectionId, location.pathname]);
+    };
 
     const toggleSection = (sectionId: string) => {
-        setCollapsedSections((prev) => {
-            const next = new Set(prev);
+        setCollapsedSections((previous) => {
+            const next = previous.has('*') ? new Set(allSectionIds) : new Set(previous);
             if (next.has(sectionId)) next.delete(sectionId);
             else next.add(sectionId);
             saveCollapsedSections(next);
@@ -349,9 +350,36 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <nav className="sidebar-nav">
                     {navWorkspaces.map((workspace) => (
                     <div key={workspace.id} role="group" aria-label={t(workspace.label)}>
-                    {!compact && <div className="nav-workspace-heading" aria-hidden="true" style={{ padding: '12px 12px 4px', fontSize: '0.7rem', fontWeight: 700, color: 'var(--slate-500)', letterSpacing: '0.04em' }}>{t(workspace.label)}</div>}
+                    {(() => {
+                        const workspaceCollapsed = collapsedWorkspaces.has('*') || collapsedWorkspaces.has(workspace.id);
+                        const hasSearch = query.length > 0;
+                        const showWorkspaceSections = compact || hasSearch || !workspaceCollapsed;
+                        return (
+                            <>
+                                {!compact && (
+                                    <button
+                                        type="button"
+                                        className="nav-workspace-heading"
+                                        onClick={() => toggleWorkspace(workspace.id)}
+                                        aria-expanded={showWorkspaceSections}
+                                        aria-controls={`workspace-${workspace.id}-sections`}
+                                        aria-label={t(workspace.label)}
+                                        style={{
+                                            width: '100%', display: 'flex', alignItems: 'center',
+                                            justifyContent: 'space-between', gap: 8,
+                                            padding: '12px 12px 8px', border: 0,
+                                            background: 'transparent', color: 'var(--slate-500)',
+                                            fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.06em',
+                                            textAlign: 'left', cursor: 'pointer',
+                                        }}
+                                    >
+                                        <span>{t(workspace.label)}</span>
+                                        <ChevronDown size={14} style={{ transform: showWorkspaceSections ? 'none' : 'rotate(-90deg)', transition: 'transform 0.2s' }} />
+                                    </button>
+                                )}
+                                <div id={`workspace-${workspace.id}-sections`} hidden={!showWorkspaceSections}>
                     {workspace.sections.map((section) => {
-                        const sectionCollapsed = collapsedSections.has(section.id);
+                        const sectionCollapsed = collapsedSections.has('*') || collapsedSections.has(section.id);
                         const hasSearch = query.length > 0;
                         const showItems = compact || hasSearch || !sectionCollapsed;
                         const visibleItems = section.items;
@@ -531,6 +559,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             </React.Fragment>
                         );
                     })}
+                                </div>
+                            </>
+                        );
+                    })()}
                     </div>
                     ))}
                 </nav>

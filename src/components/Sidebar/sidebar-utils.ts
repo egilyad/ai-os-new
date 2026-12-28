@@ -58,17 +58,33 @@ export function savePinned(pinned: string[]) {
     }
 }
 
-const COLLAPSED_KEY = 'mavis:collapsedSections';
+const COLLAPSED_KEY = 'mavis:collapsedSections:v2';
 
 // Keep first-time navigation focused: large catalogs stay available but do not
 // expand into dozens of links until the user opens the tab.
-export const DEFAULT_COLLAPSED_SECTIONS = [
-    'workspace-tab:cognitive-lab:debate-studio',
-    'workspace-tab:cognitive-lab:reasoning',
-    'workspace-tab:cognitive-lab:research',
-    'workspace-tab:cognitive-lab:techniques',
-    'workspace-tab:engineering:observability',
-] as const;
+export const DEFAULT_COLLAPSED_SECTIONS = ['*'] as const;
+
+const COLLAPSED_WORKSPACES_KEY = 'mavis:collapsedWorkspaces';
+export const DEFAULT_COLLAPSED_WORKSPACES = ['*'] as const;
+
+export function getCollapsedWorkspaces(): Set<string> {
+    try {
+        const stored = ssrSafeStorage.getItem(COLLAPSED_WORKSPACES_KEY);
+        if (stored === null) return new Set(DEFAULT_COLLAPSED_WORKSPACES);
+        const parsed = safeJsonParse<unknown>(stored);
+        return new Set(Array.isArray(parsed) ? parsed.filter((value): value is string => typeof value === 'string') : []);
+    } catch {
+        return new Set(DEFAULT_COLLAPSED_WORKSPACES);
+    }
+}
+
+export function saveCollapsedWorkspaces(workspaces: Set<string>) {
+    try {
+        ssrSafeStorage.setItem(COLLAPSED_WORKSPACES_KEY, JSON.stringify([...workspaces]));
+    } catch {
+        /* noop */
+    }
+}
 
 export function getCollapsedSections(): Set<string> {
     try {
@@ -79,7 +95,7 @@ export function getCollapsedSections(): Set<string> {
             Array.isArray(parsed) ? parsed.filter((value): value is string => typeof value === 'string') : [],
         );
     } catch {
-        return new Set<string>();
+        return new Set(DEFAULT_COLLAPSED_SECTIONS);
     }
 }
 

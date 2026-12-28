@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-    DEFAULT_COLLAPSED_SECTIONS, getCollapsedSections, getPinned, getRecent, saveCollapsedSections, savePinned, saveRecent, saveRecentPaths,
+    DEFAULT_COLLAPSED_SECTIONS, DEFAULT_COLLAPSED_WORKSPACES, getCollapsedSections, getCollapsedWorkspaces, getPinned, getRecent, saveCollapsedSections, saveCollapsedWorkspaces, savePinned, saveRecent, saveRecentPaths,
     SIDEBAR_PINNED_UPDATED_EVENT, SIDEBAR_RECENT_UPDATED_EVENT,
 } from './sidebar-utils';
 
@@ -55,11 +55,20 @@ describe('sidebar preference persistence', () => {
 
     it('starts with large navigation catalogs collapsed on a fresh install', () => {
         expect(getCollapsedSections()).toEqual(new Set(DEFAULT_COLLAPSED_SECTIONS));
+        expect(getCollapsedWorkspaces()).toEqual(new Set(DEFAULT_COLLAPSED_WORKSPACES));
+    });
+
+    it('persists workspace collapse independently from nested tabs', () => {
+        const collapsed = new Set(['cognitive-lab', 'engineering']);
+        saveCollapsedWorkspaces(collapsed);
+        expect(getCollapsedWorkspaces()).toEqual(collapsed);
+        expect(getCollapsedSections()).toEqual(new Set(DEFAULT_COLLAPSED_SECTIONS));
     });
 
     it('respects an explicit empty collapsed-tab preference', () => {
         saveCollapsedSections(new Set());
         expect(getCollapsedSections()).toEqual(new Set());
+        expect(getCollapsedWorkspaces()).toEqual(new Set());
     });
 
     it('restores collapsed tabs across all six workspaces', () => {
@@ -77,7 +86,8 @@ describe('sidebar preference persistence', () => {
 
     it('recovers safely from malformed or incompatible stored values', () => {
         storage.setItem('mavis:sidebar:pinned', JSON.stringify({ unexpected: true }));
-        storage.setItem('mavis:collapsedSections', JSON.stringify({ unexpected: true }));
+        storage.setItem('mavis:collapsedSections:v2', JSON.stringify({ unexpected: true }));
+        storage.setItem('mavis:collapsedWorkspaces', JSON.stringify({ unexpected: true }));
         expect(getPinned()).toEqual([]);
         expect(getCollapsedSections()).toEqual(new Set());
     });
