@@ -18,6 +18,8 @@ Public Web/Mobile is an explorer and design environment, not the operational PC 
 - Further browser-compatible panels: candidates for dependency and side-effect review before extraction.
 - React/TypeScript compile to browser JavaScript; Node is needed for the build, not for serving static output.
 
+- Stakeholder, Persona Mixer and Simulation: session-only fictional design outlines; no live simulation or agent execution.
+
 ## Local runtime
 - CLI, process execution, browser automation, unrestricted filesystem and local model hosting require a local runtime or host bridge (Node, Python or equivalent).
 - Provider execution and credentials remain outside public demo. Browser APIs have permission and platform limits.
