@@ -9,7 +9,7 @@ describe('public Demo item presentation status', () => {
   for(const item of items){const p=getDemoItemPresentation(item);expect(p.label.length).toBeGreaterThan(0);expect(p.description.length).toBeGreaterThan(20);}
  });
  it('provides feature-specific descriptions for the reviewed route subset',()=>{
-  const reviewed=getCuratedDemoItemIds();expect(reviewed).toHaveLength(67);
+  const reviewed=getCuratedDemoItemIds();expect(reviewed).toHaveLength(77);
   for(const id of reviewed){const item=items.find((entry)=>entry.id===id);expect(item).toBeDefined();expect(getDemoItemPresentation(item!).description.length).toBeGreaterThan(35);}
  });
  it('covers project work, task execution and communication surfaces in the reviewed set',()=>{
@@ -19,6 +19,10 @@ describe('public Demo item presentation status', () => {
  it('covers debate and reasoning surfaces in the reviewed set',()=>{
   const reviewed=new Set(getCuratedDemoItemIds());
   for(const id of ['synthesis','debate-workspace','debate-tournament','audience','argument-graph','strategy-builder','debate-analysis','debate-history','debates-manager','topics','debate-templates','debate-quality','quality-impact','experimental','steelman','bayesian-judge','blind-eval','credibility','entanglement','anchoring','belief-mining','expert-witness','rhetoric','bias-profiler','incentive-detector']) expect(reviewed.has(id)).toBe(true);
+ });
+ it('covers graph, research and cognitive inspection surfaces in the reviewed set',()=>{
+  const reviewed=new Set(getCuratedDemoItemIds());
+  for(const id of ['ai-graph-builder','topic-graph','nav-graph','universal-graph','junctions','knowledge-gap-discovery','research-cockpit','lenses','exceptions','defect-map']) expect(reviewed.has(id)).toBe(true);
  });
  it('marks Wiki and component passports as curated read-only content',()=>{
   expect(getDemoItemPresentation({id:'wiki',path:null,kind:'static-route'}).status).toBe('curated-read-only');

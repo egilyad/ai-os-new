@@ -72,6 +72,16 @@ const CURATED_ITEM_DETAILS: Record<string, { label: string; description: string 
  rhetoric:{label:'Rhetoric',description:'A reasoning area for examining persuasive language and rhetorical structure.'},
  'bias-profiler':{label:'Bias Profiler',description:'A tool area focused on identifying potential biases in reasoning or argumentation.'},
  'incentive-detector':{label:'Incentive Detector',description:'An analysis entry focused on recognizing incentives that may shape positions or decisions.'},
+ 'ai-graph-builder':{label:'AI Graph Builder',description:'A graph-authoring workspace for building knowledge graphs from source material, editing nodes and relationships, and reviewing source evidence.'},
+ 'topic-graph':{label:'Topic Graph',description:'A visual exploration of topic relationships, with multiple graph-oriented views for examining how subjects connect.'},
+ 'nav-graph':{label:'Navigation Graph',description:'A graph view of the product navigation that makes relationships between navigation sections and destinations easier to inspect.'},
+ 'universal-graph':{label:'Universal Graph',description:'A combined graph exploration surface that brings project and knowledge structures into a navigable visual view.'},
+ junctions:{label:'Knowledge Junctions',description:'A workspace for inspecting connected knowledge points and the relationships that link information across sources.'},
+ 'knowledge-gap-discovery':{label:'Knowledge Gap Discovery',description:'An analysis workspace for reviewing knowledge coverage, identifying missing areas and examining evidence across a source corpus.'},
+ 'research-cockpit':{label:'Research Cockpit',description:'A central research workspace that brings together research activity, source coverage and investigation context.'},
+ lenses:{label:'Cognitive Lenses',description:'A workspace for selecting and composing interpretive lenses that shape how a task or subject is examined.'},
+ exceptions:{label:'Exceptions and Vetoes',description:'A rule-oriented area for defining exception templates and veto conditions that constrain selected application behavior.'},
+ 'defect-map':{label:'Defect Map',description:'A lightweight issue-mapping area for recording defects by module, class and severity, and tracking their resolution state.'},
 };
 function humanize(id:string):string{return id.split(/[-_]/g).filter(Boolean).map((part)=>part.charAt(0).toUpperCase()+part.slice(1)).join(' ');}
 
