@@ -59,7 +59,11 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Cache only same-origin Vite JS/CSS assets; never cache API or model traffic.
-  if (!/^\/assets\/[^?]+\.(?:js|css)$/.test(url.pathname)) return;
+  const scopePath = new URL(self.registration.scope).pathname;
+  const relativePath = url.pathname.startsWith(scopePath)
+    ? url.pathname.slice(scopePath.length)
+    : '';
+  if (!/^assets\\/[^?]+\\.(?:js|css)$/.test(relativePath)) return;
 
   event.respondWith(
     caches.match(request).then(async (cached) => {
