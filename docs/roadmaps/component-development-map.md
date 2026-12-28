@@ -986,3 +986,13 @@ Source: ai-os-audit.md, static review only. Full RivalLabs inventory is still pe
 
 - Commit e32e0152: EditorsPanel loads TipTap RichTextEditor and React Flow DslCanvas through React.lazy only when their respective tabs mount. Monaco remains separately lazy-loaded.
 - Verify production network requests, rich text editing and HTML output, canvas interactions, tab switching and loading fallbacks. Rich Text is the default Editors tab, so TipTap still loads when that panel opens. No startup speedup measured yet.
+
+
+## Startup audit — 2026-12-28
+
+- Inspected src/main.tsx, src/kernel/runtime.ts, src/kernel/bootstrap.ts, src/kernel/bootstrap-phases.ts and src/kernel/services/lifecycle-manager.ts. The splash renders before runtime.start(); the application shell renders after it completes.
+- Bootstrap initializes services in a sequential loop, including a wildcard tier; lifecycle.startAll() also awaits each start sequentially. The tier comment about parallel initialization does not match the current implementation.
+- LifecycleManager.tryInit retries up to four attempts with 1s/2s/4s delays. A failing optional service can therefore delay startup. Actual delays and bottlenecks have not yet been measured.
+- Runtime registers the database, DAL, security, storage and scheduler; bootstrap also performs key migration, snapshot loading and hydration before services. Do not defer these without a dependency and security audit.
+- Memory watchdog runs every 5s; runtime health checks every 30s. Their actual CPU and memory impact is unmeasured.
+- Next: add opt-in per-stage and per-service timings (including retries), capture cold/warm production startup and hub-ready time; then evaluate deferral or concurrency only for proven independent non-critical services. Preserve shutdown, restart, event ordering and both navigation modes. No startup behavior changed by this audit.
