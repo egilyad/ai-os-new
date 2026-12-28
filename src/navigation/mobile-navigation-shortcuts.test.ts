@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { NAV_SECTIONS } from '../route-registry';
 import { getNavigationItemPath } from './get-navigation-item-path';
 import { getMobileNavigationItems, MOBILE_NAVIGATION_SHORTCUT_IDS } from './mobile-navigation-shortcuts';
+import { buildSidebarWorkspaces } from './sidebar-workspaces';
 
 describe('mobile navigation shortcuts', () => {
     it('resolves every curated shortcut exactly once from the canonical registry in declared order', () => {
@@ -31,6 +32,34 @@ describe('mobile navigation shortcuts', () => {
         expect(getMobileNavigationItems(flaggedSections, { experimental: false }).map((item) => item.id))
             .toEqual(['dashboard', 'agents', 'chat-sessions', 'chat']);
         expect(getMobileNavigationItems(flaggedSections, { experimental: true }).map((item) => item.id))
+            .toEqual(MOBILE_NAVIGATION_SHORTCUT_IDS);
+    });
+
+    it('keeps every mobile shortcut available in the complete workspace navigation', () => {
+        const workspaces = buildSidebarWorkspaces(NAV_SECTIONS, NAV_SECTIONS);
+        const fullMenuIds = workspaces.flatMap((workspace) =>
+            workspace.sections.flatMap((section) => section.items.map((item) => item.id)),
+        );
+        for (const id of MOBILE_NAVIGATION_SHORTCUT_IDS) {
+            expect(fullMenuIds).toContain(id);
+        }
+    });
+
+    it('keeps dynamic plugin panels in the full mobile menu without adding them to the five shortcuts', () => {
+        const pluginItem = {
+            ...NAV_SECTIONS[0].items[0],
+            id: 'plugin-demo-panel',
+            path: '/plugin/demo',
+            label: 'Demo plugin panel',
+        };
+        const pluginSection = { ...NAV_SECTIONS[0], id: 'plugin-demo', items: [pluginItem] };
+        const liveSections = [...NAV_SECTIONS, pluginSection];
+        const workspaces = buildSidebarWorkspaces(NAV_SECTIONS, liveSections);
+        const additionalIds = workspaces.find((workspace) => workspace.id === 'additional')
+            ?.sections.flatMap((section) => section.items.map((item) => item.id)) ?? [];
+
+        expect(additionalIds).toContain('plugin-demo-panel');
+        expect(getMobileNavigationItems(liveSections, {}).map((item) => item.id))
             .toEqual(MOBILE_NAVIGATION_SHORTCUT_IDS);
     });
 
