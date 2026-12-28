@@ -73,7 +73,12 @@ export class SystemBootstrap implements IBootstrap {
         // Idempotency: concurrent init() calls share one in-flight run
         // instead of double-registering services and watchdogs.
         if (!this._initPromise) {
+            const timingEnabled = import.meta.env.VITE_DEBUG_STARTUP === 'true';
+            const startedAt = timingEnabled ? performance.now() : 0;
             this._initPromise = this.doInit().finally(() => {
+                if (timingEnabled) {
+                    this.logger.info('Bootstrap', `[STARTUP] bootstrap total: ${(performance.now() - startedAt).toFixed(1)}ms`);
+                }
                 this._initPromise = null;
             });
         }
