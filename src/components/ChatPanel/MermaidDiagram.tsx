@@ -1,10 +1,9 @@
 import { useEffect, useId, useState } from 'react';
-import mermaid from 'mermaid';
 import DOMPurify from 'dompurify';
 
 let initializedTheme: string | null = null;
 
-function ensureInit(theme: string): void {
+function ensureInit(mermaid: typeof import('mermaid').default, theme: string): void {
     if (initializedTheme !== theme) {
         // strict: no click handlers / foreign scripts from diagram source (LLM-generated code).
         const dark = ['dark', 'cyberpunk', 'nature', 'ocean', 'sunset', 'high-contrast'].includes(theme);
@@ -43,7 +42,10 @@ export function MermaidDiagram({ code }: { code: string }): React.ReactNode {
         }
         (async () => {
             try {
-                ensureInit(theme);
+                // Load the diagram engine only for an actual Mermaid block.
+                const { default: mermaid } = await import('mermaid');
+                if (cancelled) return;
+                ensureInit(mermaid, theme);
                 await mermaid.parse(code);
                 const { svg } = await mermaid.render(id, code);
                 if (!cancelled) setSvg(svg);
