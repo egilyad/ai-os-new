@@ -1,6 +1,6 @@
 // common.* — Russian translations
 const common: Record<string, string> = {
-    'layout.selector_title': 'Заголовок селектора',
+    'layout.selector_title': 'Изменить режим отображения',
     'layout.global': 'Глобальный',
     'layout.global_toggle': 'Глобальный переключатель',
     'layout.next_actions': 'Следующие действия',
@@ -31,7 +31,7 @@ const common: Record<string, string> = {
     'common.switch_to_dark': 'Переключить на тёмную тему',
     'common.switch_to_light': 'Переключить на светлую тему',
     'common.toggle_theme': 'сменить тему',
-    'shortcuts.title': 'Заголовок',
+    'shortcuts.title': 'Горячие клавиши',
     'shortcuts.category_global': 'Глобальная категория',
     'shortcuts.category_chat': 'Категория: Чат',
     'shortcuts.category_debate': 'Категория: Дебаты',
@@ -90,7 +90,7 @@ const common: Record<string, string> = {
     'common.aria.select_model': 'Выбрать модель',
     'info.empty': 'Опустошить',
     'onboarding.add_connection_subtitle': 'Добавить подключение — подзаголовок',
-    'onboarding.add_key_title': 'Добавить Ключ Заголовок',
+    'onboarding.add_key_title': 'Добавить API-ключ',
     'onboarding.api_key_hint': 'Апи Ключ Подсказка',
     'onboarding.choose_role': 'Выбрать Роль',
     'onboarding.complete': 'завершено',
