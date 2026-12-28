@@ -25,6 +25,7 @@ import { NavBadge } from './Sidebar/NavBadge';
 import { useNavBadgeSubscriptions } from './Sidebar/useNavBadgeSubscriptions';
 import { usePluginNavigationVersion } from '../navigation/use-plugin-navigation';
 import { pruneQuickAccessRoutes } from './Sidebar/quick-access-routes';
+import { getSidebarSectionContentId } from '../navigation/sidebar-accessibility';
 
 interface SidebarProps {
     isCollapsed: boolean;
@@ -341,8 +342,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
                 <nav className="sidebar-nav">
                     {navWorkspaces.map((workspace) => (
-                    <React.Fragment key={workspace.id}>
-                    {!compact && <div className="nav-workspace-heading" style={{ padding: '12px 12px 4px', fontSize: '0.7rem', fontWeight: 700, color: 'var(--slate-500)', letterSpacing: '0.04em' }}>{t(workspace.label)}</div>}
+                    <div key={workspace.id} role="group" aria-label={t(workspace.label)}>
+                    {!compact && <div className="nav-workspace-heading" aria-hidden="true" style={{ padding: '12px 12px 4px', fontSize: '0.7rem', fontWeight: 700, color: 'var(--slate-500)', letterSpacing: '0.04em' }}>{t(workspace.label)}</div>}
                     {workspace.sections.map((section) => {
                         const sectionCollapsed = collapsedSections.has(section.id);
                         const hasSearch = query.length > 0;
@@ -373,7 +374,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                                 ? t('sidebar.expand_section')
                                                 : t('sidebar.collapse_section')
                                         }
-                                        aria-expanded={hasSearch || !sectionCollapsed}
+                                        aria-expanded={showItems}
+                                        aria-controls={getSidebarSectionContentId(workspace.id, section.id)}
                                     >
                                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                                             {React.createElement(sectionVisual(section.id).icon, { size: 18, color: sectionVisual(section.id).color, strokeWidth: 1.8 })}
@@ -389,8 +391,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                         />
                                     </button>
                                 )}
-                                {showItems &&
-                                    visibleItems.map((item) => {
+                                <div
+                                    id={getSidebarSectionContentId(workspace.id, section.id)}
+                                    role="group"
+                                    aria-label={section.label ? t(section.label) : t(section.labelKey)}
+                                    hidden={!showItems}
+                                >
+                                    {visibleItems.map((item) => {
                                         const isDisabled = !!(
                                             item.featureFlag && !featureFlags[item.featureFlag]
                                         );
@@ -514,10 +521,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                             </button>
                                         );
                                     })}
+                                </div>
                             </React.Fragment>
                         );
                     })}
-                    </React.Fragment>
+                    </div>
                     ))}
                 </nav>
 
