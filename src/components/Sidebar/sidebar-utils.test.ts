@@ -68,7 +68,8 @@ describe('sidebar preference persistence', () => {
     it('respects an explicit empty collapsed-tab preference', () => {
         saveCollapsedSections(new Set());
         expect(getCollapsedSections()).toEqual(new Set());
-        expect(getCollapsedWorkspaces()).toEqual(new Set());
+        // Workspace collapse is persisted independently; an untouched workspace preference keeps its default.
+        expect(getCollapsedWorkspaces()).toEqual(new Set(DEFAULT_COLLAPSED_WORKSPACES));
     });
 
     it('restores collapsed tabs across all six workspaces', () => {
@@ -94,7 +95,7 @@ describe('sidebar preference persistence', () => {
 
     it('filters invalid entries instead of leaking non-string IDs into UI state', () => {
         storage.setItem('mavis:sidebar:pinned', JSON.stringify(['dashboard', 7, null, 'chat']));
-        storage.setItem('mavis:collapsedSections', JSON.stringify(['tab-a', false, 'tab-b']));
+        storage.setItem('mavis:collapsedSections:v2', JSON.stringify(['tab-a', false, 'tab-b']));
         expect(getPinned()).toEqual(['dashboard', 'chat']);
         expect(getCollapsedSections()).toEqual(new Set(['tab-a', 'tab-b']));
     });
