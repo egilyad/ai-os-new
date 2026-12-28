@@ -22,7 +22,7 @@ async function measure(label) {
     const result = await page.evaluate(() => {
         const nav = performance.getEntriesByType('navigation')[0];
         const resources = performance.getEntriesByType('resource')
-            .filter(r => /\\.(js|css)(\\?|$)/.test(r.name));
+            .filter(r => /[.](js|css)([?]|$)/.test(r.name));
         const heap = performance.memory;
         return {
             navigationMs: nav?.duration,
