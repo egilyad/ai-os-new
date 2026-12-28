@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Network } from 'vis-network/standalone';
+import type { Network } from 'vis-network/standalone';
 
 export interface VisGraphNode {
     id: string;
@@ -60,6 +60,7 @@ const VisGraph: React.FC<Props> = ({
 }) => {
     const containerRef = useRef<HTMLDivElement | null>(null);
     const [theme, setTheme] = useState('light');
+    const [loadError, setLoadError] = useState(false);
 
     useEffect(() => {
         const root = document.documentElement;
@@ -140,54 +141,67 @@ const VisGraph: React.FC<Props> = ({
 
     useEffect(() => {
         if (!containerRef.current) return;
-        const net = new Network(
-            containerRef.current,
-            { nodes: [], edges: [] },
-            {
-                nodes: { chosen: true },
-                edges: { arrowStrikethrough: false },
-                layout: { hierarchical: { enabled: hierarchical } },
-                physics:
-                    physicsOptions ??
-                    (physics
-                        ? {
-                              stabilization: { iterations: 200 },
-                              barnesHut: {
-                                  gravitationalConstant: -3500,
-                                  centralGravity: 0.25,
-                                  springLength: 160,
-                                  springConstant: 0.04,
-                                  damping: 0.09,
-                              },
-                          }
-                        : { enabled: false }),
-                interaction: interactionOptions ?? {
-                    hover: true,
-                    tooltipDelay: 150,
-                    dragView: true,
-                    zoomView: true,
+        const container = containerRef.current;
+        let cancelled = false;
+        let instance: Network | null = null;
+        setLoadError(false);
+        // The network engine is not needed until a graph is actually mounted.
+        void import('vis-network/standalone').then(({ Network }) => {
+            if (cancelled) return;
+            const net = new Network(
+                container,
+                { nodes: [], edges: [] },
+                {
+                    nodes: { chosen: true },
+                    edges: { arrowStrikethrough: false },
+                    layout: { hierarchical: { enabled: hierarchical } },
+                    physics:
+                        physicsOptions ??
+                        (physics
+                            ? {
+                                  stabilization: { iterations: 200 },
+                                  barnesHut: {
+                                      gravitationalConstant: -3500,
+                                      centralGravity: 0.25,
+                                      springLength: 160,
+                                      springConstant: 0.04,
+                                      damping: 0.09,
+                                  },
+                              }
+                            : { enabled: false }),
+                    interaction: interactionOptions ?? {
+                        hover: true,
+                        tooltipDelay: 150,
+                        dragView: true,
+                        zoomView: true,
+                    },
                 },
-            },
-        );
+            );
 
-        netRef.current = net;
-        net.setData(dataRef.current);
-        net.on('click', (params: { nodes?: string[] }) => {
-            const nodeIds = params.nodes;
-            if (nodeIds && nodeIds.length > 0) {
-                const node = nodeByIdRef.current.get(nodeIds[0]!);
-                if (node) onClickNodeRef.current?.(node);
-            }
-        });
-        onReady?.({
-            focus: (id) => net.focus(id, { scale: 1.4 }),
-            fit: () => net.fit(),
-            stabilize: (iterations) => net.stabilize(iterations),
-        });
+            instance = net;
+            netRef.current = net;
+            net.setData(dataRef.current);
+            net.on('click', (params: { nodes?: string[] }) => {
+                const nodeIds = params.nodes;
+                if (nodeIds && nodeIds.length > 0) {
+                    const node = nodeByIdRef.current.get(nodeIds[0]!);
+                    if (node) onClickNodeRef.current?.(node);
+                }
+            });
+            onReady?.({
+                focus: (id) => net.focus(id, { scale: 1.4 }),
+                fit: () => net.fit(),
+                stabilize: (iterations) => net.stabilize(iterations),
+            });
 
+
+        }).catch(() => {
+            if (!cancelled) setLoadError(true);
+        });
         return () => {
-            net.destroy();
-            netRef.current = null;
+            cancelled = true;
+            instance?.destroy();
+            if (netRef.current === instance) netRef.current = null;
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [hierarchical, physics]);
@@ -217,7 +231,9 @@ const VisGraph: React.FC<Props> = ({
                 borderRadius: 12,
                 background: 'var(--bg-main)',
             }}
-        />
+        >
+            {loadError && <span role="alert">Graph engine could not be loaded. Reopen the graph to retry.</span>}
+        </div>
     );
 };
 
