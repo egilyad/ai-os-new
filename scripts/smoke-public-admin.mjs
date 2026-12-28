@@ -78,7 +78,10 @@ try {
             throw new Error(`Unexpected HTTP response for direct route /${route}: ${directResponse?.status()}`);
         }
         await page.waitForFunction(
-            () => Boolean(document.querySelector('#root')?.children.length),
+            () => {
+                const root = document.querySelector('#root');
+                return Boolean(root?.children.length) && !root.textContent?.includes('Initializing system...');
+            },
             null,
             { timeout: 60_000 },
         );
@@ -87,7 +90,10 @@ try {
         }
         await page.reload({ waitUntil: 'domcontentloaded', timeout: 60_000 });
         await page.waitForFunction(
-            () => Boolean(document.querySelector('#root')?.children.length),
+            () => {
+                const root = document.querySelector('#root');
+                return Boolean(root?.children.length) && !root.textContent?.includes('Initializing system...');
+            },
             null,
             { timeout: 60_000 },
         );
