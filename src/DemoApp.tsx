@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { DEMO_COMPONENT_CATALOG } from './demo-component-catalog';
 import { ArrowLeft, ArrowRight, Blocks, BookOpen, BrainCircuit, Compass, Grid2X2, LockKeyhole, Menu, Monitor, Search, ShieldCheck, Sparkles, Users } from 'lucide-react';
 import { buildDemoNavigation, type DemoNavigationItem } from './navigation/demo-navigation';
 import { resolveRouteCapability } from './navigation/route-capabilities';
@@ -26,6 +27,41 @@ const navigation = buildDemoNavigation();
 
 function humanize(value: string): string {
     return value.split(/[-_]/g).filter(Boolean).map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
+}
+
+
+function DemoComponentCatalog() {
+    const statusLabels: Record<string, string> = {
+        'partially-implemented': 'Partially implemented',
+        'spec-ready': 'Spec ready',
+        'not-started': 'Not started',
+        'in-progress': 'In progress',
+    };
+    return (
+        <section className="demo-component-catalog">
+            <div className="demo-page-heading">
+                <p className="demo-eyebrow">PUBLIC COMPONENT PASSPORTS</p>
+                <h1>Component Registry</h1>
+                <p>A curated, read-only overview of the eight tracked product components. Status dimensions are independent; an implementation status does not imply documentation approval.</p>
+            </div>
+            <div className="demo-component-grid">
+                {DEMO_COMPONENT_CATALOG.map((component) => (
+                    <article className="demo-component-card" key={component.id}>
+                        <div className="demo-component-card-top"><span>{component.category}</span><span className={`demo-lifecycle lifecycle-${component.lifecycle}`}>{component.lifecycle}</span></div>
+                        <h2>{component.name}</h2>
+                        <p>{component.summary}</p>
+                        <div className="demo-component-statuses">
+                            <div><small>Documentation</small><b>{statusLabels[component.statuses.documentation] ?? humanize(component.statuses.documentation)}</b></div>
+                            <div><small>Repository audit</small><b>{humanize(component.statuses.repositoryAudit)}</b></div>
+                            <div><small>Implementation</small><b>{statusLabels[component.statuses.implementation] ?? humanize(component.statuses.implementation)}</b></div>
+                            <div><small>Menu</small><b>{humanize(component.statuses.menu)}</b></div>
+                        </div>
+                    </article>
+                ))}
+            </div>
+            <p className="demo-component-disclaimer">Public metadata only · No internal notes, source paths, document references, user records or live runtime data are included.</p>
+        </section>
+    );
 }
 
 function DemoNotice({ item }: { item: DemoNavigationItem }) {
@@ -107,7 +143,7 @@ export default function DemoApp() {
                 <div className="demo-content">
                     {activeItem ? <>
                         <button className="demo-back-link" onClick={() => setActiveItem(null)}><ArrowLeft size={16} /> Back to {WORKSPACE_LABELS[workspace?.id ?? ''] ?? 'workspace'}</button>
-                        <DemoNotice item={activeItem} />
+                        {activeItem.kind === 'component-passport' ? <DemoComponentCatalog /> : <DemoNotice item={activeItem} />}
                     </> : workspace ? <>
                         <div className="demo-page-heading">
                             <p className="demo-eyebrow">WORKSPACE</p>
