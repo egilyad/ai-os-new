@@ -66,6 +66,29 @@ try {
         );
     }
 
+    // Demo shares the Admin worker's scope. Verify visiting it cannot poison the
+    // cached Admin shell by replacing the index.html cache entry.
+    const demoResponse = await page.goto('https://egilyad.github.io/ai-os-new/demo.html', {
+        waitUntil: 'domcontentloaded',
+        timeout: 60_000,
+    });
+    if (!demoResponse?.ok()) {
+        throw new Error(`Public Demo returned HTTP ${demoResponse?.status() ?? 'no response'} under Service Worker control`);
+    }
+    await page.locator('.demo-shell').waitFor({ state: 'visible', timeout: 60_000 });
+    const cachedAdminShell = await page.evaluate(async () => {
+        const cache = await caches.open('superagents-shell-v3');
+        const response = await cache.match('./index.html');
+        return response ? response.text() : '';
+    });
+    if (!/assets\/main-[^"']+\.js/.test(cachedAdminShell) || /assets\/demo-[^"']+\.js/.test(cachedAdminShell)) {
+        throw new Error('Visiting Demo replaced the cached Admin index.html shell');
+    }
+
+    // Return to Admin after visiting Demo and confirm its app shell still boots.
+    await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 60_000 });
+    await page.locator('.sa-workspace-hub').waitFor({ state: 'visible', timeout: 60_000 });
+
     // GitHub Pages serves 404.html for deep links. The HTTP status remains
     // 404, but the copied SPA shell must boot and BrowserRouter must render the route.
     for (const route of ['agents', 'debate', 'settings']) {
@@ -107,7 +130,7 @@ try {
     }
 
     console.log(
-        `Public admin and direct-route smoke passed: DashboardPanel loaded under Service Worker control (${controlledDashboardResponse.status}), six workspaces rendered.`,
+        `Public admin and direct-route smoke passed: DashboardPanel loaded under Service Worker control (${controlledDashboardResponse.status}), six workspaces rendered, and Demo navigation preserved the Admin cache.`,
     );
 } finally {
     await browser.close();
