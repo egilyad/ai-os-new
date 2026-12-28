@@ -17,7 +17,23 @@ async function verifyPage(page, label) {
 
     const response = await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 60_000 });
     if (!response?.ok()) throw new Error(`${label}: HTTP ${response?.status() ?? 'no response'}`);
-    await page.locator('.demo-shell').waitFor({ state: 'visible', timeout: 30_000 });
+    try {
+        await page.locator('.demo-shell').waitFor({ state: 'visible', timeout: 30_000 });
+    } catch (error) {
+        const diagnostics = await page.evaluate(() => ({
+            title: document.title,
+            url: location.href,
+            rootText: document.querySelector('#root')?.textContent?.slice(0, 1000) ?? null,
+            rootHtml: document.querySelector('#root')?.innerHTML?.slice(0, 1600) ?? null,
+        }));
+        throw new Error(`${label}: Demo shell did not render. Browser diagnostics: ${JSON.stringify({
+            ...diagnostics,
+            pageErrors,
+            consoleErrors,
+            failedRequests,
+            waitError: error instanceof Error ? error.message : String(error),
+        })}`);
+    }
     await page.getByRole('heading', { name: /Explore the whole/i }).waitFor();
     const workspaceCards = await page.locator('.demo-workspace-card').count();
     if (workspaceCards !== 6) throw new Error(`${label}: expected 6 workspace cards, received ${workspaceCards}`);
