@@ -96,6 +96,10 @@ try {
         }
     }
 
+    if (pageErrors.length) {
+        throw new Error(`Browser runtime errors during direct-route checks: ${JSON.stringify(pageErrors)}`);
+    }
+
     console.log(
         `Public admin and direct-route smoke passed: DashboardPanel loaded under Service Worker control (${controlledDashboardResponse.status}), six workspaces rendered.`,
     );
