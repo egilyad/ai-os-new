@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Search, X, PanelRightOpen, PanelRightClose, ChevronDown } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
@@ -48,6 +48,57 @@ export const Sidebar: React.FC<SidebarProps> = ({
     const [pinned, setPinned] = useState<string[]>(getPinned);
     const [collapsedSections, setCollapsedSections] = useState<Set<string>>(getCollapsedSections);
     const location = useLocation();
+    const sidebarRef = useRef<HTMLElement | null>(null);
+    const wasMobileMenuOpen = useRef(false);
+
+    useEffect(() => {
+        if (isDesktop) {
+            wasMobileMenuOpen.current = false;
+            return;
+        }
+        if (!mobileMenuOpen) {
+            if (wasMobileMenuOpen.current) {
+                wasMobileMenuOpen.current = false;
+                document.querySelector<HTMLElement>('[data-sidebar-trigger]')?.focus();
+            }
+            return;
+        }
+
+        const sidebarElement = sidebarRef.current;
+        if (!sidebarElement) return;
+        wasMobileMenuOpen.current = true;
+        const getFocusable = () => Array.from(
+            sidebarElement.querySelectorAll<HTMLElement>(
+                'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+            ),
+        ).filter((element) => element.getClientRects().length > 0);
+
+        getFocusable()[0]?.focus();
+        const handleDrawerKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                onMobileMenuClose();
+                return;
+            }
+            if (event.key !== 'Tab') return;
+            const focusable = getFocusable();
+            if (focusable.length === 0) {
+                event.preventDefault();
+                return;
+            }
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        };
+        document.addEventListener('keydown', handleDrawerKeyDown);
+        return () => document.removeEventListener('keydown', handleDrawerKeyDown);
+    }, [isDesktop, mobileMenuOpen, onMobileMenuClose]);
 
     useNavBadgeSubscriptions();
 
@@ -102,7 +153,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 />
             )}
             <aside
+                ref={sidebarRef}
                 className={`sidebar ${compact ? 'collapsed' : ''}`}
+                role={!isDesktop && mobileMenuOpen ? 'dialog' : undefined}
+                aria-modal={!isDesktop && mobileMenuOpen ? true : undefined}
+                aria-label={!isDesktop && mobileMenuOpen ? t('nav.overview') : undefined}
                 style={
                     !isDesktop
                         ? {
