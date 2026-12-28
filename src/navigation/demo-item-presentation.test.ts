@@ -4,13 +4,17 @@ import { getCuratedDemoItemIds, getDemoItemPresentation } from './demo-item-pres
 
 describe('public Demo item presentation status', () => {
  const items=buildDemoNavigation().flatMap((workspace)=>workspace.tabs.flatMap((tab)=>tab.items));
- it('assigns an explicit safe presentation status to every navigation item',()=>{
+ it('assigns a safe presentation status and non-empty copy to every navigation item',()=>{
   expect(items).toHaveLength(282);expect(new Set(items.map((item)=>item.id)).size).toBe(items.length);
   for(const item of items){const p=getDemoItemPresentation(item);expect(p.label.length).toBeGreaterThan(0);expect(p.description.length).toBeGreaterThan(20);}
  });
  it('provides feature-specific descriptions for the reviewed route subset',()=>{
-  const reviewed=getCuratedDemoItemIds();expect(reviewed).toHaveLength(22);
+  const reviewed=getCuratedDemoItemIds();expect(reviewed).toHaveLength(42);
   for(const id of reviewed){const item=items.find((entry)=>entry.id===id);expect(item).toBeDefined();expect(getDemoItemPresentation(item!).description.length).toBeGreaterThan(35);}
+ });
+ it('covers project work, task execution and communication surfaces in the reviewed set',()=>{
+  const reviewed=new Set(getCuratedDemoItemIds());
+  for(const id of ['projects','bookmarks','scratchpad','files','sop','run-queue','issues','runs','agent-tasks','workflows','batch','forum','room','channels','group-chat','chat','chat-sessions','session-hub']) expect(reviewed.has(id)).toBe(true);
  });
  it('marks Wiki and component passports as curated read-only content',()=>{
   expect(getDemoItemPresentation({id:'wiki',path:null,kind:'static-route'}).status).toBe('curated-read-only');
