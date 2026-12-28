@@ -3,7 +3,7 @@
  *
  * The kernel owns the assistant's brain and its kernel-level actions. Two
  * things can only come from here:
- *  1. the wiki corpus — the kernel must not import `src/components`;
+ *  1. project knowledge is read from the local WikiBrain store, not bundled documentation;
  *  2. the UI-owned actions (keys, MCP, skills) and the navigation channel —
  *     they drive the application, not the runtime.
  */
@@ -21,7 +21,6 @@ import {
     debateWorkspace,
     strategyManager,
 } from '../../kernel/instances/services-core';
-import { WIKI_ARTICLES } from '../WikiPanel/wiki-articles';
 import { ensurePanelActionCatalog, setPanelActionExtrasServices } from './panel-actions-catalog';
 import {
     assistantService,
@@ -68,51 +67,6 @@ import {
 
 let wired = false;
 
-function articleCorpus() {
-    return WIKI_ARTICLES.map((a) => ({
-        slug: a.slug,
-        title: a.title,
-        section: a.section,
-        body: a.body,
-        freshness: String(a.freshness ?? ''),
-        sources: a.sources,
-        related: a.related,
-        tags: a.tags,
-    }));
-}
-
-/**
- * Seed WikiBrain with the manual UI corpus so it becomes the single canonical
- * store of wiki pages. Idempotent: deterministic page ids upsert by id.
- */
-async function seedWikiBrainFromCorpus(): Promise<void> {
-    const first = WIKI_ARTICLES[0];
-    if (first && (await wikiBrainService.store.getPageBySlug(first.slug))) return;
-    const now = new Date().toISOString();
-    const pages = WIKI_ARTICLES.map((a) => ({
-        id: `pg-corpus-${a.slug}`,
-        slug: a.slug,
-        frontmatter: {
-            slug: a.slug,
-            title: a.title,
-            type: 'curated' as const,
-            sources: a.sources.map((s) => ({ sourceId: s, title: s, sha256: '', ranges: [] })),
-            aliases: [],
-            tags: a.tags,
-            language: 'en' as const,
-            createdAt: a.reviewed?.at ?? now,
-            updatedAt: now,
-            reviewState: a.freshness === 'verified' ? ('approved' as const) : ('auto' as const),
-            graphIn: 0,
-            graphOut: 0,
-        },
-        body: a.body,
-        sha256: '',
-        rawMarkdown: a.body,
-    }));
-    await wikiBrainService.store.bulkPutPages(pages);
-}
-
 /** Load the documentary corpus from WikiBrain (the single source of truth). */
 async function loadWikiCorpus() {
     const pages = await wikiBrainService.store.listPages({ limit: 10000 });
@@ -133,24 +87,14 @@ export function ensureAssistantWiring(): void {
     if (wired) return;
     wired = true;
 
-    // The documentary layer is sourced from WikiBrain (canonical), seeded from
-    // the manual UI corpus on first run. Falls back to the static corpus when
-    // WikiBrain is unavailable or empty.
+    // Documentation is published on the public Wiki, not seeded into the admin.
+    // Existing local WikiBrain pages remain available to project knowledge.
     void (async () => {
         try {
-            await seedWikiBrainFromCorpus();
             const pages = await loadWikiCorpus();
-            if (pages.length > 0) {
-                projectKnowledgeService.setCorpusProvider(() => pages);
-                return;
-            }
+            projectKnowledgeService.setCorpusProvider(() => pages);
         } catch {
-            /* container not ready — fall through to the static corpus */
-        }
-        try {
-            projectKnowledgeService.setCorpusProvider(articleCorpus);
-        } catch {
-            /* assistant works without articles */
+            projectKnowledgeService.setCorpusProvider(() => []);
         }
     })();
 
