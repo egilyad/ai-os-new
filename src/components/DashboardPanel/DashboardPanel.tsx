@@ -21,6 +21,7 @@ import Desktop from './Desktop';
 import RuntimeMetricsView from './RuntimeMetricsView';
 import ProvenancePath from '../viz/ProvenancePath';
 import { dismissBtn, errorBanner } from '../../styles/common';
+import WorkspaceHub from './WorkspaceHub';
 
 interface DashboardPanelProps {
     onNavigate: (page: string) => void;
@@ -129,6 +130,8 @@ const DashboardPanel: React.FC<DashboardPanelProps> = ({ onNavigate }) => {
                 paddingRight: '0.5rem',
             }}
         >
+            <WorkspaceHub onNavigate={onNavigate} />
+
             <DashboardHeader checkAllHealth={checkAllHealth} onNavigate={onNavigate} />
 
             <OverviewHubs onNavigate={onNavigate} />
