@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import PanelLoader from '../PanelLoader';
-import { RichTextEditor } from './RichTextEditor';
+// Load TipTap only when the rich-text tab is mounted.
+const RichTextEditor = React.lazy(() => import('./RichTextEditor').then((m) => ({ default: m.RichTextEditor })));
 // Monaco is only needed when the Code Editor tab is opened.
 const CodeEditor = React.lazy(() => import('./CodeEditor').then((m) => ({ default: m.CodeEditor })));
-import { DslCanvas } from './DslCanvas';
+// React Flow is only needed in the canvas tab.
+const DslCanvas = React.lazy(() => import('./DslCanvas').then((m) => ({ default: m.DslCanvas })));
 import { JsonSchemaEditor } from './JsonSchemaEditor';
 
 const EXAMPLE_SCHEMA = {
@@ -103,12 +105,14 @@ const EditorsPanel: React.FC = () => {
                     >
                         TipTap Rich Text Editor — for prompts, descriptions, documentation
                     </div>
+                    <React.Suspense fallback={<div role="status">Loading rich text editor…</div>}>
                     <RichTextEditor
                         value={richtextValue}
                         onChange={setRichtextValue}
                         placeholder="Start writing your debate prompt..."
                         height={300}
                     />
+                    </React.Suspense>
                     <details style={{ marginTop: '0.5rem' }}>
                         <summary
                             style={{
@@ -173,7 +177,9 @@ const EditorsPanel: React.FC = () => {
                         DSL Canvas — visual topology editor with React Flow. Drag nodes, connect
                         them, build your debate DAG.
                     </div>
-                    <DslCanvas height={500} />
+                    <React.Suspense fallback={<div role="status">Loading canvas…</div>}>
+                        <DslCanvas height={500} />
+                    </React.Suspense>
                 </div>
             )}
 
