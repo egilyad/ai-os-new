@@ -131,7 +131,7 @@ export default function DemoApp() {
                         <div className="demo-section-heading"><div><p className="demo-eyebrow">THE SYSTEM</p><h2>Six connected workspaces</h2></div><span>{navigation.length} areas</span></div>
                         <div className="demo-workspace-grid">
                             {navigation.map((entry, index) => {
-                                const Icon = WORKSPACE_ICONS[index % WORKSPACE_ICONS.length];
+                                const Icon = WORKSPACE_ICONS[index % WORKSPACE_ICONS.length] ?? Grid2X2;
                                 return <button key={entry.id} className="demo-workspace-card" onClick={() => openWorkspace(entry.id)}>
                                     <span className="demo-card-icon"><Icon size={20} /></span><span className="demo-card-count">{entry.itemCount} entries</span><b>{WORKSPACE_LABELS[entry.id] ?? humanize(entry.id)}</b><p>{WORKSPACE_DESCRIPTIONS[entry.id] ?? 'Explore this area of SuperAgents OS.'}</p><span className="demo-card-link">Explore workspace <ArrowRight size={15} /></span>
                                 </button>;
