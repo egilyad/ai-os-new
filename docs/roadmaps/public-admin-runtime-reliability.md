@@ -18,7 +18,9 @@ The exact historical cause of the reported missing chunk has not been proven. Th
 2. **Base-path-aware asset matching:** derive the relative asset path from `self.registration.scope`; cache only same-origin JS/CSS under the app's scoped `assets/` directory. API traffic, provider requests, IndexedDB, credentials, and user data remain outside the cache.
 3. **One-time stale-chunk recovery:** handle Vite's `vite:preloadError`, prevent the unhandled preload event, and reload once per 60-second window. A session guard prevents an endless reload loop if an asset is genuinely unavailable.
 4. **Deployed admin smoke test:** `scripts/smoke-public-admin.mjs` opens the real Pages admin, checks the six workspace cards, waits for Service Worker installation, reloads under worker control, and verifies that the DashboardPanel chunk returns HTTP 200 through the Service Worker.
-5. **Pages workflow coverage:** the deployment workflow now runs the admin smoke test after the existing Demo smoke test and triggers when the Service Worker or the new test changes.
+5. **GitHub Pages SPA fallback:** the Pages assembly step copies the built `dist/index.html` to `dist/404.html`. GitHub Pages therefore serves the SPA shell for direct BrowserRouter deep links such as `/ai-os-new/agents`; the app's `BrowserRouter basename` resolves the original pathname. GitHub Pages may still return HTTP 404 for that fallback document, but the browser renders the requested application route rather than its stock 404 page.
+6. **Deep-link regression test:** the admin smoke test opens `/agents`, `/debate`, and `/settings` directly, reloads each route, and checks that the SPA root renders without the GitHub Pages error document or browser runtime errors.
+7. **Pages workflow coverage:** the deployment workflow runs the Demo smoke test and the admin/deep-link/Service Worker smoke test, and triggers when the Service Worker or either smoke test changes.
 
 ## Verification criteria
 
@@ -26,6 +28,7 @@ The GitHub Pages workflow must complete both browser checks:
 
 - Public Demo: six workspaces and navigation.
 - Public admin: DashboardPanel renders, six workspace cards are present, the app is controlled by the scoped Service Worker, and the DashboardPanel chunk is served successfully with HTTP 200.
+- Direct routes: `/agents`, `/debate`, and `/settings` each boot the SPA when opened directly and remain available after browser reload.
 
 A passing build alone is not sufficient. The admin smoke result is the required deployment check for this failure class.
 
