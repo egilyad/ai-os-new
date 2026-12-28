@@ -50,6 +50,7 @@ export const AppLayout: React.FC = () => {
     const activeTab = location.pathname.split('/')[1] || 'dashboard';
     const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const closeMobileMenu = useCallback(() => setMobileMenuOpen(false), []);
     const [runtimeStatus, setRuntimeStatus] = useState<'online' | 'degraded' | 'offline'>('online');
     const { isOpen: isPaletteOpen, open: openPalette, close: closePalette } = useCommandPalette();
     const { isDesktop, isMobile } = useResponsive();
@@ -215,7 +216,7 @@ export const AppLayout: React.FC = () => {
                         isCollapsed={isSidebarCollapsed}
                         onToggleCollapse={() => setIsSidebarCollapsed((prev) => !prev)}
                         mobileMenuOpen={mobileMenuOpen}
-                        onMobileMenuClose={() => setMobileMenuOpen(false)}
+                        onMobileMenuClose={closeMobileMenu}
                         activeTab={activeTab}
                         onNavigate={handleNavigate}
                         runtimeStatus={runtimeStatus}
@@ -239,6 +240,7 @@ export const AppLayout: React.FC = () => {
                                         marginRight: '0.5rem',
                                     }}
                                     aria-label={t('nav.open_menu')}
+                                    data-sidebar-trigger
                                 >
                                     <Menu size={20} />
                                 </button>
