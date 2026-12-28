@@ -3,15 +3,19 @@ export interface QuickAccessRoute {
     path: string;
 }
 
-/** Resolve stored route IDs against the live registry and drop stale IDs. */
+/** Resolve persisted route IDs or canonical recent URLs against the live registry. */
 export function resolveQuickAccessRoutes(
-    ids: readonly string[],
+    values: readonly string[],
     routePaths: Readonly<Record<string, string>>,
 ): QuickAccessRoute[] {
     const seen = new Set<string>();
-    return ids.flatMap((id) => {
-        const path = routePaths[id];
-        if (!path || seen.has(id)) return [];
+    return values.flatMap((value) => {
+        const entry = Object.entries(routePaths).find(
+            ([id, path]) => id === value || path === value,
+        );
+        if (!entry) return [];
+        const [id, path] = entry;
+        if (seen.has(id)) return [];
         seen.add(id);
         return [{ id, path }];
     });

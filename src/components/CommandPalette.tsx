@@ -20,6 +20,7 @@ import { readStoredTheme, setTheme, type Theme } from '../kernel/utils/theme-pre
 import { agentService } from '../kernel/instances/services-core';
 import { forumService, runHistoryService } from '../kernel/instances/services-extras';
 import { getRecent, saveRecent } from './Sidebar/sidebar-utils';
+import { getNavigationItemPath } from '../navigation/get-navigation-item-path';
 
 // ─── Fuzzy match helper ───────────────────────────────────────────────────────
 function fuzzyScore(pattern: string, text: string): number {
@@ -161,7 +162,7 @@ function buildItems(t: (key: TranslationKey) => string): PaletteItem[] {
             items.push({
                 id: item.id,
                 label: t(item.labelKey),
-                path: item.path ?? item.id,
+                path: getNavigationItemPath(item),
                 section: t(section.labelKey),
                 color: item.color,
                 icon: item.icon,

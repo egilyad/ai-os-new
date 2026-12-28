@@ -37,7 +37,7 @@ export const QuickAccess: React.FC<QuickAccessProps> = ({
         };
     }, []);
     const recent = useMemo(
-        () => resolveQuickAccessRoutes(recentCache.filter((id) => id !== activeTab), routePaths),
+        () => resolveQuickAccessRoutes(recentCache, routePaths).filter(({ id }) => id !== activeTab),
         [activeTab, recentCache, routePaths],
     );
     const visiblePinned = useMemo(

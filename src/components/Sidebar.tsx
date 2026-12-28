@@ -9,6 +9,7 @@ import { buildSidebarWorkspaces } from '../navigation/sidebar-workspaces';
 import { filterSidebarWorkspaces } from '../navigation/filter-sidebar-workspaces';
 import { getCompactNavigationLabel } from '../navigation/compact-navigation-label';
 import { findActiveNavigationSectionId } from '../navigation/find-active-navigation-section';
+import { getNavigationItemPath } from '../navigation/get-navigation-item-path';
 import {
     getPinned,
     savePinned,
@@ -127,7 +128,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     const query = sidebarSearchQuery.trim();
     const allNavWorkspaces = buildSidebarWorkspaces(NAV_SECTIONS, getNavigationSections());
     const routePaths = Object.fromEntries(allNavWorkspaces.flatMap((workspace) =>
-        workspace.sections.flatMap((section) => section.items.map((item) => [item.id, item.path ?? item.id])),
+        workspace.sections.flatMap((section) => section.items.map((item) => [item.id, getNavigationItemPath(item)])),
     ));
     const navWorkspaces = filterSidebarWorkspaces(
         allNavWorkspaces,

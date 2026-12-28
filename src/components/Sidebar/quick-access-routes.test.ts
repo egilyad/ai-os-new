@@ -8,7 +8,7 @@ describe('quick access route resolution', () => {
         chat: '/chat',
     };
 
-    it('resolves route IDs to their canonical paths', () => {
+    it('resolves persisted route IDs to their canonical paths', () => {
         expect(resolveQuickAccessRoutes(['dashboard', 'component-registry', 'chat'], routePaths)).toEqual([
             { id: 'dashboard', path: '/' },
             { id: 'component-registry', path: '/components' },
@@ -16,8 +16,15 @@ describe('quick access route resolution', () => {
         ]);
     });
 
-    it('drops stale IDs and duplicate entries from persisted quick access', () => {
-        expect(resolveQuickAccessRoutes(['chat', 'removed-route', 'chat'], routePaths)).toEqual([
+    it('resolves recent canonical URLs saved by Command Palette', () => {
+        expect(resolveQuickAccessRoutes(['/components', '/chat'], routePaths)).toEqual([
+            { id: 'component-registry', path: '/components' },
+            { id: 'chat', path: '/chat' },
+        ]);
+    });
+
+    it('drops stale IDs and duplicate IDs or URLs from persisted quick access', () => {
+        expect(resolveQuickAccessRoutes(['chat', '/chat', 'removed-route', 'chat'], routePaths)).toEqual([
             { id: 'chat', path: '/chat' },
         ]);
     });
