@@ -45,9 +45,11 @@ try {
         await navigator.serviceWorker.ready;
     });
     await page.reload({ waitUntil: 'domcontentloaded', timeout: 60_000 });
-    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), {
-        timeout: 30_000,
-    });
+    await page.waitForFunction(
+        () => Boolean(navigator.serviceWorker.controller),
+        null,
+        { timeout: 30_000 },
+    );
     await page.locator('.sa-workspace-hub').waitFor({ state: 'visible', timeout: 60_000 });
 
     const controlledDashboardResponse = dashboardChunkResponses.find(
