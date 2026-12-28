@@ -73,9 +73,9 @@ const WorkspaceHub: React.FC<WorkspaceHubProps> = ({ onNavigate }) => {
                                             type="button"
                                             key={section.id}
                                             onClick={() => onNavigate(firstItem.id)}
-                                            title={t(section.labelKey)}
+                                            title={firstItem.label ?? t(firstItem.labelKey)}
                                         >
-                                            {section.label ? t(section.label) : t(section.labelKey)}
+                                            {firstItem.label ?? t(firstItem.labelKey)}
                                         </button>
                                     );
                                 })}
