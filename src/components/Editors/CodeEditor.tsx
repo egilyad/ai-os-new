@@ -1,11 +1,8 @@
 import React from 'react';
 import Editor, { loader } from '@monaco-editor/react';
-import * as monaco from 'monaco-editor';
 
-// AR5-01: self-host Monaco instead of the default jsdelivr CDN loader, which
-// is blocked by our own CSP (script-src 'self'). The package is already in
-// deps — wiring it into the loader keeps the editor working in prod builds.
-loader.config({ monaco });
+// AR5-01: keep Monaco self-hosted for the production CSP, but load its runtime
+// only when CodeEditor is mounted instead of adding it to the app's static graph.
 
 interface CodeEditorProps {
     value: string;
@@ -38,6 +35,26 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
 }) => {
     const [lang, setLang] = React.useState(language);
     const [editorTheme, setEditorTheme] = React.useState<'vs' | 'vs-dark'>('vs');
+    const [monacoReady, setMonacoReady] = React.useState(false);
+    const [monacoError, setMonacoError] = React.useState(false);
+
+    React.useEffect(() => {
+        let active = true;
+
+        import('monaco-editor')
+            .then((monaco) => {
+                loader.config({ monaco });
+                if (active) setMonacoReady(true);
+            })
+            .catch((error: unknown) => {
+                console.error('Monaco runtime failed to load:', error);
+                if (active) setMonacoError(true);
+            });
+
+        return () => {
+            active = false;
+        };
+    }, []);
 
     React.useEffect(() => {
         const root = document.documentElement;
@@ -50,9 +67,6 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
         syncTheme();
         return () => observer.disconnect();
     }, []);
-
-    // UX4-06: no artificial mount delay — Monaco reports readiness via its own
-    // `loading` fallback instead of a fixed 100ms timer.
 
     return (
         <div
@@ -108,38 +122,53 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
                     </button>
                 )}
             </div>
-            <Editor
-                height={height}
-                language={lang}
-                value={value}
-                loading={
-                    <div
-                        style={{
-                            height,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            color: 'var(--text-muted)',
-                            fontSize: '0.8rem',
-                        }}
-                    >
-                        Loading editor...
-                    </div>
-                }
-                onChange={(v) => {
-                    if (v !== undefined) onChange(v);
-                }}
-                options={{
-                    readOnly: readonly,
-                    minimap: { enabled: minimap ?? false },
-                    fontSize: 13,
-                    lineNumbers: 'on',
-                    scrollBeyondLastLine: false,
-                    wordWrap: 'on',
-                    theme: editorTheme,
-                    padding: { top: 8 },
-                }}
-            />
+            {monacoError ? (
+                <div
+                    role="status"
+                    style={{
+                        height,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: 'var(--text-muted)',
+                        fontSize: '0.8rem',
+                    }}
+                >
+                    Editor could not be loaded.
+                </div>
+            ) : !monacoReady ? (
+                <div
+                    style={{
+                        height,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: 'var(--text-muted)',
+                        fontSize: '0.8rem',
+                    }}
+                >
+                    Loading editor...
+                </div>
+            ) : (
+                <Editor
+                    height={height}
+                    language={lang}
+                    value={value}
+                    onChange={(v) => {
+                        if (v !== undefined) onChange(v);
+                    }}
+                    options={{
+                        readOnly: readonly,
+                        minimap: { enabled: minimap ?? false },
+                        fontSize: 13,
+                        lineNumbers: 'on',
+                        scrollBeyondLastLine: false,
+                        wordWrap: 'on',
+                        theme: editorTheme,
+                        padding: { top: 8 },
+                    }}
+                />
+            )}
         </div>
     );
 };
