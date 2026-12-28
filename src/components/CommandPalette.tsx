@@ -21,6 +21,7 @@ import { agentService } from '../kernel/instances/services-core';
 import { forumService, runHistoryService } from '../kernel/instances/services-extras';
 import { getRecent, saveRecent } from './Sidebar/sidebar-utils';
 import { getNavigationItemPath } from '../navigation/get-navigation-item-path';
+import { usePluginNavigationVersion } from '../navigation/use-plugin-navigation';
 
 // ─── Fuzzy match helper ───────────────────────────────────────────────────────
 function fuzzyScore(pattern: string, text: string): number {
@@ -202,6 +203,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, t
     const [selected, setSelected] = useState(0);
     const inputRef = useRef<HTMLInputElement>(null);
     const listRef = useRef<HTMLDivElement>(null);
+    usePluginNavigationVersion();
 
     const staticItems = useMemo(() => buildItems(t), [t, open]);
     const agentItems = useMemo<PaletteItem[]>(() => {

@@ -240,6 +240,26 @@ describe('PluginHost (SPEC_06)', () => {
         expect(host.listServices('acme.svc')).toHaveLength(0);
     });
 
+    it('notifies navigation subscribers on panel changes and supports unsubscribe', () => {
+        const host = new PluginHost();
+        const listener = vi.fn();
+        const unsubscribe = host.subscribeNavigation(listener);
+        expect(host.getNavigationVersion()).toBe(0);
+        const contribution = { ...manifest, contributes: { panels: [{ id: 'acme.live', entry: 'live.html' }] } };
+        host.registerPanels(contribution);
+        expect(host.getNavigationVersion()).toBe(1);
+        expect(listener).toHaveBeenCalledTimes(1);
+        host.registerPanels(contribution);
+        expect(host.getNavigationVersion()).toBe(1);
+        expect(listener).toHaveBeenCalledTimes(1);
+        host.unregisterAll(manifest.id);
+        expect(host.getNavigationVersion()).toBe(2);
+        expect(listener).toHaveBeenCalledTimes(2);
+        unsubscribe();
+        host.registerPanels(contribution);
+        expect(listener).toHaveBeenCalledTimes(2);
+    });
+
     describe('panels (P3-1)', () => {
         const panelsManifest: PluginManifest = {
             id: 'acme.panels',

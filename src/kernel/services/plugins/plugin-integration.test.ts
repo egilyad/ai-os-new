@@ -58,6 +58,8 @@ describe('Plugin integration (SPEC_06)', () => {
         const registry = new PluginRegistry({ store: memoryStore, bus });
         const host = new PluginHost(bus, mcp);
         const loader = new PluginLoader({ registry, host });
+        const navigationChanged = vi.fn();
+        host.subscribeNavigation(navigationChanged);
 
         const executor = vi.fn(
             async (_name: string, args: Record<string, unknown>) => `found ${args.q}`,
@@ -73,6 +75,7 @@ describe('Plugin integration (SPEC_06)', () => {
             manifestId: 'acme.integration',
         });
         expect(mcp.registerLocalServer).toHaveBeenCalled();
+        expect(navigationChanged).toHaveBeenCalledTimes(1);
 
         // call через порт ToolService
         const port = host.toRegistryPort();
@@ -91,6 +94,7 @@ describe('Plugin integration (SPEC_06)', () => {
         expect(await loader.unload('acme.integration')).toBe(true);
         expect(host.hasTool('acme.search')).toBe(false);
         expect(host.hasPanel('acme.integration.panel')).toBe(false);
+        expect(navigationChanged).toHaveBeenCalledTimes(2);
         expect(mcp.unregisterLocalServer).toHaveBeenCalled();
     });
 });

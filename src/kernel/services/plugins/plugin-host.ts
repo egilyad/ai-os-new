@@ -65,12 +65,28 @@ export class PluginHost {
     private subscriptions = new Map<string, Array<() => void>>();
     private mcpServers = new Map<string, string>();
     private services = new Map<string, RegisteredPluginService>();
+    private navigationVersion = 0;
+    private navigationListeners = new Set<() => void>();
     private bus: PluginEventBusPort;
     private mcp?: PluginMcpPort;
 
     constructor(bus?: PluginEventBusPort, mcp?: PluginMcpPort) {
         this.bus = bus ?? { on: () => () => {} };
         this.mcp = mcp;
+    }
+
+    subscribeNavigation(listener: () => void): () => void {
+        this.navigationListeners.add(listener);
+        return () => this.navigationListeners.delete(listener);
+    }
+
+    getNavigationVersion(): number {
+        return this.navigationVersion;
+    }
+
+    private notifyNavigationChanged(): void {
+        this.navigationVersion += 1;
+        for (const listener of [...this.navigationListeners]) listener();
     }
 
     registerTools(
@@ -109,6 +125,7 @@ export class PluginHost {
     registerPanels(manifest: PluginManifest): string[] {
         const conflicts: string[] = [];
         const seenInManifest = new Set<string>();
+        let changed = false;
         for (const p of manifest.contributes.panels ?? []) {
             // A duplicate contribution in one manifest must not silently
             // replace the first panel registered under that id.
@@ -123,20 +140,29 @@ export class PluginHost {
                 conflicts.push(p.id);
                 continue;
             }
-            this.panels.set(p.id, {
-                id: p.id,
-                titleKey: p.titleKey,
-                entry: p.entry,
-                manifestId: manifest.id,
-            });
+            const nextPanel = { id: p.id, titleKey: p.titleKey, entry: p.entry, manifestId: manifest.id };
+            const unchanged = existing
+                && existing.titleKey === nextPanel.titleKey
+                && existing.entry === nextPanel.entry
+                && existing.manifestId === nextPanel.manifestId;
+            if (!unchanged) {
+                this.panels.set(p.id, nextPanel);
+                changed = true;
+            }
         }
+        if (changed) this.notifyNavigationChanged();
         return conflicts;
     }
 
     unregisterPanels(manifestId: string): void {
+        let changed = false;
         for (const [id, p] of this.panels) {
-            if (p.manifestId === manifestId) this.panels.delete(id);
+            if (p.manifestId === manifestId) {
+                this.panels.delete(id);
+                changed = true;
+            }
         }
+        if (changed) this.notifyNavigationChanged();
     }
 
     listPanels(manifestId?: string): RegisteredPluginPanel[] {
@@ -316,6 +342,10 @@ export class PluginHost {
             this.unregisterServices(manifestId);
         }
         this.tools.clear();
-        this.panels.clear();
+        if (this.panels.size > 0) {
+            this.panels.clear();
+            this.notifyNavigationChanged();
+        }
+        this.navigationListeners.clear();
     }
 }

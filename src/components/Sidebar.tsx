@@ -20,6 +20,7 @@ import {
 import { QuickAccess } from './Sidebar/QuickAccess';
 import { NavBadge } from './Sidebar/NavBadge';
 import { useNavBadgeSubscriptions } from './Sidebar/useNavBadgeSubscriptions';
+import { usePluginNavigationVersion } from '../navigation/use-plugin-navigation';
 
 interface SidebarProps {
     isCollapsed: boolean;
@@ -124,6 +125,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     }, [isDesktop, mobileMenuOpen, onMobileMenuClose]);
 
     useNavBadgeSubscriptions();
+    usePluginNavigationVersion();
 
     const query = sidebarSearchQuery.trim();
     const allNavWorkspaces = buildSidebarWorkspaces(NAV_SECTIONS, getNavigationSections());
