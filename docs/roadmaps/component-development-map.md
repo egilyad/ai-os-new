@@ -1003,3 +1003,9 @@ Source: ai-os-audit.md, static review only. Full RivalLabs inventory is still pe
 - Commits 87bcbcbb and c461c868 add opt-in VITE_DEBUG_STARTUP=true timing logs for each lifecycle init attempt and total bootstrap duration. Disabled by default; Vite environment flags are set at build time.
 - These are elapsed wall-clock times, not CPU usage. Retries and asynchronous waits can contribute to total bootstrap time; individual attempt logs exclude retry backoff. No change to service ordering or retry policy.
 - Next: run a production build with the flag enabled, collect cold/warm logs and hub-ready timings, compare with a normal build. Check CI and startup behavior before changing service scheduling. No measured improvement claimed.
+
+### Shell timing marker
+
+- Commit a12de7c7 adds an opt-in first App effect marker, measured from navigation start using performance.now(). It runs once per module lifetime, including React StrictMode effect replay.
+- This is a shell effect marker, not proof that the hub is visible or interactive. It does not measure paint, CPU time, or deferred panel readiness. No timing result or speedup is claimed.
+- Build with VITE_DEBUG_STARTUP=true for diagnostics; compare cold and warm production launches under the same conditions. Capture the shell marker alongside bootstrap and lifecycle logs. Normal builds leave the marker disabled.
