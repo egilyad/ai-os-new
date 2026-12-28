@@ -149,12 +149,14 @@ const EditorsPanel: React.FC = () => {
                     >
                         Monaco Code Editor — for DSL topologies, TypeScript, JSON, YAML
                     </div>
+                    <React.Suspense fallback={<div role="status">Loading code editor…</div>}>
                     <CodeEditor
                         value={codeValue}
                         onChange={setCodeValue}
                         language="typescript"
                         height={400}
                     />
+                    </React.Suspense>
                 </div>
             )}
 
