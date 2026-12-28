@@ -7,6 +7,7 @@ on:
       - "website/**"
       - "index.html"
       - "demo.html"
+      - "public/demo-manifest.webmanifest"
       - "src/**"
       - "vite.config.ts"
       - "sitemap.xml"

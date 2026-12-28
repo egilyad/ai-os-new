@@ -1,0 +1,28 @@
+{
+  "id": "./demo.html",
+  "name": "SuperAgents OS Demo",
+  "short_name": "SuperAgents Demo",
+  "description": "A public, non-operational preview of the six SuperAgents OS workspaces.",
+  "start_url": "./demo.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#FAF9F5",
+  "theme_color": "#FAF9F5",
+  "categories": [
+    "productivity",
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "./icons/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
