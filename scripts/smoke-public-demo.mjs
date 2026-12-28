@@ -30,7 +30,10 @@ try {
                 throw new Error(`Expected 6 workspace cards, received ${workspaceCards}`);
             }
 
-            await page.getByRole('button', { name: /Cognitive Lab/i }).click();
+            // Target the workspace card, not the sidebar link with the same label.
+            await page.locator('.demo-workspace-card').filter({
+                hasText: 'Cognitive Lab',
+            }).click();
             await page.getByRole('heading', { name: 'Cognitive Lab' }).waitFor();
             await page.getByRole('tablist', { name: 'Workspace sections' }).waitFor();
 

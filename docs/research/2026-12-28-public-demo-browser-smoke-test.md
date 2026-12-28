@@ -10,19 +10,12 @@ Added a dedicated Playwright E2E shard for `demo.html`. It checks that the explo
 
 The test runs against the production Vite preview build in CI, after the normal build job. It does not import or start the local application runtime.
 
-## Verification
-
-The test is committed as a regression guard. Its result must be read from the GitHub Actions E2E job for the exact commit; adding the test is not evidence that it passed.
-
-
 ## Production deployment verification
 
-The GitHub Pages workflow now installs Chromium and runs `scripts/smoke-public-demo.mjs`
-after the deployment action completes. This test opens the exact published
-`/ai-os-new/demo.html` URL, verifies the HTTP response, React shell, hero,
-six workspace cards and workspace navigation, and fails on uncaught browser
-or console errors. It retries briefly to allow Pages/CDN propagation.
+The GitHub Pages workflow installs Chromium and runs `scripts/smoke-public-demo.mjs` after deployment. It opens the exact published `/ai-os-new/demo.html` URL and verifies the HTTP response, React shell, hero, six workspace cards and workspace navigation.
 
-This is the production-path check; the separate E2E shard still covers the
-local Vite preview. A successful deployment is not considered verified until
-this post-deploy browser check succeeds.
+The first production run confirmed that the page deployed and rendered all six cards. The check itself then failed because its accessible-name locator matched both the sidebar link and the workspace card named Cognitive Lab. This was an ambiguity in the test selector, not a reported application exception or missing asset.
+
+The selector now scopes the click to the `.demo-workspace-card` element. The production check still fails on uncaught browser or console errors and retries briefly for Pages/CDN propagation.
+
+A deployment is not considered browser-verified until the post-deploy Chromium check succeeds.
