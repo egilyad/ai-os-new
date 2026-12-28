@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import PanelLoader from '../PanelLoader';
 import { RichTextEditor } from './RichTextEditor';
-import { CodeEditor } from './CodeEditor';
+// Monaco is only needed when the Code Editor tab is opened.
+const CodeEditor = React.lazy(() => import('./CodeEditor').then((m) => ({ default: m.CodeEditor })));
 import { DslCanvas } from './DslCanvas';
 import { JsonSchemaEditor } from './JsonSchemaEditor';
 
