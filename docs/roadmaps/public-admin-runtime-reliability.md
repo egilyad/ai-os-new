@@ -52,3 +52,8 @@ A broader dictionary scan then found generated/template wording in Russian local
 - `memory.ts`: memory palace, key notes, knowledge, and memory descriptions.
 
 This is a targeted cleanup, not a claim that every locale key across the application has been audited. Follow-up work should scan all locale dictionaries for generic translated values and compare parity of keys across languages. CI must validate the edited dictionaries and the deployed Pages smoke tests.
+
+
+### Additional Russian locale cleanup — 2026-12-28
+
+A second scan corrected remaining generic labels in `common.ts`, `agents.ts`, `governance.ts`, and `providers.ts`: keyboard shortcuts and layout selection; role/consortia headings; agent empty, pause/resume, search, start-all, and wizard labels; prompt security scan text; provider pool status, key groups, key rotation, and routing descriptions. This remains a targeted pass; a complete locale-key parity and placeholder audit is still outstanding.
