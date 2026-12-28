@@ -57,3 +57,25 @@ export function buildDemoNavigation(
 
     return [...workspaces.values()];
 }
+
+
+export interface DemoNavigationSearchResult {
+    item: DemoNavigationItem;
+    tabId: string;
+    tabLabel: string;
+}
+
+/** Search every tab in the selected workspace without changing its runtime boundary. */
+export function searchDemoWorkspaceItems(
+    workspace: DemoNavigationWorkspace,
+    query: string,
+): DemoNavigationSearchResult[] {
+    const term = query.trim().toLocaleLowerCase();
+    if (!term) return [];
+
+    return workspace.tabs.flatMap((tab) =>
+        tab.items
+            .filter((item) => `${item.id} ${item.id.replace(/[-_]/g, ' ')} ${tab.label}`.toLocaleLowerCase().includes(term))
+            .map((item) => ({ item, tabId: tab.id, tabLabel: tab.label })),
+    );
+}

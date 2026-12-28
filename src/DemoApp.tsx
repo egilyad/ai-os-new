@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { DEMO_COMPONENT_CATALOG } from './demo-component-catalog';
 import { DEMO_WIKI_ARTICLES, searchDemoWiki } from './demo-wiki';
 import { ArrowLeft, ArrowRight, Blocks, BookOpen, BrainCircuit, Compass, Grid2X2, LockKeyhole, Menu, Monitor, Search, ShieldCheck, Sparkles, Users } from 'lucide-react';
-import { buildDemoNavigation, type DemoNavigationItem } from './navigation/demo-navigation';
+import { buildDemoNavigation, searchDemoWorkspaceItems, type DemoNavigationItem } from './navigation/demo-navigation';
 import { resolveRouteCapability } from './navigation/route-capabilities';
 import './demo.css';
 
@@ -128,9 +128,9 @@ export default function DemoApp() {
     const term = query.trim().toLowerCase();
     const filteredItems = !activeTab
         ? []
-        : term
-            ? activeTab.items.filter((item) => item.id.includes(term))
-            : activeTab.items;
+        : term && workspace
+            ? searchDemoWorkspaceItems(workspace, term)
+            : activeTab.items.map((item) => ({ item, tabId: activeTab.id, tabLabel: activeTab.label }));
 
     const openWorkspace = (id: string) => {
         const next = navigation.find((entry) => entry.id === id);
@@ -188,10 +188,10 @@ export default function DemoApp() {
                         <div className="demo-tabs" role="tablist" aria-label="Workspace sections">
                             {workspace.tabs.map((tab) => <button key={tab.id} role="tab" aria-selected={activeTab?.id === tab.id} className={activeTab?.id === tab.id ? 'is-active' : ''} onClick={() => { setTabId(tab.id); setQuery(''); }}>{tab.label}</button>)}
                         </div>
-                        <label className="demo-search"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search this section" /></label>
+                        <label className="demo-search"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search all sections in this workspace" /></label>
                         <div className="demo-route-grid">
-                            {filteredItems.map((item) => <button key={item.id} className="demo-route-card" onClick={() => openItem(item)}>
-                                <span className="demo-route-icon"><Blocks size={18} /></span><span className="demo-route-copy"><b>{humanize(item.id)}</b><small>{item.kind === 'generated-technique' ? 'Generated capability' : item.kind === 'component-passport' ? 'Component passport' : item.kind === 'plugin-placeholder' ? 'Extension catalog · disabled in public demo' : 'Product area'}</small></span><ArrowRight size={16} className="demo-route-arrow" />
+                            {filteredItems.map(({ item, tabId: resultTabId, tabLabel }) => <button key={item.id} className="demo-route-card" onClick={() => { setTabId(resultTabId); openItem(item); }}>
+                                <span className="demo-route-icon"><Blocks size={18} /></span><span className="demo-route-copy"><b>{humanize(item.id)}</b><small>{tabLabel}</small><small>{item.kind === 'generated-technique' ? 'Generated capability' : item.kind === 'component-passport' ? 'Component passport' : item.kind === 'plugin-placeholder' ? 'Extension catalog · disabled in public demo' : 'Product area'}</small></span><ArrowRight size={16} className="demo-route-arrow" />
                             </button>)}
                             {filteredItems.length === 0 && <p className="demo-empty">No matching entries in this section.</p>}
                         </div>

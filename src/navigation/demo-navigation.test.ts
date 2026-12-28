@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildDemoNavigation } from './demo-navigation';
+import { buildDemoNavigation, searchDemoWorkspaceItems } from './demo-navigation';
 
 describe('buildDemoNavigation', () => {
     it('preserves workspace and tab structure without importing operational routes', () => {
@@ -47,5 +47,34 @@ describe('buildDemoNavigation', () => {
         ]);
         expect(result[0].tabs[0].items).toHaveLength(1);
         expect(result[0].itemCount).toBe(1);
+    });
+});
+
+
+describe('searchDemoWorkspaceItems', () => {
+    it('searches every tab in the selected workspace and preserves the result tab', () => {
+        const workspace = buildDemoNavigation([
+            { workspaceId: 'workspace', tabId: 'home', label: 'Overview', features: [
+                { id: 'dashboard', kind: 'static-route', path: '/' },
+            ] },
+            { workspaceId: 'workspace', tabId: 'sessions', label: 'Sessions and history', features: [
+                { id: 'chat-sessions', kind: 'static-route', path: '/chat-sessions' },
+                { id: 'agent-journal', kind: 'static-route', path: '/agent-journal' },
+            ] },
+        ])[0];
+
+        expect(searchDemoWorkspaceItems(workspace, 'journal')).toEqual([
+            { item: { id: 'agent-journal', path: '/agent-journal', kind: 'static-route' }, tabId: 'sessions', tabLabel: 'Sessions and history' },
+        ]);
+        expect(searchDemoWorkspaceItems(workspace, 'sessions')).toHaveLength(2);
+    });
+
+    it('returns no results for an empty query', () => {
+        const workspace = buildDemoNavigation([
+            { workspaceId: 'workspace', tabId: 'home', label: 'Home', features: [
+                { id: 'dashboard', kind: 'static-route', path: '/' },
+            ] },
+        ])[0];
+        expect(searchDemoWorkspaceItems(workspace, '  ')).toEqual([]);
     });
 });
