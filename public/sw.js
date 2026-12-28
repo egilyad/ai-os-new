@@ -1,4 +1,4 @@
-const CACHE_NAME = 'superagents-shell-v1';
+const CACHE_NAME = 'superagents-shell-v2';
 const SHELL_FILES = ['./index.html', './icons/app-icon.svg'];
 
 self.addEventListener('install', (event) => {
