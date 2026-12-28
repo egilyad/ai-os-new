@@ -1,4 +1,4 @@
-const CACHE_NAME = 'superagents-shell-v2';
+const CACHE_NAME = 'superagents-shell-v3';
 const SHELL_FILES = ['./index.html', './icons/app-icon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -44,16 +44,26 @@ self.addEventListener('fetch', (event) => {
 
   // Never cache IndexedDB, provider APIs, credentials, sync endpoints or user data.
   if (request.mode === 'navigate') {
+    const isDemoDocument = url.pathname.endsWith('/demo.html');
     event.respondWith(
       fetch(request)
         .then(async (response) => {
           if (response.ok) {
             const cache = await caches.open(CACHE_NAME);
-            await cache.put('./index.html', response.clone());
+            // Cache each document by its own URL. Demo must never replace the Admin shell.
+            await cache.put(request, response.clone());
           }
           return response;
         })
-        .catch(async () => (await caches.match('./index.html')) || Response.error()),
+        .catch(async () => {
+          const cachedDocument = await caches.match(request);
+          if (cachedDocument) return cachedDocument;
+          // The Admin SPA may use its cached shell for deep links; Demo must not.
+          if (!isDemoDocument) {
+            return (await caches.match('./index.html')) || Response.error();
+          }
+          return Response.error();
+        }),
     );
     return;
   }
