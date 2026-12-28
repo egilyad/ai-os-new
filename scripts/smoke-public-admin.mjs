@@ -66,8 +66,38 @@ try {
         );
     }
 
+    // GitHub Pages serves 404.html for deep links. The HTTP status remains
+    // 404, but the copied SPA shell must boot and BrowserRouter must render the route.
+    for (const route of ['agents', 'debate', 'settings']) {
+        const routeUrl = `https://egilyad.github.io/ai-os-new/${route}`;
+        const directResponse = await page.goto(routeUrl, {
+            waitUntil: 'domcontentloaded',
+            timeout: 60_000,
+        });
+        if (!directResponse || ![200, 404].includes(directResponse.status())) {
+            throw new Error(`Unexpected HTTP response for direct route /${route}: ${directResponse?.status()}`);
+        }
+        await page.waitForFunction(
+            () => Boolean(document.querySelector('#root')?.children.length),
+            null,
+            { timeout: 60_000 },
+        );
+        if (await page.getByText('404 File not found', { exact: false }).count()) {
+            throw new Error(`GitHub Pages 404 document did not boot the SPA for /${route}`);
+        }
+        await page.reload({ waitUntil: 'domcontentloaded', timeout: 60_000 });
+        await page.waitForFunction(
+            () => Boolean(document.querySelector('#root')?.children.length),
+            null,
+            { timeout: 60_000 },
+        );
+        if (await page.getByText('404 File not found', { exact: false }).count()) {
+            throw new Error(`Reload of /${route} fell back to the GitHub Pages error document`);
+        }
+    }
+
     console.log(
-        `Public admin smoke passed: DashboardPanel loaded under Service Worker control (${controlledDashboardResponse.status}), six workspaces rendered.`,
+        `Public admin and direct-route smoke passed: DashboardPanel loaded under Service Worker control (${controlledDashboardResponse.status}), six workspaces rendered.`,
     );
 } finally {
     await browser.close();
