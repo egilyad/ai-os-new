@@ -1,9 +1,9 @@
 // governance.* — Russian translations
 const governance: Record<string, string> = {
-    'security.title': 'Заголовок',
-    'security.subtitle': 'Подзаголовок',
+    'security.title': 'Проверка безопасности запросов',
+    'security.subtitle': 'Проверка запросов на инъекции, утечки персональных данных, обход ограничений и опасные шаблоны',
     'security.test_label': 'Тест Метка',
-    'security.test_placeholder': 'Тест Заполнитель',
+    'security.test_placeholder': 'Введите запрос для проверки безопасности…',
     'security.scan': 'сканировать',
     'security.score': 'Оценка',
     'security.config': 'Конфиг',
@@ -82,7 +82,7 @@ const governance: Record<string, string> = {
     'policy.stats.last_violation': 'Последнее нарушение',
     'policy.stats.none': 'Нет',
     'policy.stats.total_violations': 'Всего нарушений',
-    'policy.subtitle': 'Подзаголовок',
+    'policy.subtitle': 'Настройка политик контента, безопасности и ограничений частоты запросов',
     'policy.tab.lab': 'Лаборатория',
     'policy.tab.policies': 'Политики',
     'policy.target_label': 'Цель',
