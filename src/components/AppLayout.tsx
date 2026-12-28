@@ -3,8 +3,9 @@ import { useLocation, useNavigate } from 'react-router-dom';
 // Route transitions use CSS animation instead of framer-motion to keep ~50KB gzip off the critical path.
 // CommandPalette is lazy-loaded (below) so its framer-motion import stays off
 // the initial critical path; the hook lives in hooks/useCommandPalette.ts.
-import { History, Search, Menu } from 'lucide-react';
+import { History, Search } from 'lucide-react';
 import { Sidebar } from './Sidebar';
+import { MobileMenuTrigger } from './Layout/MobileMenuTrigger';
 import { BottomNav } from './Layout/BottomNav';
 import { useResponsive } from './Layout/ResponsiveShell';
 import { AppRoutes } from '../routes';
@@ -229,21 +230,11 @@ export const AppLayout: React.FC = () => {
                     <main id="main-content" className="main-content">
                         <header className="content-header">
                             {!isDesktop && (
-                                <button
+                                <MobileMenuTrigger
+                                    label={t('nav.open_menu')}
+                                    expanded={mobileMenuOpen}
                                     onClick={() => setMobileMenuOpen(true)}
-                                    style={{
-                                        background: 'none',
-                                        border: 'none',
-                                        color: 'var(--text-muted)',
-                                        cursor: 'pointer',
-                                        padding: '0.25rem',
-                                        marginRight: '0.5rem',
-                                    }}
-                                    aria-label={t('nav.open_menu')}
-                                    data-sidebar-trigger
-                                >
-                                    <Menu size={20} />
-                                </button>
+                                />
                             )}
                             <button
                                 onClick={openPalette}

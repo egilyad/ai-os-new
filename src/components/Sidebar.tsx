@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, X, PanelRightOpen, PanelRightClose, ChevronDown } from 'lucide-react';
+import { MOBILE_NAVIGATION_DRAWER_ID } from './Layout/MobileMenuTrigger';
 import { motion } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
 import type { TranslationKey } from '../i18n/translations';
@@ -200,8 +201,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 />
             )}
             <aside
+                id={MOBILE_NAVIGATION_DRAWER_ID}
                 ref={sidebarRef}
-                className={`sidebar ${compact ? 'collapsed' : ''}`}
+                className={`sidebar ${compact ? 'collapsed' : ''}`
                 role={!isDesktop && mobileMenuOpen ? 'dialog' : undefined}
                 aria-modal={!isDesktop && mobileMenuOpen ? true : undefined}
                 aria-label={!isDesktop && mobileMenuOpen ? t('nav.overview') : undefined}
@@ -211,7 +213,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                               display: mobileMenuOpen ? 'flex' : 'none',
                               position: 'fixed',
                               zIndex: 100,
-                              height: '100vh',
+                              height: '100dvh',
+                              maxHeight: '100dvh',
+                              boxSizing: 'border-box',
+                              paddingBottom: 'env(safe-area-inset-bottom, 0px)',
                           }
                         : undefined
                 }
@@ -225,7 +230,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                 border: 'none',
                                 color: 'var(--slate-400)',
                                 cursor: 'pointer',
-                                padding: '0.25rem',
+                                width: 44,
+                                minWidth: 44,
+                                minHeight: 44,
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                padding: 0,
                                 marginRight: '0.5rem',
                             }}
                             aria-label={t('sidebar.close')}
