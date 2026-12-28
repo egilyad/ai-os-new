@@ -43,6 +43,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     t,
     navLabelKey,
 }) => {
+    const compact = isDesktop && isCollapsed;
     const [sidebarSearchQuery, setSidebarSearchQuery] = useState('');
     const [pinned, setPinned] = useState<string[]>(getPinned);
     const [collapsedSections, setCollapsedSections] = useState<Set<string>>(getCollapsedSections);
@@ -101,7 +102,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 />
             )}
             <aside
-                className={`sidebar ${isCollapsed ? 'collapsed' : ''}`}
+                className={`sidebar ${compact ? 'collapsed' : ''}`}
                 style={
                     !isDesktop
                         ? {
@@ -138,7 +139,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             height={36}
                             style={{ display: 'block', flexShrink: 0, borderRadius: 10 }}
                         />
-                        {!isCollapsed && (
+                        {!compact && (
                             <span className="logo-text">
                                 SUPER-AGENTS <span className="logo-suffix">OS</span>
                             </span>
@@ -155,9 +156,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                 padding: '0.5rem',
                                 marginLeft: 'auto',
                             }}
-                            aria-label={isCollapsed ? t('sidebar.expand') : t('sidebar.collapse')}
+                            aria-label={compact ? t('sidebar.expand') : t('sidebar.collapse')}
                         >
-                            {isCollapsed ? (
+                            {compact ? (
                                 <PanelRightOpen size={18} />
                             ) : (
                                 <PanelRightClose size={18} />
@@ -181,7 +182,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             className="provider-search-input"
                             style={{ fontSize: '0.8rem', paddingRight: 36 }}
                         />
-                        {!isCollapsed && !sidebarSearchQuery && (
+                        {!compact && !sidebarSearchQuery && (
                             <span
                                 style={{
                                     position: 'absolute',
@@ -204,7 +205,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     </div>
                 </div>
 
-                {!isCollapsed && !sidebarSearchQuery && (
+                {!compact && !sidebarSearchQuery && (
                     <QuickAccess
                         pinned={pinned}
                         onTogglePin={(id) => {
@@ -227,15 +228,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <nav className="sidebar-nav">
                     {navWorkspaces.map((workspace) => (
                     <React.Fragment key={workspace.id}>
-                    {!isCollapsed && <div className="nav-workspace-heading" style={{ padding: '12px 12px 4px', fontSize: '0.7rem', fontWeight: 700, color: 'var(--slate-500)', letterSpacing: '0.04em' }}>{t(workspace.label)}</div>}
+                    {!compact && <div className="nav-workspace-heading" style={{ padding: '12px 12px 4px', fontSize: '0.7rem', fontWeight: 700, color: 'var(--slate-500)', letterSpacing: '0.04em' }}>{t(workspace.label)}</div>}
                     {workspace.sections.map((section) => {
                         const sectionCollapsed = collapsedSections.has(section.id);
                         const hasSearch = query.length > 0;
-                        const showItems = isCollapsed || hasSearch || !sectionCollapsed;
+                        const showItems = compact || hasSearch || !sectionCollapsed;
                         const visibleItems = section.items;
                         return (
                             <React.Fragment key={section.id}>
-                                {!isCollapsed && (
+                                {!compact && (
                                     <div
                                         className="nav-section-header"
                                         onClick={() => toggleSection(section.id)}
@@ -300,15 +301,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                                     activeTab === item.id ? 'page' : undefined
                                                 }
                                                 disabled={isDisabled}
+                                                aria-label={item.label ?? t(item.labelKey)}
                                                 title={
-                                                    isPlanned
+                                                    compact ? (item.label ?? t(item.labelKey)) : isPlanned
                                                         ? `${navLabelKey[item.id] ? t(navLabelKey[item.id]!) : (item.label ?? item.id)} — Planned`
                                                         : undefined
                                                 }
                                                 style={
                                                     {
                                                         '--active-color': item.color,
-                                                        justifyContent: isCollapsed
+                                                        justifyContent: compact
                                                             ? 'center'
                                                             : 'flex-start',
                                                         opacity: isDisabled
@@ -325,9 +327,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                                     style={{ position: 'relative' }}
                                                 >
                                                     {item.icon}
-                                                    {!isCollapsed && <NavBadge routeId={item.id} />}
+                                                    {!compact && <NavBadge routeId={item.id} />}
                                                 </span>
-                                                {!isCollapsed && (
+                                                {!compact && (
                                                     <span
                                                         className="nav-label"
                                                         style={{
@@ -382,7 +384,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                                         )}
                                                     </span>
                                                 )}
-                                                {!isCollapsed && activeTab === item.id && (
+                                                {!compact && activeTab === item.id && (
                                                     <motion.div
                                                         layoutId="active-pill"
                                                         className="active-pill"
@@ -401,7 +403,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <div className="sidebar-footer">
                     <div className="system-status">
                         <div className={`status-indicator ${runtimeStatus}`} />
-                        {!isCollapsed && (
+                        {!compact && (
                             <span role="status" aria-live="polite">
                                 {runtimeStatus === 'offline'
                                     ? 'No providers'
@@ -411,7 +413,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             </span>
                         )}
                     </div>
-                    {!isCollapsed && (
+                    {!compact && (
                         <div
                             style={{
                                 fontSize: '0.65rem',
