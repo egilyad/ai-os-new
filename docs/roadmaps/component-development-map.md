@@ -973,3 +973,10 @@ Source: ai-os-audit.md, static review only. Full RivalLabs inventory is still pe
 - Commit d7592545: ChatPanel/MermaidDiagram dynamically imports Mermaid only when a non-empty diagram is rendered; ordinary Markdown no longer statically imports the engine through this component.
 - Existing strict security initialization and SVG sanitization retained.
 - Verify: ordinary chat, valid/invalid Mermaid, theme changes, repeated diagrams, navigation cancellation, and production network/chunk analysis. ELK may be a transitive Mermaid chunk; other import paths and actual initial-load savings remain to be checked.
+
+
+## Performance: Vis Network on demand
+
+- Commit da6ababc: Common/VisGraph dynamically imports vis-network/standalone on graph mount instead of at module evaluation.
+- Cleanup cancels pending initialization and destroys the network instance; load failure is surfaced in the graph container.
+- Verify in production: graph navigation, click callbacks, physics, theme, rapid mount/unmount, failure recovery, and network requests. No measured startup gain claimed yet.
