@@ -16,7 +16,9 @@ test.describe('Public Web Demo', () => {
         await expect(page.getByRole('heading', { name: 'Six connected workspaces' })).toBeVisible();
         await expect(page.locator('.demo-workspace-card')).toHaveCount(6);
 
-        await page.getByRole('button', { name: /Cognitive Lab/i }).click();
+        await page.getByRole('navigation', { name: 'Workspaces' })
+            .getByRole('button', { name: /Cognitive Lab/i })
+            .click();
         await expect(page.getByRole('heading', { name: 'Cognitive Lab' })).toBeVisible();
         await expect(page.getByRole('tablist', { name: 'Workspace sections' })).toBeVisible();
 
