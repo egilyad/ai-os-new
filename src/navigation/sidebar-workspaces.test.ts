@@ -23,6 +23,23 @@ describe('sidebar workspace projection', () => {
             [section('static', [unknown]), section('plugins', [plugin])]);
         expect(result.flatMap(w => w.sections.flatMap(s => s.items))).toEqual([unknown, plugin]);
     });
+    it('keeps duplicate plugin and unplaced route IDs only once', () => {
+        const unplaced = item('new-static-panel');
+        const plugin = item('plugin:demo');
+        const duplicatePlugin = { ...item('plugin:demo'), label: 'Duplicate contribution' };
+        const result = buildSidebarWorkspaces(
+            [section('static', [unplaced])],
+            [
+                section('static', [unplaced]),
+                section('plugin-a', [plugin]),
+                section('plugin-b', [duplicatePlugin]),
+            ],
+        );
+        const visible = result.flatMap(w => w.sections.flatMap(s => s.items));
+        expect(visible.map(entry => entry.id)).toEqual(['new-static-panel', 'plugin:demo']);
+        expect(visible[1]).toBe(plugin);
+    });
+
     it('does not resurrect entries absent from the available registry', () => {
         const result = buildSidebarWorkspaces([section('static', [item('dashboard')])], []);
         expect(result.flatMap(w => w.sections.flatMap(s => s.items))).toEqual([]);
