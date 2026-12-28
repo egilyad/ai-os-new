@@ -1,0 +1,46 @@
+name: Admin performance baseline
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/admin-performance-baseline.yml'
+      - 'scripts/measure-admin-load.mjs'
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Build production admin
+        run: npm run build:skip-typecheck
+      - name: Measure cold and warm loads
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/admin-preview.log 2>&1 &
+          preview_pid=$!
+          trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:4173/ > /dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/measure-admin-load.mjs http://127.0.0.1:4173/ | tee admin-performance.jsonl
+      - name: Upload measurement
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: admin-performance-${{ github.sha }}
+          path: |
+            admin-performance.jsonl
+            /tmp/admin-preview.log
+          if-no-files-found: warn
