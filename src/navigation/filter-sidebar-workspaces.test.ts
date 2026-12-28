@@ -53,6 +53,24 @@ describe('sidebar workspace search', () => {
         expect(result[0].sections[0].items.map((item) => item.id)).toEqual(['knowledge-base']);
     });
 
+    it('matches route IDs even when the visible label differs', () => {
+        const result = filterSidebarWorkspaces(workspaces, 'agent-directory', translate);
+        expect(result.flatMap((workspace) => workspace.sections.flatMap((section) => section.items.map((item) => item.id))))
+            .toEqual(['agent-directory']);
+    });
+
+    it('matches canonical route paths', () => {
+        const withPath: SidebarWorkspace[] = [{
+            ...workspaces[0],
+            sections: [{
+                ...workspaces[0].sections[0],
+                items: [{ ...item('component-registry', 'Components'), path: '/components' }],
+            }],
+        }];
+        const result = filterSidebarWorkspaces(withPath, '/components', translate);
+        expect(result[0].sections[0].items.map((entry) => entry.id)).toEqual(['component-registry']);
+    });
+
     it('returns the complete navigation when the query is blank', () => {
         expect(filterSidebarWorkspaces(workspaces, '   ', translate)).toEqual(workspaces);
     });
