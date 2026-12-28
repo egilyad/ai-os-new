@@ -8,6 +8,7 @@ Public Web/Mobile is an explorer and design environment, not the operational PC 
 - Planner, scratchpad, prompt and role designers: initial session-only editable examples in DemoDesignStudio. State survives navigation within the page, resets on reload. These are not the full desktop panels.
 - Graph Studio: session-only node and directed relationship editing, with removal and reset. No source ingestion.
 - Projects, Debate Templates and Research Cockpit: initial session-only brief and stage editors using the shared design studio. These are synthetic examples, not operational project, debate or research engines.
+- Concept Blender, Agent Comparison and Agent Protocol: session-only editable design outlines in DemoDesignStudio. No blending engine, agent execution or protocol transport. Stage labels can now be edited in all design studios.
 - Further browser-compatible panels: candidates for dependency and side-effect review before extraction.
 - React/TypeScript compile to browser JavaScript; Node is needed for the build, not for serving static output.
 
