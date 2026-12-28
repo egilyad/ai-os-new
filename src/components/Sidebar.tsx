@@ -363,17 +363,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                         aria-expanded={showWorkspaceSections}
                                         aria-controls={`workspace-${workspace.id}-sections`}
                                         aria-label={t(workspace.label)}
+                                        title={showWorkspaceSections ? t('sidebar.collapse_section') : t('sidebar.expand_section')}
                                         style={{
                                             width: '100%', display: 'flex', alignItems: 'center',
                                             justifyContent: 'space-between', gap: 8,
                                             padding: '12px 12px 8px', border: 0,
-                                            background: 'transparent', color: 'var(--slate-500)',
+                                            background: 'transparent', color: 'var(--slate-700)',
                                             fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.06em',
                                             textAlign: 'left', cursor: 'pointer',
                                         }}
                                     >
                                         <span>{t(workspace.label)}</span>
-                                        <ChevronDown size={14} style={{ transform: showWorkspaceSections ? 'none' : 'rotate(-90deg)', transition: 'transform 0.2s' }} />
+                                        <ChevronDown size={18} strokeWidth={2.4} aria-hidden="true" style={{ flexShrink: 0, color: 'var(--slate-600)', transform: showWorkspaceSections ? 'none' : 'rotate(-90deg)', transition: 'transform 0.2s' }} />
                                     </button>
                                 )}
                                 <div id={`workspace-${workspace.id}-sections`} hidden={!showWorkspaceSections}>
