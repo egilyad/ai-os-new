@@ -119,7 +119,7 @@ export default function DemoApp() {
                         <label className="demo-search"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search this section" /></label>
                         <div className="demo-route-grid">
                             {filteredItems.map((item) => <button key={item.id} className="demo-route-card" onClick={() => openItem(item)}>
-                                <span className="demo-route-icon"><Blocks size={18} /></span><span className="demo-route-copy"><b>{humanize(item.id)}</b><small>{item.kind === 'generated-technique' ? 'Generated capability' : item.kind === 'component-passport' ? 'Component passport' : 'Product area'}</small></span><ArrowRight size={16} className="demo-route-arrow" />
+                                <span className="demo-route-icon"><Blocks size={18} /></span><span className="demo-route-copy"><b>{humanize(item.id)}</b><small>{item.kind === 'generated-technique' ? 'Generated capability' : item.kind === 'component-passport' ? 'Component passport' : item.kind === 'plugin-placeholder' ? 'Extension catalog · disabled in public demo' : 'Product area'}</small></span><ArrowRight size={16} className="demo-route-arrow" />
                             </button>)}
                             {filteredItems.length === 0 && <p className="demo-empty">No matching entries in this section.</p>}
                         </div>
