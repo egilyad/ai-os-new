@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, Blocks, BookOpen, BrainCircuit, Compass, Grid2X2, LockKeyhole, Menu, Monitor, Search, ShieldCheck, Sparkles, Users } from 'lucide-react';
-import { buildDemoNavigation, type DemoNavigationItem } from './demo-navigation';
-import { resolveRouteCapability } from './route-capabilities';
+import { buildDemoNavigation, type DemoNavigationItem } from './navigation/demo-navigation';
+import { resolveRouteCapability } from './navigation/route-capabilities';
 import './demo.css';
 
 const WORKSPACE_LABELS: Record<string, string> = {
@@ -35,7 +35,7 @@ function DemoNotice({ item }: { item: DemoNavigationItem }) {
             <div className="demo-notice-icon"><LockKeyhole size={22} /></div>
             <p className="demo-eyebrow">PUBLIC DEMO · PREVIEW MODE</p>
             <h1>{humanize(item.id)}</h1>
-            <p className="demo-lead">{decision.reason}</p>
+            <p className="demo-lead">{decision.allowed ? 'This route is approved for a limited demo presentation.' : decision.reason}</p>
             <div className="demo-notice-rule" />
             <div className="demo-requirement">
                 <ShieldCheck size={18} />
@@ -85,7 +85,7 @@ export default function DemoApp() {
                 <div className="demo-sidebar-caption">WORKSPACES</div>
                 <nav className="demo-workspace-list" aria-label="Workspaces">
                     {navigation.map((entry, index) => {
-                        const Icon = WORKSPACE_ICONS[index % WORKSPACE_ICONS.length];
+                        const Icon = WORKSPACE_ICONS[index % WORKSPACE_ICONS.length] ?? Grid2X2;
                         return <button key={entry.id} className={`demo-workspace-link ${workspaceId === entry.id ? 'is-active' : ''}`} onClick={() => openWorkspace(entry.id)}>
                             <Icon size={17} /><span>{WORKSPACE_LABELS[entry.id] ?? humanize(entry.id)}</span><small>{entry.itemCount}</small>
                         </button>;

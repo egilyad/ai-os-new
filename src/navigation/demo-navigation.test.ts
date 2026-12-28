@@ -18,6 +18,26 @@ describe('buildDemoNavigation', () => {
         expect(result[1].id).toBe('cognitive-lab');
     });
 
+    it('includes a non-operational plugin catalog placeholder in Administration', () => {
+        const result = buildDemoNavigation();
+        const integrations = result.find((workspace) => workspace.id === 'administration')
+            ?.tabs.find((tab) => tab.id === 'integrations');
+        expect(integrations?.items).toContainEqual({
+            id: 'plugin:catalog',
+            path: null,
+            kind: 'plugin-placeholder',
+        });
+    });
+
+    it('accounts for every placement only once across the complete demo navigation', () => {
+        const result = buildDemoNavigation();
+        const ids = result.flatMap((workspace) => workspace.tabs.flatMap((tab) => tab.items.map((item) => item.id)));
+        expect(new Set(ids).size).toBe(ids.length);
+        expect(result.map((workspace) => workspace.id)).toEqual([
+            'workspace', 'cognitive-lab', 'agents', 'knowledge', 'engineering', 'administration',
+        ]);
+    });
+
     it('does not duplicate an item within the same workspace and tab', () => {
         const result = buildDemoNavigation([
             { workspaceId: 'workspace', tabId: 'home', label: 'Home', features: [

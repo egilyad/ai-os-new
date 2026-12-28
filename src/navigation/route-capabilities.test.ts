@@ -30,7 +30,7 @@ describe('resolveRouteCapability', () => {
     it('denies plugin routes unless explicitly reviewed', () => {
         const decision = resolveRouteCapability('demo', 'plugin:external-panel');
         expect(decision.allowed).toBe(false);
-        expect(decision.reason).toContain('Plugin panels are disabled');
+        if (!decision.allowed) expect(decision.reason).toContain('Plugin panels are disabled');
     });
 
     it('denies routes requiring local processes, filesystem, host bridge, or credentials', () => {
@@ -39,7 +39,7 @@ describe('resolveRouteCapability', () => {
                 'local-panel': { ...approved, requirements: [requirement] },
             });
             expect(decision.allowed).toBe(false);
-            expect(decision.reason).toContain(requirement);
+            if (!decision.allowed) expect(decision.reason).toContain(requirement);
         }
     });
 
@@ -52,7 +52,7 @@ describe('resolveRouteCapability', () => {
             },
         });
         expect(decision.allowed).toBe(false);
-        expect(decision.reason).toBe('Needs desktop runtime.');
+        if (!decision.allowed) expect(decision.reason).toBe('Needs desktop runtime.');
     });
 
     it('denies demo routes without an explicit empty or synthetic data policy', () => {
