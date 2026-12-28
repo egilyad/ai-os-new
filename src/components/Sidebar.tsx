@@ -237,18 +237,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         return (
                             <React.Fragment key={section.id}>
                                 {!compact && (
-                                    <div
+                                    <button
+                                        type="button"
                                         className="nav-section-header"
                                         onClick={() => toggleSection(section.id)}
-                                        onKeyDown={(e) => {
-                                            if (e.key === 'Enter' || e.key === ' ') {
-                                                e.preventDefault();
-                                                toggleSection(section.id);
-                                            }
-                                        }}
-                                        role="button"
-                                        tabIndex={0}
                                         style={{
+                                            width: '100%',
+                                            border: 0,
+                                            background: 'transparent',
+                                            color: 'inherit',
+                                            font: 'inherit',
+                                            textAlign: 'left',
                                             cursor: 'pointer',
                                             display: 'flex',
                                             alignItems: 'center',
@@ -274,7 +273,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                                 transition: 'transform 0.2s',
                                             }}
                                         />
-                                    </div>
+                                    </button>
                                 )}
                                 {showItems &&
                                     visibleItems.map((item) => {
