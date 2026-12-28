@@ -14,20 +14,20 @@ import { normalizeAppRoute } from '../../shared/utils/normalize-app-route';
 // Curated shortcuts resolved from the canonical navigation registry.
 const SHORTCUT_IDS = ['dashboard', 'agents', 'tasks', 'chat-sessions', 'chat'] as const;
 
-export const BottomNav: React.FC = () => {
+export const BottomNav: React.FC<{ featureFlags: Record<string, boolean> }> = ({ featureFlags }) => {
     const navigate = useNavigate();
     const location = useLocation();
     const { t } = useTranslation();
     const routes = getNavigationSections().flatMap(section => section.items);
     const items = SHORTCUT_IDS.flatMap(id => {
         const item = routes.find(route => route.id === id);
-        return item ? [item] : [];
+        return item && (!item.featureFlag || featureFlags[item.featureFlag]) ? [item] : [];
     });
     const active = normalizeAppRoute(location.pathname);
 
     return (
         <nav
-            aria-label="Mobile navigation"
+            aria-label={t('nav.overview')}
             style={{
                 position: 'fixed',
                 left: 0,
@@ -67,12 +67,13 @@ export const BottomNav: React.FC = () => {
                             color: isActive ? 'var(--accent, #A85F43)' : 'var(--text-muted, #81756b)',
                             cursor: 'pointer',
                             minHeight: 44,
+                            minWidth: 0,
                             fontSize: '0.68rem',
                             fontWeight: isActive ? 700 : 600,
                         }}
                     >
                         {it.icon}
-                        <span>{label}</span>
+                        <span style={{ maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{label}</span>
                     </button>
                 );
             })}
