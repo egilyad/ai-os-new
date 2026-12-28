@@ -6,7 +6,8 @@ const PINNED_KEY = 'mavis:sidebar:pinned';
 
 export function getRecent(): string[] {
     try {
-        return (safeJsonParse(ssrSafeStorage.getItem(RECENT_KEY) || '[]') as string[]) ?? [];
+        const parsed = safeJsonParse<unknown>(ssrSafeStorage.getItem(RECENT_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed.filter((value): value is string => typeof value === 'string') : [];
     } catch {
         return [];
     }

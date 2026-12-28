@@ -6,6 +6,7 @@ import type { TranslationKey } from '../i18n/translations';
 import { sectionVisual } from '../navigation-visuals';
 import { getNavigationSections, NAV_SECTIONS } from '../route-registry';
 import { buildSidebarWorkspaces } from '../navigation/sidebar-workspaces';
+import { filterSidebarWorkspaces } from '../navigation/filter-sidebar-workspaces';
 import {
     getPinned,
     savePinned,
@@ -107,16 +108,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
     useNavBadgeSubscriptions();
 
-    const query = sidebarSearchQuery.trim().toLocaleLowerCase();
-    const navWorkspaces = buildSidebarWorkspaces(NAV_SECTIONS, getNavigationSections())
-        .map(workspace => ({
-            ...workspace,
-            sections: workspace.sections.map(section => ({
-                ...section,
-                items: section.items.filter(item => !query ||
-                    (item.label ?? t(item.labelKey)).toLocaleLowerCase().includes(query)),
-            })).filter(section => section.items.length > 0),
-        })).filter(workspace => workspace.sections.length > 0);
+    const query = sidebarSearchQuery.trim();
+    const allNavWorkspaces = buildSidebarWorkspaces(NAV_SECTIONS, getNavigationSections());
+    const routePaths = Object.fromEntries(allNavWorkspaces.flatMap((workspace) =>
+        workspace.sections.flatMap((section) => section.items.map((item) => [item.id, item.path ?? item.id])),
+    ));
+    const navWorkspaces = filterSidebarWorkspaces(
+        allNavWorkspaces,
+        query,
+        (key) => t(key as TranslationKey),
+    );
 
     // Reveal the current destination after navigation, without preventing
     // the user from subsequently collapsing its section.
@@ -281,6 +282,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             onMobileMenuClose();
                         }}
                         navLabelKey={navLabelKey}
+                        routePaths={routePaths}
                         t={t}
                     />
                 )}

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Star, History, X } from 'lucide-react';
 import type { TranslationKey } from '../../i18n/translations';
 import { getRecent } from './sidebar-utils';
+import { resolveQuickAccessRoutes } from './quick-access-routes';
 
 interface QuickAccessProps {
     pinned: string[];
@@ -9,6 +10,7 @@ interface QuickAccessProps {
     activeTab: string;
     onNavigate: (id: string) => void;
     navLabelKey: Record<string, TranslationKey>;
+    routePaths: Readonly<Record<string, string>>;
     t: (key: TranslationKey) => string;
 }
 
@@ -18,6 +20,7 @@ export const QuickAccess: React.FC<QuickAccessProps> = ({
     activeTab,
     onNavigate,
     navLabelKey,
+    routePaths,
     t,
 }) => {
     const [recentCache, setRecentCache] = useState(() => getRecent());
@@ -27,12 +30,12 @@ export const QuickAccess: React.FC<QuickAccessProps> = ({
         return () => window.removeEventListener('storage', handler);
     }, []);
     const recent = useMemo(
-        () => recentCache.filter((id) => id !== activeTab),
-        [activeTab, recentCache],
+        () => resolveQuickAccessRoutes(recentCache.filter((id) => id !== activeTab), routePaths),
+        [activeTab, recentCache, routePaths],
     );
     const visiblePinned = useMemo(
-        () => pinned.filter((id) => id !== activeTab),
-        [pinned, activeTab],
+        () => resolveQuickAccessRoutes(pinned.filter((id) => id !== activeTab), routePaths),
+        [pinned, activeTab, routePaths],
     );
 
     if (visiblePinned.length === 0 && recent.length === 0) return null;
@@ -59,10 +62,10 @@ export const QuickAccess: React.FC<QuickAccessProps> = ({
                     >
                         {t('nav.quick_access')}
                     </div>
-                    {visiblePinned.slice(0, 5).map((id) => (
+                    {visiblePinned.slice(0, 5).map(({ id, path }) => (
                         <div key={id} style={{ display: 'flex', alignItems: 'center' }}>
                             <button
-                                onClick={() => onNavigate(id)}
+                                onClick={() => onNavigate(path)}
                                 style={{
                                     flex: 1,
                                     display: 'flex',
@@ -122,10 +125,10 @@ export const QuickAccess: React.FC<QuickAccessProps> = ({
                         {t('palette.recent')}
                     </div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
-                        {recent.slice(0, 4).map((id) => (
+                        {recent.slice(0, 4).map(({ id, path }) => (
                             <button
                                 key={id}
-                                onClick={() => onNavigate(id)}
+                                onClick={() => onNavigate(path)}
                                 style={{
                                     display: 'flex',
                                     alignItems: 'center',
