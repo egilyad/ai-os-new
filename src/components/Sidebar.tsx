@@ -203,7 +203,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <aside
                 id={MOBILE_NAVIGATION_DRAWER_ID}
                 ref={sidebarRef}
-                className={`sidebar ${compact ? 'collapsed' : ''}`
+                className={`sidebar ${compact ? 'collapsed' : ''}`}
                 role={!isDesktop && mobileMenuOpen ? 'dialog' : undefined}
                 aria-modal={!isDesktop && mobileMenuOpen ? true : undefined}
                 aria-label={!isDesktop && mobileMenuOpen ? t('nav.overview') : undefined}
