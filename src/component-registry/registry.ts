@@ -885,7 +885,7 @@ export const COMPONENT_REGISTRY: Readonly<Record<string, ComponentPassport>> = {
     ],
     relations: [],
     implementation: {
-      routeId: 'component-ai-graph-builder',
+      routeId: 'ai-graph-builder',
       panelId: 'component-ai-graph-builder',
       panelPath: 'src/components/AIGraphBuilderPanel/AIGraphBuilderPanel.tsx',
       contractPaths: ['src/kernel/contracts/graph/types.ts', 'src/kernel/contracts/graph-builder.ts', 'src/kernel/contracts/graph-citation-location.ts'],
