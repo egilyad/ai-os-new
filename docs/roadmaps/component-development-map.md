@@ -941,3 +941,11 @@ Source: ai-os-audit.md, static review only. Full RivalLabs inventory is still pe
 - Commit 9d5714eb: onboarding now checks the nullable result of addKey before advancing. A duplicate or rejected key no longer displays completion; the input is cleared only after success.
 - KeyRegistry.addKey rolls back its in-memory insertion on a persistence exception. Onboarding handles the exception in its existing error path.
 - No-vault storage and LocalSecretStore remain plaintext; no claim of universal encryption. Focused UI regression and CI verification remain pending.
+
+
+### Performance baseline — 2026-12-28
+
+- CI run 52271507674: production build succeeded; dist artifact 18040506571 is approximately 27.9 MB compressed (not initial page transfer size). Most checks passed. kernel-rest reported 403 passing tests but a worker RPC teardown error; investigate separately, do not treat the job as green.
+- Baseline run 52271507637 failed before browser measurement with shell error 126 (argument list too long). No cold/warm timings are available yet. Root cause is not established.
+- Baseline workflow now uses the same production build command and base path as CI (commit 1eb6eed7). This is a controlled retry, not a verified fix. Measure cold and repeat loads in Chromium; record JS/CSS transfer, decoded size, hub-ready time, errors and largest resources before optimizing.
+- Preserve existing functionality and both navigation modes. Do not use generated Wiki synchronization as a required performance gate.
