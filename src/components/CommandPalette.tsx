@@ -14,7 +14,9 @@ import {
     Hash,
     XCircle,
 } from 'lucide-react';
-import { getNavigationSections } from '../route-registry';
+import { getNavigationSections, NAV_SECTIONS } from '../route-registry';
+import { buildSidebarWorkspaces } from '../navigation/sidebar-workspaces';
+import { buildNavigationSearchText } from '../navigation/navigation-search';
 import type { TranslationKey } from '../i18n/translations';
 import { readStoredTheme, setTheme, type Theme } from '../kernel/utils/theme-preference';
 import { agentService } from '../kernel/instances/services-core';
@@ -49,6 +51,7 @@ interface PaletteItem {
     label: string;
     path: string;
     section: string;
+    searchText?: string;
     color: string;
     icon: React.ReactNode;
     recent?: boolean;
@@ -154,21 +157,30 @@ function buildItems(t: (key: TranslationKey) => string): PaletteItem[] {
             label: t(a.labelKey as TranslationKey),
             path: a.path,
             section: t('palette.section.actions'),
+            searchText: buildNavigationSearchText(a.labelKey, a.id, a.path, t('palette.section.actions')),
             color: a.color,
             icon: a.icon,
         });
     }
 
-    for (const section of navigationSections) {
-        for (const item of section.items) {
-            items.push({
-                id: item.id,
-                label: item.label ?? t(item.labelKey),
-                path: getNavigationItemPath(item),
-                section: t(section.labelKey),
-                color: item.color,
-                icon: item.icon,
-            });
+    const workspaces = buildSidebarWorkspaces(NAV_SECTIONS, navigationSections);
+    for (const workspace of workspaces) {
+        const workspaceLabel = t(workspace.label as TranslationKey);
+        for (const tab of workspace.sections) {
+            const tabLabel = t((tab.label ?? tab.labelKey) as TranslationKey);
+            for (const item of tab.items) {
+                const path = getNavigationItemPath(item);
+                const label = item.label ?? t(item.labelKey);
+                items.push({
+                    id: item.id,
+                    label,
+                    path,
+                    section: `${workspaceLabel} / ${tabLabel}`,
+                    searchText: buildNavigationSearchText(label, item.id, path, workspaceLabel, tabLabel),
+                    color: item.color,
+                    icon: item.icon,
+                });
+            }
         }
     }
     return items;
@@ -288,7 +300,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, t
         () =>
             query.trim()
                 ? allItems
-                      .map((item) => ({ item, score: fuzzyScore(query, item.label) }))
+                      .map((item) => ({ item, score: fuzzyScore(query, item.searchText ?? buildNavigationSearchText(item.label, item.id, item.path, item.section)) }))
                       .filter(({ score }) => score >= 0)
                       .sort((a, b) => b.score - a.score)
                       .map(({ item }) => item)

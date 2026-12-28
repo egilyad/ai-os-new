@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getNavigationSections } from '../../route-registry';
+import { getNavigationSections, NAV_SECTIONS } from '../../route-registry';
+import { buildSidebarWorkspaces } from '../../navigation/sidebar-workspaces';
+import { buildNavigationSearchText } from '../../navigation/navigation-search';
 import { getNavigationItemPath } from '../../navigation/get-navigation-item-path';
 import { usePluginNavigationVersion } from '../../navigation/use-plugin-navigation';
 import { useTranslation } from '../../i18n/useTranslation';
@@ -12,6 +14,7 @@ interface PaletteItem {
     label: string;
     section: string;
     target: string;
+    searchText?: string;
 }
 
 const CommandPalette: React.FC = () => {
@@ -100,27 +103,34 @@ const CommandPalette: React.FC = () => {
         };
     }, [open]);
 
-    const panels = useMemo<PaletteItem[]>(
-        () =>
-            getNavigationSections().flatMap((s) =>
-                s.items.map((item) => ({
-                    id: item.id,
-                    label: item.label ?? t(item.labelKey),
-                    section: t(s.labelKey),
-                    target: getNavigationItemPath(item),
-                })),
-            ),
-        [t, pluginNavigationVersion],
-    );
+    const panels = useMemo<PaletteItem[]>(() => {
+        const available = getNavigationSections();
+        const workspaces = buildSidebarWorkspaces(NAV_SECTIONS, available);
+        return workspaces.flatMap((workspace) => {
+            const workspaceLabel = t(workspace.label as never);
+            return workspace.sections.flatMap((tab) => {
+                const tabLabel = t((tab.label ?? tab.labelKey) as never);
+                return tab.items.map((item) => {
+                    const target = getNavigationItemPath(item);
+                    const label = item.label ?? t(item.labelKey);
+                    return {
+                        id: item.id,
+                        label,
+                        section: `${workspaceLabel} / ${tabLabel}`,
+                        target,
+                        searchText: buildNavigationSearchText(label, item.id, target, workspaceLabel, tabLabel),
+                    };
+                });
+            });
+        });
+    }, [t, pluginNavigationVersion]);
 
     const all = useMemo(() => [...panels, ...dynamic], [panels, dynamic]);
 
     const filtered = useMemo(() => {
         const q = query.trim().toLowerCase();
         const list = q
-            ? all.filter(
-                  (it) => it.label.toLowerCase().includes(q) || it.id.toLowerCase().includes(q),
-              )
+            ? all.filter((it) => (it.searchText ?? buildNavigationSearchText(it.label, it.id, it.target, it.section)).includes(q))
             : all;
         return list.slice(0, 14);
     }, [all, query]);
