@@ -78,7 +78,7 @@ const CURATED_ITEM_DETAILS: Record<string, { label: string; description: string 
  'universal-graph':{label:'Universal Graph',description:'A combined graph exploration surface that brings project and knowledge structures into a navigable visual view.'},
  junctions:{label:'Knowledge Junctions',description:'A workspace for inspecting connected knowledge points and the relationships that link information across sources.'},
  'knowledge-gap-discovery':{label:'Knowledge Gap Discovery',description:'An analysis workspace for reviewing knowledge coverage, identifying missing areas and examining evidence across a source corpus.'},
- 'research-cockpit':{label:'Research Cockpit',description:'A central research workspace that brings together research activity, source coverage and investigation context.'},
+ 'research-cockpit':{label:'Research Cockpit',description:'A central research workspace for research activity, source coverage, discovery and investigation outputs.'},
  lenses:{label:'Cognitive Lenses',description:'A workspace for selecting and composing interpretive lenses that shape how a task or subject is examined.'},
  exceptions:{label:'Exceptions and Vetoes',description:'A rule-oriented area for defining exception templates and veto conditions that constrain selected application behavior.'},
  'defect-map':{label:'Defect Map',description:'A lightweight issue-mapping area for recording defects by module, class and severity, and tracking their resolution state.'},
