@@ -10,6 +10,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { getNavigationSections } from '../../route-registry';
 import { useTranslation } from '../../i18n/useTranslation';
 import { normalizeAppRoute } from '../../shared/utils/normalize-app-route';
+import { isNavigationPathActive } from '../../navigation/is-navigation-path-active';
 
 // Curated shortcuts resolved from the canonical navigation registry.
 const SHORTCUT_IDS = ['dashboard', 'agents', 'tasks', 'chat-sessions', 'chat'] as const;
@@ -48,7 +49,8 @@ export const BottomNav: React.FC<{ featureFlags: Record<string, boolean> }> = ({
             {items.map((it) => {
                 const path = normalizeAppRoute(it.path ?? (it.id === 'dashboard' ? '/' : it.id));
                 const label = it.label ?? t(it.labelKey);
-                const isActive = active === path || (it.id === 'dashboard' && active === '/dashboard');
+                const isActive = isNavigationPathActive(active, path) ||
+                    (it.id === 'dashboard' && active === '/dashboard');
                 return (
                     <button
                         key={it.id}
