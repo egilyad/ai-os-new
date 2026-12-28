@@ -24,7 +24,15 @@ const CognitiveBuilder = React.lazy(() => import('./components/BuilderPanel/Cogn
 const TracesPanel = React.lazy(() => import('./components/TracesPanel/TracesPanel'));
 const LogsPanel = React.lazy(() => import('./components/LogsPanel/LogsPanel'));
 const MemoryPanel = React.lazy(() => import('./components/MemoryPanel/MemoryPanel'));
-const WikiBrainPanelLazy = React.lazy(() => import('./components/WikiBrainPanel'));
+// Documentation is published separately on GitHub Pages, not bundled into the admin.
+const PublicWiki: React.FC = () => {
+    const url = new URL('https://egilyad.github.io/ai-os-new/wiki/');
+    const slug = new URLSearchParams(window.location.search).get('wiki');
+    if (slug && /^[a-z0-9-]+$/i.test(slug)) url.pathname += slug + '.html';
+    React.useEffect(() => { window.location.replace(url.href); }, [url.href]);
+    return React.createElement('a', { href: url.href }, 'Open public Wiki');
+};
+const WikiBrainPanelLazy = PublicWiki;
 const ArchitectureMapPanelLazy = React.lazy(() => import('./components/ArchitectureMapPanel'));
 const HealthHub = React.lazy(() => import('./components/HealthHub'));
 const SystemHealthPanel = React.lazy(() => import('./components/SystemHealthPanel'));
@@ -226,7 +234,7 @@ const PortabilityPanelLazy = React.lazy(() => import('./components/PortabilityPa
 const SimulationPanelLazy = React.lazy(
     () => import('./components/SimulationPanel/SimulationPanel'),
 );
-const WikiPanelLazy = React.lazy(() => import('./components/WikiPanel/WikiPanel'));
+const WikiPanelLazy = PublicWiki;
 
 // ── Section 11 P2+P3 Lazy Imports ─────────────────────────────────────────────
 const FederatedMemoryPanelLazy = React.lazy(() => import('./components/FederatedMemoryPanel'));
