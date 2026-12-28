@@ -12,6 +12,7 @@ Public Web/Mobile is an explorer and design environment, not the operational PC 
 - Workflows, Tasks and Hypothesis Generator: session-only editable outlines for workflow stages, task lists and hypothesis validation. No execution, scheduling or research calls.
 - Cognitive Builder, Agents, Mission and Skills: fictional session-only design outlines. Process stages, agent profiles, mission criteria and skill structures can be edited; no agent runtime or execution. All studio stages can be reordered.
 - Procedures (SOP), debate topics and argument strategies: editable fictional session-only outlines in DemoDesignStudio; no execution or debate engine.
+- Persona Picker, Fleet Crews and Fleet Councils: fictional session-only design outlines; no agent activation or coordination.
 - Further browser-compatible panels: candidates for dependency and side-effect review before extraction.
 - React/TypeScript compile to browser JavaScript; Node is needed for the build, not for serving static output.
 
