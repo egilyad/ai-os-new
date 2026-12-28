@@ -9,6 +9,7 @@ export const CORE_SECTIONS: NavSection[] = [
         items: [
             {
                 id: 'dashboard',
+                path: '/',
                 labelKey: 'nav.overview',
                 icon: Icons.dashboard,
                 color: 'var(--accent)',

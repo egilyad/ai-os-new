@@ -161,7 +161,7 @@ function buildItems(t: (key: TranslationKey) => string): PaletteItem[] {
             items.push({
                 id: item.id,
                 label: t(item.labelKey),
-                path: item.id,
+                path: item.path ?? item.id,
                 section: t(section.labelKey),
                 color: item.color,
                 icon: item.icon,
@@ -313,7 +313,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, t
         (item: PaletteItem) => {
             saveRecent(item.path);
             item.action?.();
-            if (item.path) navigate(`/${item.path}`);
+            if (item.path) navigate(item.path.startsWith('/') ? item.path : `/${item.path}`);
             onClose();
             setQuery('');
         },
