@@ -54,6 +54,16 @@ export function DemoDesignStudio({ kind, drafts, setDrafts }: {
             {draft.steps.map((step, index) => <div className="demo-studio-step" key={index}>
                 <label><input type="checkbox" aria-label={'Mark step ' + (index + 1) + ' complete'} checked={step.done} onChange={e => update({ steps: draft.steps.map((s, i) => i === index ? { ...s, done: e.target.checked } : s) })} /> </label>
                 <input aria-label={'Step ' + (index + 1)} value={step.text} onChange={e => update({ steps: draft.steps.map((s, i) => i === index ? { ...s, text: e.target.value } : s) })} />
+                <button type="button" aria-label={'Move step ' + (index + 1) + ' up'} disabled={index === 0} onClick={() => {
+                    const steps = [...draft.steps];
+                    [steps[index - 1], steps[index]] = [steps[index], steps[index - 1]];
+                    update({ steps });
+                }}>↑</button>
+                <button type="button" aria-label={'Move step ' + (index + 1) + ' down'} disabled={index === draft.steps.length - 1} onClick={() => {
+                    const steps = [...draft.steps];
+                    [steps[index + 1], steps[index]] = [steps[index], steps[index + 1]];
+                    update({ steps });
+                }}>↓</button>
                 <button type="button" onClick={() => update({ steps: draft.steps.filter((_, i) => i !== index) })}>Remove</button>
             </div>)}
             <form onSubmit={e => { e.preventDefault(); if (newStep.trim()) { update({ steps: [...draft.steps, { text: newStep.trim(), done: false }] }); setNewStep(''); } }}>
