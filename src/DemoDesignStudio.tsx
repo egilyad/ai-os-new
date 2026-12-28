@@ -1,10 +1,13 @@
 import { useState } from 'react';
 
-type StudioKind = 'concept-blender' | 'agent-comparison' | 'agent-protocol' | 'planner' | 'scratchpad' | 'prompts' | 'roles' | 'debate-templates' | 'projects' | 'research-cockpit';
+type StudioKind = 'workflows' | 'tasks' | 'hypothesis-gen' | 'concept-blender' | 'agent-comparison' | 'agent-protocol' | 'planner' | 'scratchpad' | 'prompts' | 'roles' | 'debate-templates' | 'projects' | 'research-cockpit';
 type Draft = { title: string; body: string; steps: { text: string; done: boolean }[] };
 type Drafts = Record<StudioKind, Draft>;
 
 const initialDrafts = (): Drafts => ({
+    workflows: { title: 'Sample workflow', body: 'Design a fictional sequence. No tasks are executed.', steps: [{ text: 'Collect inputs', done: false }, { text: 'Review draft', done: false }, { text: 'Finish', done: false }] },
+    tasks: { title: 'Sample task list', body: 'Plan fictional tasks for this session.', steps: [{ text: 'Define scope', done: false }, { text: 'Review result', done: false }] },
+    'hypothesis-gen': { title: 'Sample hypothesis', body: 'State a fictional hypothesis and plan how to evaluate it.', steps: [{ text: 'Assumptions', done: false }, { text: 'Evidence needed', done: false }, { text: 'Falsification criteria', done: false }] },
     'concept-blender': { title: 'Sample concept blend', body: 'Combine two fictional ideas into a new hypothesis.', steps: [{ text: 'Concept A', done: false }, { text: 'Concept B', done: false }, { text: 'Emergent idea', done: false }] },
     'agent-comparison': { title: 'Sample agent comparison', body: 'Compare fictional agents using the same criteria.', steps: [{ text: 'Agent A', done: false }, { text: 'Agent B', done: false }, { text: 'Comparison criteria', done: false }] },
     'agent-protocol': { title: 'Sample agent protocol', body: 'Define a fictional handoff between agents.', steps: [{ text: 'Input contract', done: false }, { text: 'Handoff', done: false }, { text: 'Output contract', done: false }] },
@@ -20,7 +23,7 @@ const initialDrafts = (): Drafts => ({
 });
 
 export function isStudioKind(id: string): id is StudioKind {
-    return id === 'concept-blender' || id === 'agent-comparison' || id === 'agent-protocol' || id === 'debate-templates' || id === 'projects' || id === 'research-cockpit' || id === 'planner' || id === 'scratchpad' || id === 'prompts' || id === 'roles';
+    return id === 'workflows' || id === 'tasks' || id === 'hypothesis-gen' || id === 'concept-blender' || id === 'agent-comparison' || id === 'agent-protocol' || id === 'debate-templates' || id === 'projects' || id === 'research-cockpit' || id === 'planner' || id === 'scratchpad' || id === 'prompts' || id === 'roles';
 }
 
 export function useDemoDrafts() {
@@ -35,15 +38,15 @@ export function DemoDesignStudio({ kind, drafts, setDrafts }: {
     const [newStep, setNewStep] = useState('');
     const draft = drafts[kind];
     const update = (patch: Partial<Draft>) => setDrafts(prev => ({ ...prev, [kind]: { ...prev[kind], ...patch } }));
-    const labels: Record<StudioKind, string> = { 'concept-blender': 'Concept blend designer', 'agent-comparison': 'Agent comparison designer', 'agent-protocol': 'Agent protocol designer', planner: 'Plan designer', scratchpad: 'Scratchpad', prompts: 'Prompt designer', roles: 'Role designer', 'debate-templates': 'Debate template designer', projects: 'Project designer', 'research-cockpit': 'Research brief designer' };
+    const labels: Record<StudioKind, string> = { workflows: 'Workflow designer', tasks: 'Task planner', 'hypothesis-gen': 'Hypothesis designer', 'concept-blender': 'Concept blend designer', 'agent-comparison': 'Agent comparison designer', 'agent-protocol': 'Agent protocol designer', planner: 'Plan designer', scratchpad: 'Scratchpad', prompts: 'Prompt designer', roles: 'Role designer', 'debate-templates': 'Debate template designer', projects: 'Project designer', 'research-cockpit': 'Research brief designer' };
     return <section className="demo-studio">
         <p className="demo-eyebrow">BROWSER DESIGN STUDIO · SESSION ONLY</p>
         <h1>{labels[kind]}</h1>
         <p>Edit the fictional example below. Changes stay in this open page session and reset on reload. No AI calls, keys or local files.</p>
         <label>Title<input value={draft.title} onChange={e => update({ title: e.target.value })} /></label>
         <label>{kind === 'roles' ? 'Responsibilities' : kind === 'prompts' ? 'Prompt text' : 'Notes'}<textarea rows={6} value={draft.body} onChange={e => update({ body: e.target.value })} /></label>
-        {(kind === 'concept-blender' || kind === 'agent-comparison' || kind === 'agent-protocol' || kind === 'planner' || kind === 'debate-templates' || kind === 'projects' || kind === 'research-cockpit') && <div>
-            <h2>{kind === 'debate-templates' ? 'Debate stages' : kind === 'concept-blender' ? 'Concepts and hypothesis' : kind === 'agent-comparison' ? 'Comparison items' : kind === 'agent-protocol' ? 'Protocol stages' : 'Steps'}</h2>
+        {(kind === 'workflows' || kind === 'tasks' || kind === 'hypothesis-gen' || kind === 'concept-blender' || kind === 'agent-comparison' || kind === 'agent-protocol' || kind === 'planner' || kind === 'debate-templates' || kind === 'projects' || kind === 'research-cockpit') && <div>
+            <h2>{kind === 'debate-templates' ? 'Debate stages' : kind === 'hypothesis-gen' ? 'Validation plan' : kind === 'workflows' ? 'Workflow stages' : kind === 'concept-blender' ? 'Concepts and hypothesis' : kind === 'agent-comparison' ? 'Comparison items' : kind === 'agent-protocol' ? 'Protocol stages' : 'Steps'}</h2>
             {draft.steps.map((step, index) => <div className="demo-studio-step" key={index}>
                 <label><input type="checkbox" aria-label={'Mark step ' + (index + 1) + ' complete'} checked={step.done} onChange={e => update({ steps: draft.steps.map((s, i) => i === index ? { ...s, done: e.target.checked } : s) })} /> </label>
                 <input aria-label={'Step ' + (index + 1)} value={step.text} onChange={e => update({ steps: draft.steps.map((s, i) => i === index ? { ...s, text: e.target.value } : s) })} />
