@@ -18,10 +18,12 @@ describe('sidebar workspace projection', () => {
     });
     it('keeps new and plugin entries accessible', () => {
         const unknown = item('new-panel');
-        const plugin = item('plugin:demo');
+        const plugin = { ...item('plugin:demo'), path: '/plugins/demo' };
         const result = buildSidebarWorkspaces([section('static', [unknown])],
             [section('static', [unknown]), section('plugins', [plugin])]);
         expect(result.flatMap(w => w.sections.flatMap(s => s.items))).toEqual([unknown, plugin]);
+        expect(result.find((workspace) => workspace.id === 'additional')?.sections[0].items[0].path)
+            .toBe('/plugins/demo');
     });
     it('keeps duplicate plugin and unplaced route IDs only once', () => {
         const unplaced = item('new-static-panel');
