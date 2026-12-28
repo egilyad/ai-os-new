@@ -8,22 +8,17 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { getNavigationSections } from '../../route-registry';
+import { getMobileNavigationItems } from '../../navigation/mobile-navigation-shortcuts';
+import { getNavigationItemPath } from '../../navigation/get-navigation-item-path';
 import { useTranslation } from '../../i18n/useTranslation';
 import { normalizeAppRoute } from '../../shared/utils/normalize-app-route';
 import { isNavigationPathActive } from '../../navigation/is-navigation-path-active';
-
-// Curated shortcuts resolved from the canonical navigation registry.
-const SHORTCUT_IDS = ['dashboard', 'agents', 'tasks', 'chat-sessions', 'chat'] as const;
 
 export const BottomNav: React.FC<{ featureFlags: Record<string, boolean> }> = ({ featureFlags }) => {
     const navigate = useNavigate();
     const location = useLocation();
     const { t } = useTranslation();
-    const routes = getNavigationSections().flatMap(section => section.items);
-    const items = SHORTCUT_IDS.flatMap(id => {
-        const item = routes.find(route => route.id === id);
-        return item && (!item.featureFlag || featureFlags[item.featureFlag]) ? [item] : [];
-    });
+    const items = getMobileNavigationItems(getNavigationSections(), featureFlags);
     const active = normalizeAppRoute(location.pathname);
 
     return (
@@ -47,7 +42,7 @@ export const BottomNav: React.FC<{ featureFlags: Record<string, boolean> }> = ({
             }}
         >
             {items.map((it) => {
-                const path = normalizeAppRoute(it.path ?? (it.id === 'dashboard' ? '/' : it.id));
+                const path = getNavigationItemPath(it);
                 const label = it.label ?? t(it.labelKey);
                 const isActive = isNavigationPathActive(active, path) ||
                     (it.id === 'dashboard' && active === '/dashboard');
