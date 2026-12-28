@@ -23,6 +23,7 @@ function makeHost(overrides: Partial<PluginHost> = {}) {
     return {
         registerTools: overrides.registerTools ?? vi.fn(),
         unregisterTools: overrides.unregisterTools ?? vi.fn(),
+        registerPanels: overrides.registerPanels ?? vi.fn(() => []),
         registerSubscriptions: overrides.registerSubscriptions ?? vi.fn(),
         registerMcpServers: overrides.registerMcpServers ?? vi.fn(),
         registerServices: overrides.registerServices ?? vi.fn(),
@@ -80,6 +81,7 @@ describe('PluginLoader (SPEC_06)', () => {
         expect(registry.register).toHaveBeenCalledWith(manifest);
         expect(registry.activate).toHaveBeenCalledWith('acme.search');
         expect(host.registerTools).toHaveBeenCalledWith(manifest, executor, { apiKey: 'k' });
+        expect(host.registerPanels).toHaveBeenCalledWith(manifest);
         expect(host.registerSubscriptions).toHaveBeenCalledWith(manifest, eventHandler);
         expect(host.registerMcpServers).toHaveBeenCalledWith(manifest);
         expect(host.registerServices).toHaveBeenCalledWith(manifest, undefined);

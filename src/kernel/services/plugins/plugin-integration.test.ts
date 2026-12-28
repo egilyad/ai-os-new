@@ -11,6 +11,7 @@ const manifest: PluginManifest = {
     engines: { os: '4.0.0' },
     contributes: {
         tools: [{ name: 'acme.search' }],
+        panels: [{ id: 'acme.integration.panel', entry: 'panels/main.html' }],
         subscriptions: [{ event: 'agent:start' }],
         mcpServers: [{ name: 'demo-mcp' }],
     },
@@ -66,6 +67,11 @@ describe('Plugin integration (SPEC_06)', () => {
         expect(await loader.load(manifest, executor)).toBe(true);
         expect(registry.get('acme.integration')?.status).toBe('active');
         expect(host.hasTool('acme.search')).toBe(true);
+        expect(host.getPanel('acme.integration.panel')).toMatchObject({
+            id: 'acme.integration.panel',
+            entry: 'panels/main.html',
+            manifestId: 'acme.integration',
+        });
         expect(mcp.registerLocalServer).toHaveBeenCalled();
 
         // call через порт ToolService
@@ -84,6 +90,7 @@ describe('Plugin integration (SPEC_06)', () => {
         // unload
         expect(await loader.unload('acme.integration')).toBe(true);
         expect(host.hasTool('acme.search')).toBe(false);
+        expect(host.hasPanel('acme.integration.panel')).toBe(false);
         expect(mcp.unregisterLocalServer).toHaveBeenCalled();
     });
 });

@@ -12,6 +12,7 @@ export interface PluginLoaderDeps {
             context?: unknown,
         ) => void;
         unregisterTools: (manifestId: string) => void;
+        registerPanels: (manifest: PluginManifest) => string[];
         registerSubscriptions: (manifest: PluginManifest, handler?: PluginEventHandler) => void;
         registerMcpServers: (manifest: PluginManifest) => void;
         registerServices: (
@@ -76,6 +77,7 @@ export class PluginLoader {
         if (!ok) return false;
 
         this.deps.host.registerTools(manifest, executor, context);
+        this.deps.host.registerPanels(manifest);
         this.deps.host.registerSubscriptions(manifest, eventHandler);
         this.deps.host.registerMcpServers(manifest);
         this.deps.host.registerServices(manifest, serviceHandlers);
