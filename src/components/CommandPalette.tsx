@@ -14,7 +14,7 @@ import {
     Hash,
     XCircle,
 } from 'lucide-react';
-import { NAV_SECTIONS } from '../route-registry';
+import { getNavigationSections } from '../route-registry';
 import type { TranslationKey } from '../i18n/translations';
 import { readStoredTheme, setTheme, type Theme } from '../kernel/utils/theme-preference';
 import { agentService } from '../kernel/instances/services-core';
@@ -57,6 +57,7 @@ interface PaletteItem {
 
 // ─── Build flat list from NAV_SECTIONS + common actions ───────────────────────
 function buildItems(t: (key: TranslationKey) => string): PaletteItem[] {
+    const navigationSections = getNavigationSections();
     const items: PaletteItem[] = [];
 
     // Common actions — jump to a creation/entry surface quickly.
@@ -157,11 +158,11 @@ function buildItems(t: (key: TranslationKey) => string): PaletteItem[] {
         });
     }
 
-    for (const section of NAV_SECTIONS) {
+    for (const section of navigationSections) {
         for (const item of section.items) {
             items.push({
                 id: item.id,
-                label: t(item.labelKey),
+                label: item.label ?? t(item.labelKey),
                 path: getNavigationItemPath(item),
                 section: t(section.labelKey),
                 color: item.color,
@@ -202,7 +203,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, t
     const inputRef = useRef<HTMLInputElement>(null);
     const listRef = useRef<HTMLDivElement>(null);
 
-    const staticItems = useMemo(() => buildItems(t), [t]);
+    const staticItems = useMemo(() => buildItems(t), [t, open]);
     const agentItems = useMemo<PaletteItem[]>(() => {
         try {
             return agentService.getAgents().map((a) => ({

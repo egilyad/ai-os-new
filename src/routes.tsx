@@ -4,7 +4,7 @@ import { Search, MessageSquare, Home } from 'lucide-react';
 import { useTranslation } from './i18n/useTranslation';
 import ErrorBoundary from './components/Common/ErrorBoundary';
 import ExperimentalBadge from './components/Common/ExperimentalBadge';
-import { NAV_SECTIONS } from './route-registry';
+import { NAV_SECTIONS, getNavigationSections } from './route-registry';
 import { PANEL_COMPONENTS, PanelLoader } from './route-imports';
 import { getPluginPanelRoutes, PluginPanelRouteElement } from './plugin-panels';
 import ComponentInfoPage from './components/ComponentRegistry/ComponentInfoPage';
@@ -43,12 +43,12 @@ const NotFound: React.FC = () => {
     const location = useLocation();
     const [searchVal, setSearchVal] = useState('');
     const suggestions = React.useMemo(() => {
-        const allItems = NAV_SECTIONS.flatMap((s) => s.items);
+        const allItems = getNavigationSections().flatMap((s) => s.items);
         const pathPart = location.pathname.split('/').filter(Boolean).pop()?.toLowerCase() || '';
         if (pathPart) {
             return allItems
                 .filter((item) => {
-                    const label = t(item.labelKey).toLowerCase();
+                    const label = (item.label ?? t(item.labelKey)).toLowerCase();
                     return label.includes(pathPart) || item.id.includes(pathPart);
                 })
                 .slice(0, 6);
@@ -58,9 +58,9 @@ const NotFound: React.FC = () => {
     const filtered = React.useMemo(() => {
         if (!searchVal) return suggestions;
         const q = searchVal.toLowerCase();
-        return NAV_SECTIONS.flatMap((s) => s.items)
+        return getNavigationSections().flatMap((s) => s.items)
             .filter((item) => {
-                return t(item.labelKey).toLowerCase().includes(q) || item.id.includes(q);
+                return (item.label ?? t(item.labelKey)).toLowerCase().includes(q) || item.id.includes(q);
             })
             .slice(0, 8);
     }, [searchVal, suggestions, t]);
@@ -160,7 +160,7 @@ const NotFound: React.FC = () => {
                         }}
                     >
                         {item.icon}
-                        <span>{t(item.labelKey)}</span>
+                        <span>{item.label ?? t(item.labelKey)}</span>
                     </button>
                 ))}
             </div>
