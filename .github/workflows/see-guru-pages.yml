@@ -80,6 +80,8 @@ jobs:
           mkdir -p dist/website
           cp -R website/. dist/website/
           cp sitemap.xml robots.txt dist/
+          # GitHub Pages needs a 404 document for BrowserRouter deep links.
+          cp dist/index.html dist/404.html
           touch dist/.nojekyll
 
       - name: Upload Pages artifact
