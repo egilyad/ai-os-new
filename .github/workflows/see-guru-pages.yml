@@ -9,6 +9,7 @@ on:
       - "demo.html"
       - "public/demo-manifest.webmanifest"
       - "src/**"
+      - "public/sw.js"
       - "vite.config.ts"
       - "sitemap.xml"
       - "robots.txt"
@@ -17,6 +18,7 @@ on:
       - "package-lock.json"
       - "scripts/gen-wiki-site.mjs"
       - "scripts/smoke-public-demo.mjs"
+      - "scripts/smoke-public-admin.mjs"
       - "scripts/gen-dev-hub-registry.mjs"
       - "src/component-registry/registry.ts"
       - "src/component-registry/types.ts"
@@ -91,6 +93,9 @@ jobs:
 
       - name: Verify the published Demo in Chromium
         run: node scripts/smoke-public-demo.mjs
+
+      - name: Verify the published admin and Service Worker in Chromium
+        run: node scripts/smoke-public-admin.mjs
 
       
       - name: Upload mobile Demo screenshot
