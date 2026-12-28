@@ -9,7 +9,6 @@ import { getNavigationSections, NAV_SECTIONS } from '../route-registry';
 import { buildSidebarWorkspaces } from '../navigation/sidebar-workspaces';
 import { filterSidebarWorkspaces } from '../navigation/filter-sidebar-workspaces';
 import { getCompactNavigationLabel } from '../navigation/compact-navigation-label';
-import { findActiveNavigationSectionId } from '../navigation/find-active-navigation-section';
 import { getNavigationItemPath } from '../navigation/get-navigation-item-path';
 import {
     getPinned,
