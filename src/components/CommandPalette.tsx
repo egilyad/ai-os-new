@@ -157,7 +157,7 @@ function buildItems(t: (key: TranslationKey) => string): PaletteItem[] {
             label: t(a.labelKey as TranslationKey),
             path: a.path,
             section: t('palette.section.actions'),
-            searchText: buildNavigationSearchText(a.labelKey, a.id, a.path, t('palette.section.actions')),
+            searchText: buildNavigationSearchText(t(a.labelKey as TranslationKey), a.id, a.path, t('palette.section.actions')),
             color: a.color,
             icon: a.icon,
         });

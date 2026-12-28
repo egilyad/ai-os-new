@@ -17,6 +17,6 @@ describe('navigation search corpus', () => {
     });
 
     it('ignores empty optional values and normalizes case', () => {
-        expect(buildNavigationSearchText('  Agents  ', undefined, '', 'Runtime')).toBe('  agents   runtime');
+        expect(buildNavigationSearchText('  Agents  ', undefined, '', 'Runtime')).toBe('agents runtime');
     });
 });
