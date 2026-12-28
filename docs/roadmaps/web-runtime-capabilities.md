@@ -20,6 +20,8 @@ Public Web/Mobile is an explorer and design environment, not the operational PC 
 
 - Stakeholder, Persona Mixer and Simulation: session-only fictional design outlines; no live simulation or agent execution.
 
+- Cognitive Lenses, Exceptions and Vetoes, Defect Map: session-only fictional design outlines. No policy changes or live issue tracking.
+
 ## Local runtime
 - CLI, process execution, browser automation, unrestricted filesystem and local model hosting require a local runtime or host bridge (Node, Python or equivalent).
 - Provider execution and credentials remain outside public demo. Browser APIs have permission and platform limits.
