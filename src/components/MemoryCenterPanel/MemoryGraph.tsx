@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Network } from 'vis-network/standalone';
 import { crystalVault } from '../../kernel/instances';
-import { getArticle } from '../WikiPanel/wiki-articles';
 import type {
     MemorySourceDescriptor,
     MemoryCategory,
@@ -94,7 +93,7 @@ const MemoryGraph: React.FC<Props> = ({ sources, onOpen, height = 520 }) => {
             general: 'idea-path',
         };
         const slug = domainToSlug[c.applicableDomain];
-        if (slug && getArticle(slug)) return `/wiki?wiki=${slug}`;
+        if (slug) return `/wiki?wiki=${slug}`;
         return '/crystals';
     };
 
