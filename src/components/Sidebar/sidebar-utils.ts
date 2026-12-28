@@ -60,9 +60,21 @@ export function savePinned(pinned: string[]) {
 
 const COLLAPSED_KEY = 'mavis:collapsedSections';
 
+// Keep first-time navigation focused: large catalogs stay available but do not
+// expand into dozens of links until the user opens the tab.
+export const DEFAULT_COLLAPSED_SECTIONS = [
+    'workspace-tab:cognitive-lab:debate-studio',
+    'workspace-tab:cognitive-lab:reasoning',
+    'workspace-tab:cognitive-lab:research',
+    'workspace-tab:cognitive-lab:techniques',
+    'workspace-tab:engineering:observability',
+] as const;
+
 export function getCollapsedSections(): Set<string> {
     try {
-        const parsed = safeJsonParse<unknown>(ssrSafeStorage.getItem(COLLAPSED_KEY) || '[]');
+        const stored = ssrSafeStorage.getItem(COLLAPSED_KEY);
+        if (stored === null) return new Set(DEFAULT_COLLAPSED_SECTIONS);
+        const parsed = safeJsonParse<unknown>(stored);
         return new Set(
             Array.isArray(parsed) ? parsed.filter((value): value is string => typeof value === 'string') : [],
         );

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-    getCollapsedSections, getPinned, getRecent, saveCollapsedSections, savePinned, saveRecent, saveRecentPaths,
+    DEFAULT_COLLAPSED_SECTIONS, getCollapsedSections, getPinned, getRecent, saveCollapsedSections, savePinned, saveRecent, saveRecentPaths,
     SIDEBAR_PINNED_UPDATED_EVENT, SIDEBAR_RECENT_UPDATED_EVENT,
 } from './sidebar-utils';
 
@@ -51,6 +51,15 @@ describe('sidebar preference persistence', () => {
         savePinned(['dashboard', 'chat']);
         // A fresh getter call models a component remount or page reload.
         expect(getPinned()).toEqual(['dashboard', 'chat']);
+    });
+
+    it('starts with large navigation catalogs collapsed on a fresh install', () => {
+        expect(getCollapsedSections()).toEqual(new Set(DEFAULT_COLLAPSED_SECTIONS));
+    });
+
+    it('respects an explicit empty collapsed-tab preference', () => {
+        saveCollapsedSections(new Set());
+        expect(getCollapsedSections()).toEqual(new Set());
     });
 
     it('restores collapsed tabs across all six workspaces', () => {
