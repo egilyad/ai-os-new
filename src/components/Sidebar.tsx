@@ -8,7 +8,7 @@ import { getNavigationSections, NAV_SECTIONS } from '../route-registry';
 import { buildSidebarWorkspaces } from '../navigation/sidebar-workspaces';
 import { filterSidebarWorkspaces } from '../navigation/filter-sidebar-workspaces';
 import { getCompactNavigationLabel } from '../navigation/compact-navigation-label';
-import { isNavigationPathActive } from '../navigation/is-navigation-path-active';
+import { findActiveNavigationSectionId } from '../navigation/find-active-navigation-section';
 import {
     getPinned,
     savePinned,
@@ -123,9 +123,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
     // Reveal the current destination after navigation, without preventing
     // the user from subsequently collapsing its section.
-    const activeSectionId = navWorkspaces.flatMap(w => w.sections)
-        .find(section => section.items.some(item =>
-            item.id === activeTab || (item.path && item.path === location.pathname)))?.id;
+    const activeSectionId = findActiveNavigationSectionId(
+        navWorkspaces.flatMap((workspace) => workspace.sections),
+        activeTab,
+        location.pathname,
+    );
     useEffect(() => {
         if (!activeSectionId) return;
         setCollapsedSections(previous => {
