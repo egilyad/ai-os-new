@@ -7,22 +7,16 @@ import { getDemoItemPresentation } from './navigation/demo-item-presentation';
 import { resolveRouteCapability } from './navigation/route-capabilities';
 import './demo.css';
 
+import { getDemoTabDescription, getDemoWorkspacePresentation } from './navigation/demo-workspace-presentation';
+
 const WORKSPACE_LABELS: Record<string, string> = {
-    workspace: 'Workspace',
-    'cognitive-lab': 'Cognitive Lab',
-    agents: 'Agents',
-    knowledge: 'Knowledge',
-    engineering: 'Engineering',
-    administration: 'Administration',
+    workspace: getDemoWorkspacePresentation('workspace').label,
+    'cognitive-lab': getDemoWorkspacePresentation('cognitive-lab').label,
+    agents: getDemoWorkspacePresentation('agents').label,
+    knowledge: getDemoWorkspacePresentation('knowledge').label,
+    engineering: getDemoWorkspacePresentation('engineering').label,
+    administration: getDemoWorkspacePresentation('administration').label,
     additional: 'Additional',
-};
-const WORKSPACE_DESCRIPTIONS: Record<string, string> = {
-    workspace: 'Your central workspace for coordinating work and sessions.',
-    'cognitive-lab': 'Reasoning, debates, research and cognitive experiments.',
-    agents: 'Agent identities, roles, teams and coordination.',
-    knowledge: 'Knowledge systems, memory, wiki and graph exploration.',
-    engineering: 'Development tools, runtime observability and system building.',
-    administration: 'Configuration, governance, integrations and security.',
 };
 const WORKSPACE_ICONS = [Grid2X2, BrainCircuit, Users, BookOpen, Blocks, ShieldCheck];
 const navigation = buildDemoNavigation();
@@ -187,11 +181,12 @@ export default function DemoApp() {
                         <div className="demo-page-heading">
                             <p className="demo-eyebrow">WORKSPACE</p>
                             <h1>{WORKSPACE_LABELS[workspace.id] ?? humanize(workspace.id)}</h1>
-                            <p>{WORKSPACE_DESCRIPTIONS[workspace.id] ?? 'Explore this area of SuperAgents OS.'}</p>
+                            <p>{getDemoWorkspacePresentation(workspace.id).description}</p>
                         </div>
                         <div className="demo-tabs" role="tablist" aria-label="Workspace sections">
                             {workspace.tabs.map((tab) => <button key={tab.id} role="tab" aria-selected={activeTab?.id === tab.id} className={activeTab?.id === tab.id ? 'is-active' : ''} onClick={() => { setTabId(tab.id); setQuery(''); }}>{tab.label}</button>)}
                         </div>
+                        <p className="demo-tab-description">{activeTab ? getDemoTabDescription(workspace.id, activeTab.id) : ''}</p>
                         <label className="demo-search"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search all sections in this workspace" /></label>
                         <div className="demo-route-grid">
                             {filteredItems.map(({ item, tabId: resultTabId, tabLabel }) => <button key={item.id} className="demo-route-card" onClick={() => { setTabId(resultTabId); openItem(item); }}>
@@ -209,7 +204,7 @@ export default function DemoApp() {
                             {navigation.map((entry, index) => {
                                 const Icon = WORKSPACE_ICONS[index % WORKSPACE_ICONS.length] ?? Grid2X2;
                                 return <button key={entry.id} className="demo-workspace-card" onClick={() => openWorkspace(entry.id)}>
-                                    <span className="demo-card-icon"><Icon size={20} /></span><span className="demo-card-count">{entry.itemCount} entries</span><b>{WORKSPACE_LABELS[entry.id] ?? humanize(entry.id)}</b><p>{WORKSPACE_DESCRIPTIONS[entry.id] ?? 'Explore this area of SuperAgents OS.'}</p><span className="demo-card-link">Explore workspace <ArrowRight size={15} /></span>
+                                    <span className="demo-card-icon"><Icon size={20} /></span><span className="demo-card-count">{entry.itemCount} entries</span><b>{WORKSPACE_LABELS[entry.id] ?? humanize(entry.id)}</b><p>{getDemoWorkspacePresentation(entry.id).description}</p><span className="demo-card-link">Explore workspace <ArrowRight size={15} /></span>
                                 </button>;
                             })}
                         </div>
