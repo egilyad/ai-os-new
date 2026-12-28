@@ -67,6 +67,7 @@ const nav: Record<string, string> = {
     'nav.tasks': 'Tasks',
     'nav.sre_agent': 'SRE Agent',
     'nav.builder': 'Workflows',
+    'nav.debate': 'Debates',
     'nav.debate_arena': 'Debate Arena',
     'nav.debate_rooms': 'Debate Rooms',
     'nav.debate_replay': 'Debate Replay',
