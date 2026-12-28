@@ -391,7 +391,7 @@ export const AppLayout: React.FC = () => {
                         />
                         <ChatDock />
                     </main>
-                    {isMobile && <BottomNav />}
+                    {isMobile && <BottomNav featureFlags={featureFlags} />}
                 </LayoutProvider>
             </div>
         </GlobalErrorBoundary>
