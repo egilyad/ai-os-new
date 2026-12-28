@@ -14,7 +14,28 @@
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     </head>
     <body>
-        <div id="root"></div>
+        <div id="root">
+            <div id="demo-boot-status" style="padding:24px;background:#FAF9F5;color:#141413;min-height:100vh;font:16px system-ui">
+                <strong>SuperAgents OS</strong>
+                <p>Loading public explorer…</p>
+                <p id="demo-boot-error" hidden>Demo could not start. Please reload the page.</p>
+                <button id="demo-boot-retry" hidden type="button">Reload</button>
+            </div>
+        </div>
+        <script>
+            (function () {
+                var status = document.getElementById('demo-boot-status');
+                function failed() {
+                    if (!status || !status.isConnected) return;
+                    document.getElementById('demo-boot-error').hidden = false;
+                    document.getElementById('demo-boot-retry').hidden = false;
+                }
+                document.getElementById('demo-boot-retry').addEventListener('click', function () { location.reload(); });
+                window.addEventListener('error', failed, true);
+                window.addEventListener('unhandledrejection', failed);
+                setTimeout(failed, 15000);
+            })();
+        </script>
         <script type="module" src="./src/demo-main.tsx"></script>
     </body>
 </html>
