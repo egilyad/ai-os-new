@@ -63,7 +63,7 @@ self.addEventListener('fetch', (event) => {
   const relativePath = url.pathname.startsWith(scopePath)
     ? url.pathname.slice(scopePath.length)
     : '';
-  if (!/^assets\\/[^?]+\\.(?:js|css)$/.test(relativePath)) return;
+  if (!/^assets\/[^?]+\.(?:js|css)$/.test(relativePath)) return;
 
   event.respondWith(
     caches.match(request).then(async (cached) => {
