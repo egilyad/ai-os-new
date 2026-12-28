@@ -5,3 +5,9 @@
 .demo-wiki-layout{display:grid;grid-template-columns:minmax(220px,.72fr) minmax(0,1.5fr);gap:16px;align-items:start}.demo-wiki-index{display:grid;gap:7px}.demo-wiki-index button{display:grid;gap:5px;text-align:left;background:#fff;border:1px solid #e9e4da;border-radius:11px;padding:12px;color:#625c52}.demo-wiki-index button.is-active{border-color:#d6a18d;background:#fffaf7}.demo-wiki-index small{font-size:9px;color:#a0988c;text-transform:uppercase;letter-spacing:.8px}.demo-wiki-index b{font-size:12px}.demo-wiki-index span{font-size:10px;line-height:1.5;color:#898277}.demo-wiki-article{background:#fff;border:1px solid #e9e4da;border-radius:15px;padding:25px 28px;color:#686157;font-size:12px;line-height:1.8}.demo-wiki-article h2{font-size:25px;line-height:1.25;letter-spacing:-.6px;color:#292720;margin:7px 0}.demo-wiki-summary{font-size:14px;color:#8b6654}.demo-wiki-article ul{padding-left:20px}.demo-wiki-article li{padding:3px 0}.demo-wiki-note{border-top:1px solid #eee9e1;padding-top:13px;margin-top:23px;font-size:10px;color:#a0988c}.demo-wiki-search{max-width:520px}.demo-wiki .demo-page-heading{margin-bottom:20px}@media(max-width:700px){.demo-wiki-layout{grid-template-columns:1fr}.demo-wiki-index{grid-template-columns:1fr}.demo-wiki-article{padding:19px}.demo-wiki-article h2{font-size:22px}}
 
 .demo-route-copy small+small{color:#a0988c}
+
+.demo-item-status{display:inline-flex;align-items:center;width:fit-content;margin:12px 0 4px;padding:6px 10px;border:1px solid #ded8ce;border-radius:999px;color:#62594f;background:#f4f1eb;font-size:11px;font-weight:650;letter-spacing:.02em}
+.demo-item-status.status-disabled-placeholder{border-color:#e8c9b9;color:#8b4e36;background:#fbf0e9}
+.demo-item-status.status-curated-read-only{border-color:#d5dfd5;color:#45634b;background:#f0f5ef}
+.demo-route-copy small{display:block}
+.demo-route-copy small+small{margin-top:4px;color:#81776c}

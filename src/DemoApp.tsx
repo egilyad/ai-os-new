@@ -3,6 +3,7 @@ import { DEMO_COMPONENT_CATALOG } from './demo-component-catalog';
 import { DEMO_WIKI_ARTICLES, searchDemoWiki } from './demo-wiki';
 import { ArrowLeft, ArrowRight, Blocks, BookOpen, BrainCircuit, Compass, Grid2X2, LockKeyhole, Menu, Monitor, Search, ShieldCheck, Sparkles, Users } from 'lucide-react';
 import { buildDemoNavigation, searchDemoWorkspaceItems, type DemoNavigationItem } from './navigation/demo-navigation';
+import { getDemoItemPresentation } from './navigation/demo-item-presentation';
 import { resolveRouteCapability } from './navigation/route-capabilities';
 import './demo.css';
 
@@ -101,12 +102,15 @@ function DemoWiki() {
 
 function DemoNotice({ item }: { item: DemoNavigationItem }) {
     const decision = resolveRouteCapability('demo', item.id);
+    const presentation = getDemoItemPresentation(item);
     return (
         <section className="demo-notice" aria-live="polite">
             <div className="demo-notice-icon"><LockKeyhole size={22} /></div>
             <p className="demo-eyebrow">PUBLIC DEMO · PREVIEW MODE</p>
+            <span className={`demo-item-status status-${presentation.status}`}>{presentation.label}</span>
             <h1>{humanize(item.id)}</h1>
-            <p className="demo-lead">{decision.allowed ? 'This route is approved for a limited demo presentation.' : decision.reason}</p>
+            <p className="demo-lead">{presentation.description}</p>
+            <p className="demo-muted">{decision.allowed ? 'Approved limited demo presentation.' : decision.reason}</p>
             <div className="demo-notice-rule" />
             <div className="demo-requirement">
                 <ShieldCheck size={18} />
@@ -191,7 +195,7 @@ export default function DemoApp() {
                         <label className="demo-search"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search all sections in this workspace" /></label>
                         <div className="demo-route-grid">
                             {filteredItems.map(({ item, tabId: resultTabId, tabLabel }) => <button key={item.id} className="demo-route-card" onClick={() => { setTabId(resultTabId); openItem(item); }}>
-                                <span className="demo-route-icon"><Blocks size={18} /></span><span className="demo-route-copy"><b>{humanize(item.id)}</b><small>{tabLabel}</small><small>{item.kind === 'generated-technique' ? 'Generated capability' : item.kind === 'component-passport' ? 'Component passport' : item.kind === 'plugin-placeholder' ? 'Extension catalog · disabled in public demo' : 'Product area'}</small></span><ArrowRight size={16} className="demo-route-arrow" />
+                                <span className="demo-route-icon"><Blocks size={18} /></span><span className="demo-route-copy"><b>{humanize(item.id)}</b><small>{tabLabel}</small><small>{getDemoItemPresentation(item).label}</small></span><ArrowRight size={16} className="demo-route-arrow" />
                             </button>)}
                             {filteredItems.length === 0 && <p className="demo-empty">No matching entries in this section.</p>}
                         </div>
