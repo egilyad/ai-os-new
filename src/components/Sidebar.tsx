@@ -246,7 +246,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                             border: 0,
                                             background: 'transparent',
                                             color: 'inherit',
-                                            font: 'inherit',
+                                            fontFamily: 'inherit',
                                             textAlign: 'left',
                                             cursor: 'pointer',
                                             display: 'flex',
