@@ -6,7 +6,9 @@ Public Web/Mobile is an explorer and design environment, not the operational PC 
 ## Browser capabilities
 - Navigation, curated Wiki and search, public component passports: implemented in demo.
 - Planner, scratchpad, prompt and role designers: initial session-only editable examples in DemoDesignStudio. State survives navigation within the page, resets on reload. These are not the full desktop panels.
-- Graph editing, project design, debate design and other browser-compatible panels: candidates for dependency and side-effect review before extraction.
+- Graph Studio: session-only node and directed relationship editing, with removal and reset. No source ingestion.
+- Projects, Debate Templates and Research Cockpit: initial session-only brief and stage editors using the shared design studio. These are synthetic examples, not operational project, debate or research engines.
+- Further browser-compatible panels: candidates for dependency and side-effect review before extraction.
 - React/TypeScript compile to browser JavaScript; Node is needed for the build, not for serving static output.
 
 ## Local runtime
@@ -15,4 +17,4 @@ Public Web/Mobile is an explorer and design environment, not the operational PC 
 - Operational agents and research workflows may combine browser-side orchestration with external execution; review each dependency individually.
 
 ## Verification
-This first extraction has not yet been verified in deployed mobile browsers. Check navigation, editing, reset and no network calls from the studio; check production build and Pages deployment. Do not infer operational readiness from a visible menu entry.
+These extractions have not yet been verified in deployed mobile browsers. Check navigation, editing, reset and no network calls from the studio; check production build and Pages deployment. Do not infer operational readiness from a visible menu entry.
