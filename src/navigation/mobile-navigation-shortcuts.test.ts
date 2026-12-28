@@ -3,6 +3,7 @@ import { NAV_SECTIONS } from '../route-registry';
 import { getNavigationItemPath } from './get-navigation-item-path';
 import { getMobileNavigationItems, MOBILE_NAVIGATION_SHORTCUT_IDS } from './mobile-navigation-shortcuts';
 import { buildSidebarWorkspaces } from './sidebar-workspaces';
+import { FEATURE_FLAGS } from '../kernel/contracts/feature-flags';
 
 describe('mobile navigation shortcuts', () => {
     it('resolves every curated shortcut exactly once from the canonical registry in declared order', () => {
@@ -26,7 +27,7 @@ describe('mobile navigation shortcuts', () => {
         const flaggedSections = NAV_SECTIONS.map((section) => ({
             ...section,
             items: section.items.map((item) => item.id === 'tasks'
-                ? { ...item, featureFlag: 'experimental' as const }
+                ? { ...item, featureFlag: FEATURE_FLAGS.EXPERIMENTAL_VISUALS }
                 : item),
         }));
         expect(getMobileNavigationItems(flaggedSections, { experimental: false }).map((item) => item.id))

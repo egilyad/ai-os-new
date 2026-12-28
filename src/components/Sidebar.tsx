@@ -26,6 +26,7 @@ import { useNavBadgeSubscriptions } from './Sidebar/useNavBadgeSubscriptions';
 import { usePluginNavigationVersion } from '../navigation/use-plugin-navigation';
 import { pruneQuickAccessRoutes } from './Sidebar/quick-access-routes';
 import { getSidebarSectionContentId } from '../navigation/sidebar-accessibility';
+import { isNavigationPathActive } from '../navigation/is-navigation-path-active';
 
 interface SidebarProps {
     isCollapsed: boolean;
@@ -112,6 +113,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             }
             const first = focusable[0];
             const last = focusable[focusable.length - 1];
+            if (!first || !last) return;
             if (!sidebarElement.contains(document.activeElement)) {
                 event.preventDefault();
                 (event.shiftKey ? last : first).focus();
