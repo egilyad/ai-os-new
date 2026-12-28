@@ -155,7 +155,7 @@ const common: Record<string, string> = {
     'onboarding.welcome_title': 'Добро пожаловать',
     'palette.close': 'Закрыть',
     'palette.nav': 'Навигация',
-    'palette.placeholder': 'Плейсхолдер',
+    'palette.placeholder': 'Поиск команд, разделов и агентов…',
     'palette.recent': 'Недавние',
     'palette.select': 'Выбрать',
     'palette.section.actions': 'Действия',
