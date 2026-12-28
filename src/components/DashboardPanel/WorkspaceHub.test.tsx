@@ -31,7 +31,7 @@ describe('WorkspaceHub', () => {
     it('navigates to a workspace and to its first section route', () => {
         const onNavigate = vi.fn();
         render(<WorkspaceHub onNavigate={onNavigate} />);
-        fireEvent.click(screen.getByRole('button', { name: /hub\\.workspace\\.agents/ }));
+        fireEvent.click(screen.getByRole('button', { name: /hub\.workspace\.agents/ }));
         expect(onNavigate).toHaveBeenCalledWith('agents');
         // Section shortcuts are labelled with their first route item, not the section ID.
         fireEvent.click(screen.getByRole('button', { name: 'Agents' }));
