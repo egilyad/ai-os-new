@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { DEMO_COMPONENT_CATALOG } from './demo-component-catalog';
+import { DEMO_WIKI_ARTICLES, searchDemoWiki } from './demo-wiki';
 import { ArrowLeft, ArrowRight, Blocks, BookOpen, BrainCircuit, Compass, Grid2X2, LockKeyhole, Menu, Monitor, Search, ShieldCheck, Sparkles, Users } from 'lucide-react';
 import { buildDemoNavigation, type DemoNavigationItem } from './navigation/demo-navigation';
 import { resolveRouteCapability } from './navigation/route-capabilities';
@@ -60,6 +61,40 @@ function DemoComponentCatalog() {
                 ))}
             </div>
             <p className="demo-component-disclaimer">Public metadata only · No internal notes, source paths, document references, user records or live runtime data are included.</p>
+        </section>
+    );
+}
+
+function DemoWiki() {
+    const [query, setQuery] = useState('');
+    const [selectedId, setSelectedId] = useState('overview');
+    const matches = searchDemoWiki(query);
+    const selected = DEMO_WIKI_ARTICLES.find((article) => article.id === selectedId) ?? matches[0] ?? DEMO_WIKI_ARTICLES[0];
+
+    return (
+        <section className="demo-wiki">
+            <div className="demo-page-heading">
+                <p className="demo-eyebrow">PUBLIC KNOWLEDGE BASE</p>
+                <h1>SuperAgents OS Wiki</h1>
+                <p>A curated introduction to the product, its concepts and the boundaries of this public explorer.</p>
+            </div>
+            <label className="demo-search demo-wiki-search"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search public Wiki articles" /></label>
+            <div className="demo-wiki-layout">
+                <nav className="demo-wiki-index" aria-label="Wiki articles">
+                    {matches.map((article) => <button key={article.id} className={selected?.id === article.id ? 'is-active' : ''} onClick={() => setSelectedId(article.id)}>
+                        <small>{article.section}</small><b>{article.title}</b><span>{article.summary}</span>
+                    </button>)}
+                    {matches.length === 0 && <p className="demo-empty">No matching articles.</p>}
+                </nav>
+                {selected ? <article className="demo-wiki-article">
+                    <p className="demo-eyebrow">{selected.section}</p>
+                    <h2>{selected.title}</h2>
+                    <p className="demo-wiki-summary">{selected.summary}</p>
+                    {selected.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+                    {selected.bullets && <ul>{selected.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul>}
+                    <p className="demo-wiki-note">Curated public content · Read-only · Separate from the local application Wiki.</p>
+                </article> : null}
+            </div>
         </section>
     );
 }
@@ -143,7 +178,7 @@ export default function DemoApp() {
                 <div className="demo-content">
                     {activeItem ? <>
                         <button className="demo-back-link" onClick={() => setActiveItem(null)}><ArrowLeft size={16} /> Back to {WORKSPACE_LABELS[workspace?.id ?? ''] ?? 'workspace'}</button>
-                        {activeItem.kind === 'component-passport' ? <DemoComponentCatalog /> : <DemoNotice item={activeItem} />}
+                        {activeItem.kind === 'component-passport' ? <DemoComponentCatalog /> : activeItem.id === 'wiki' ? <DemoWiki /> : <DemoNotice item={activeItem} />}
                     </> : workspace ? <>
                         <div className="demo-page-heading">
                             <p className="demo-eyebrow">WORKSPACE</p>
