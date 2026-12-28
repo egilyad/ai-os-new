@@ -15,6 +15,7 @@ on:
       - "package.json"
       - "package-lock.json"
       - "scripts/gen-wiki-site.mjs"
+      - "scripts/smoke-public-demo.mjs"
       - "scripts/gen-dev-hub-registry.mjs"
       - "src/component-registry/registry.ts"
       - "src/component-registry/types.ts"
@@ -52,6 +53,9 @@ jobs:
       - name: Install dependencies
         run: npm ci --legacy-peer-deps
 
+      - name: Install Chromium for deployed-page verification
+        run: npx playwright install --with-deps chromium
+
       # The main CI currently has unrelated repository-wide TypeScript and
       # audit failures. Vite's production bundler can still produce the app.
       # Keep this recovery workflow visible and independently verifiable.
@@ -83,3 +87,6 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+      - name: Verify the published Demo in Chromium
+        run: node scripts/smoke-public-demo.mjs
