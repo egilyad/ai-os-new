@@ -194,7 +194,7 @@ export default function DemoApp() {
                             {filteredItems.map(({ item, tabId: resultTabId, tabLabel }) => {
                                 const presentation = getDemoItemPresentation(item);
                                 return <button key={item.id} className="demo-route-card" onClick={() => { setTabId(resultTabId); openItem(item); }}>
-                                    <span className="demo-route-icon"><Blocks size={18} /></span><span className="demo-route-copy"><b>{presentation.label}</b><small>{tabLabel}</small><small>{presentation.status === 'curated-read-only' ? 'Curated · read-only' : presentation.status === 'disabled-placeholder' ? 'Disabled in public demo' : 'Local feature · preview only'}</small><small className="demo-route-description">{presentation.description}</small></span><ArrowRight size={16} className="demo-route-arrow" />
+                                    <span className="demo-route-icon"><Blocks size={18} /></span><span className="demo-route-copy"><b>{presentation.label}</b><small>{tabLabel}</small><small>{isStudioKind(item.id) ? 'Interactive · session only' : presentation.status === 'curated-read-only' ? 'Curated · read-only' : presentation.status === 'disabled-placeholder' ? 'Disabled in public demo' : 'Local feature · preview only'}</small><small className="demo-route-description">{presentation.description}</small></span><ArrowRight size={16} className="demo-route-arrow" />
                                 </button>;
                             })}
                             {filteredItems.length === 0 && <p className="demo-empty">No matching entries in this section.</p>}
