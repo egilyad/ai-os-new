@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { DemoDesignStudio, isStudioKind, useDemoDrafts } from './DemoDesignStudio';
 import { DEMO_COMPONENT_CATALOG } from './demo-component-catalog';
 import { DEMO_WIKI_ARTICLES, searchDemoWiki } from './demo-wiki';
 import { ArrowLeft, ArrowRight, Blocks, BookOpen, BrainCircuit, Compass, Grid2X2, LockKeyhole, Menu, Monitor, Search, ShieldCheck, Sparkles, Users } from 'lucide-react';
@@ -116,6 +117,7 @@ function DemoNotice({ item }: { item: DemoNavigationItem }) {
 }
 
 export default function DemoApp() {
+    const [drafts, setDrafts] = useDemoDrafts();
     const [workspaceId, setWorkspaceId] = useState<string | null>(null);
     const [tabId, setTabId] = useState<string | null>(null);
     const [activeItem, setActiveItem] = useState<DemoNavigationItem | null>(null);
@@ -170,13 +172,13 @@ export default function DemoApp() {
                 <header className="demo-topbar">
                     <button className="demo-icon-button demo-mobile-menu" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><Menu size={19} /></button>
                     <div className="demo-breadcrumb">SuperAgents OS <span>/</span> {workspace ? WORKSPACE_LABELS[workspace.id] ?? humanize(workspace.id) : 'Overview'}</div>
-                    <div className="demo-preview-pill"><span /> Non-operational preview</div>
+                    <div className="demo-preview-pill"><span /> Public explorer</div>
                 </header>
 
                 <div className="demo-content">
                     {activeItem ? <>
                         <button className="demo-back-link" onClick={() => setActiveItem(null)}><ArrowLeft size={16} /> Back to {WORKSPACE_LABELS[workspace?.id ?? ''] ?? 'workspace'}</button>
-                        {activeItem.kind === 'component-passport' ? <DemoComponentCatalog /> : activeItem.id === 'wiki' ? <DemoWiki /> : <DemoNotice item={activeItem} />}
+                        {activeItem.kind === 'component-passport' ? <DemoComponentCatalog /> : activeItem.id === 'wiki' ? <DemoWiki /> : isStudioKind(activeItem.id) ? <DemoDesignStudio key={activeItem.id} kind={activeItem.id} drafts={drafts} setDrafts={setDrafts} /> : <DemoNotice item={activeItem} />}
                     </> : workspace ? <>
                         <div className="demo-page-heading">
                             <p className="demo-eyebrow">WORKSPACE</p>
