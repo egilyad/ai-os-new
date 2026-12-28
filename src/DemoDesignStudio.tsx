@@ -1,10 +1,14 @@
 import { useState } from 'react';
 
-type StudioKind = 'workflows' | 'tasks' | 'hypothesis-gen' | 'concept-blender' | 'agent-comparison' | 'agent-protocol' | 'planner' | 'scratchpad' | 'prompts' | 'roles' | 'debate-templates' | 'projects' | 'research-cockpit';
+type StudioKind = 'builder' | 'agents' | 'mission' | 'skills' | 'workflows' | 'tasks' | 'hypothesis-gen' | 'concept-blender' | 'agent-comparison' | 'agent-protocol' | 'planner' | 'scratchpad' | 'prompts' | 'roles' | 'debate-templates' | 'projects' | 'research-cockpit';
 type Draft = { title: string; body: string; steps: { text: string; done: boolean }[] };
 type Drafts = Record<StudioKind, Draft>;
 
 const initialDrafts = (): Drafts => ({
+    builder: { title: 'Sample cognitive process', body: 'Design a fictional cognitive process without executing it.', steps: [{ text: 'Input', done: false }, { text: 'Reasoning stage', done: false }, { text: 'Output', done: false }] },
+    agents: { title: 'Sample agent', body: 'Describe a fictional agent and its responsibilities.', steps: [{ text: 'Role', done: false }, { text: 'Capabilities', done: false }, { text: 'Boundaries', done: false }] },
+    mission: { title: 'Sample mission', body: 'Describe a fictional mission and its success criteria.', steps: [{ text: 'Objective', done: false }, { text: 'Constraints', done: false }, { text: 'Success criteria', done: false }] },
+    skills: { title: 'Sample skill', body: 'Describe a fictional reusable skill.', steps: [{ text: 'Inputs', done: false }, { text: 'Procedure', done: false }, { text: 'Expected output', done: false }] },
     workflows: { title: 'Sample workflow', body: 'Design a fictional sequence. No tasks are executed.', steps: [{ text: 'Collect inputs', done: false }, { text: 'Review draft', done: false }, { text: 'Finish', done: false }] },
     tasks: { title: 'Sample task list', body: 'Plan fictional tasks for this session.', steps: [{ text: 'Define scope', done: false }, { text: 'Review result', done: false }] },
     'hypothesis-gen': { title: 'Sample hypothesis', body: 'State a fictional hypothesis and plan how to evaluate it.', steps: [{ text: 'Assumptions', done: false }, { text: 'Evidence needed', done: false }, { text: 'Falsification criteria', done: false }] },
@@ -23,7 +27,7 @@ const initialDrafts = (): Drafts => ({
 });
 
 export function isStudioKind(id: string): id is StudioKind {
-    return id === 'workflows' || id === 'tasks' || id === 'hypothesis-gen' || id === 'concept-blender' || id === 'agent-comparison' || id === 'agent-protocol' || id === 'debate-templates' || id === 'projects' || id === 'research-cockpit' || id === 'planner' || id === 'scratchpad' || id === 'prompts' || id === 'roles';
+    return id === 'builder' || id === 'agents' || id === 'mission' || id === 'skills' || id === 'workflows' || id === 'tasks' || id === 'hypothesis-gen' || id === 'concept-blender' || id === 'agent-comparison' || id === 'agent-protocol' || id === 'debate-templates' || id === 'projects' || id === 'research-cockpit' || id === 'planner' || id === 'scratchpad' || id === 'prompts' || id === 'roles';
 }
 
 export function useDemoDrafts() {
@@ -38,15 +42,15 @@ export function DemoDesignStudio({ kind, drafts, setDrafts }: {
     const [newStep, setNewStep] = useState('');
     const draft = drafts[kind];
     const update = (patch: Partial<Draft>) => setDrafts(prev => ({ ...prev, [kind]: { ...prev[kind], ...patch } }));
-    const labels: Record<StudioKind, string> = { workflows: 'Workflow designer', tasks: 'Task planner', 'hypothesis-gen': 'Hypothesis designer', 'concept-blender': 'Concept blend designer', 'agent-comparison': 'Agent comparison designer', 'agent-protocol': 'Agent protocol designer', planner: 'Plan designer', scratchpad: 'Scratchpad', prompts: 'Prompt designer', roles: 'Role designer', 'debate-templates': 'Debate template designer', projects: 'Project designer', 'research-cockpit': 'Research brief designer' };
+    const labels: Record<StudioKind, string> = { builder: 'Cognitive process designer', agents: 'Agent designer', mission: 'Mission designer', skills: 'Skill designer', workflows: 'Workflow designer', tasks: 'Task planner', 'hypothesis-gen': 'Hypothesis designer', 'concept-blender': 'Concept blend designer', 'agent-comparison': 'Agent comparison designer', 'agent-protocol': 'Agent protocol designer', planner: 'Plan designer', scratchpad: 'Scratchpad', prompts: 'Prompt designer', roles: 'Role designer', 'debate-templates': 'Debate template designer', projects: 'Project designer', 'research-cockpit': 'Research brief designer' };
     return <section className="demo-studio">
         <p className="demo-eyebrow">BROWSER DESIGN STUDIO · SESSION ONLY</p>
         <h1>{labels[kind]}</h1>
         <p>Edit the fictional example below. Changes stay in this open page session and reset on reload. No AI calls, keys or local files.</p>
         <label>Title<input value={draft.title} onChange={e => update({ title: e.target.value })} /></label>
         <label>{kind === 'roles' ? 'Responsibilities' : kind === 'prompts' ? 'Prompt text' : 'Notes'}<textarea rows={6} value={draft.body} onChange={e => update({ body: e.target.value })} /></label>
-        {(kind === 'workflows' || kind === 'tasks' || kind === 'hypothesis-gen' || kind === 'concept-blender' || kind === 'agent-comparison' || kind === 'agent-protocol' || kind === 'planner' || kind === 'debate-templates' || kind === 'projects' || kind === 'research-cockpit') && <div>
-            <h2>{kind === 'debate-templates' ? 'Debate stages' : kind === 'hypothesis-gen' ? 'Validation plan' : kind === 'workflows' ? 'Workflow stages' : kind === 'concept-blender' ? 'Concepts and hypothesis' : kind === 'agent-comparison' ? 'Comparison items' : kind === 'agent-protocol' ? 'Protocol stages' : 'Steps'}</h2>
+        {(kind === 'builder' || kind === 'agents' || kind === 'mission' || kind === 'skills' || kind === 'workflows' || kind === 'tasks' || kind === 'hypothesis-gen' || kind === 'concept-blender' || kind === 'agent-comparison' || kind === 'agent-protocol' || kind === 'planner' || kind === 'debate-templates' || kind === 'projects' || kind === 'research-cockpit') && <div>
+            <h2>{kind === 'builder' ? 'Process stages' : kind === 'agents' ? 'Agent profile' : kind === 'mission' ? 'Mission criteria' : kind === 'skills' ? 'Skill structure' : kind === 'debate-templates' ? 'Debate stages' : kind === 'hypothesis-gen' ? 'Validation plan' : kind === 'workflows' ? 'Workflow stages' : kind === 'concept-blender' ? 'Concepts and hypothesis' : kind === 'agent-comparison' ? 'Comparison items' : kind === 'agent-protocol' ? 'Protocol stages' : 'Steps'}</h2>
             {draft.steps.map((step, index) => <div className="demo-studio-step" key={index}>
                 <label><input type="checkbox" aria-label={'Mark step ' + (index + 1) + ' complete'} checked={step.done} onChange={e => update({ steps: draft.steps.map((s, i) => i === index ? { ...s, done: e.target.checked } : s) })} /> </label>
                 <input aria-label={'Step ' + (index + 1)} value={step.text} onChange={e => update({ steps: draft.steps.map((s, i) => i === index ? { ...s, text: e.target.value } : s) })} />
