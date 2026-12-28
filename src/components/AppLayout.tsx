@@ -81,12 +81,20 @@ export const AppLayout: React.FC = () => {
     const [shortcutsOpen, setShortcutsOpen] = useState(false);
     useEffect(() => {
         const handler = (e: KeyboardEvent) => {
+            const target = e.target;
+            const isEditing = target instanceof HTMLElement && (
+                target.isContentEditable ||
+                target.closest('input, textarea, select, [contenteditable="true"], [role="textbox"]') !== null
+            );
             if (
                 e.key === '?' &&
+                !e.defaultPrevented &&
                 !e.ctrlKey &&
                 !e.metaKey &&
-                !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)
+                !e.altKey &&
+                !isEditing
             ) {
+                e.preventDefault();
                 setShortcutsOpen((prev) => !prev);
             }
         };
