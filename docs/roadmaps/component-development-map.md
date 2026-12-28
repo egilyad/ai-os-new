@@ -966,3 +966,10 @@ Source: ai-os-audit.md, static review only. Full RivalLabs inventory is still pe
 - Monaco remains self-hosted; no CDN or editor feature was removed.
 - Commits: ab05cfbd, 1f04b7e3.
 - Verification pending: production build, network requests on each Editors tab, and editor functionality after opening the code tab. This does not establish a reduction in initial app payload until the build and network traces are measured.
+
+
+## Performance: Mermaid on demand
+
+- Commit d7592545: ChatPanel/MermaidDiagram dynamically imports Mermaid only when a non-empty diagram is rendered; ordinary Markdown no longer statically imports the engine through this component.
+- Existing strict security initialization and SVG sanitization retained.
+- Verify: ordinary chat, valid/invalid Mermaid, theme changes, repeated diagrams, navigation cancellation, and production network/chunk analysis. ELK may be a transitive Mermaid chunk; other import paths and actual initial-load savings remain to be checked.
