@@ -8,6 +8,7 @@ import { getNavigationSections, NAV_SECTIONS } from '../route-registry';
 import { buildSidebarWorkspaces } from '../navigation/sidebar-workspaces';
 import { filterSidebarWorkspaces } from '../navigation/filter-sidebar-workspaces';
 import { getCompactNavigationLabel } from '../navigation/compact-navigation-label';
+import { isNavigationPathActive } from '../navigation/is-navigation-path-active';
 import {
     getPinned,
     savePinned,
@@ -361,14 +362,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                                 }}
                                                 className={`nav-item ${compact ? 'nav-item--compact' : ''} ${
                                                     activeTab === item.id ||
-                                                    (item.path && location.pathname === item.path)
+                                                    (item.path && isNavigationPathActive(location.pathname, item.path))
                                                         ? 'active'
                                                         : ''
                                                 }`}
                                                 data-workspace-id={workspace.id}
                                                 data-tab-id={section.id}
                                                 aria-current={
-                                                    activeTab === item.id ? 'page' : undefined
+                                                    activeTab === item.id || (item.path && isNavigationPathActive(location.pathname, item.path)) ? 'page' : undefined
                                                 }
                                                 disabled={isDisabled}
                                                 aria-label={compact ? compactContextLabel : itemLabel}
