@@ -24,6 +24,8 @@ Public Web/Mobile is an explorer and design environment, not the operational PC 
 
 - Steelman, Calibration and Consistency: fictional session-only review outlines; no automated scoring or reasoning engine.
 
+- Frame Tracker, Stance Drift, Anchoring, Belief Mining, Expert Witness and Justification: fictional session-only cognitive review outlines. They organize editable prompts and stages only; no inference, evidence retrieval, expert validation or automated scoring is performed.
+
 ## Local runtime
 - CLI, process execution, browser automation, unrestricted filesystem and local model hosting require a local runtime or host bridge (Node, Python or equivalent).
 - Provider execution and credentials remain outside public demo. Browser APIs have permission and platform limits.
