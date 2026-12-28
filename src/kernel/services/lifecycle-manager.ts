@@ -123,6 +123,8 @@ export class LifecycleManager {
         }
         const maxAttempts = 1 + retries;
         for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+            const timingEnabled = import.meta.env.VITE_DEBUG_STARTUP === 'true';
+            const startedAt = timingEnabled ? performance.now() : 0;
             try {
                 await fn();
                 this.statuses.push({ name, status: 'ok' });
@@ -144,6 +146,10 @@ export class LifecycleManager {
                         `${name} init failed after ${maxAttempts} attempts`,
                         { error: e },
                     );
+                }
+            } finally {
+                if (timingEnabled) {
+                    LOGGER.info('LifecycleManager', `[STARTUP] ${name} init attempt ${attempt}: ${(performance.now() - startedAt).toFixed(1)}ms`);
                 }
             }
         }
