@@ -24,15 +24,20 @@ export function getRecent(): string[] {
     }
 }
 
-export function saveRecent(path: string) {
-    if (!path) return;
+export function saveRecentPaths(paths: string[]) {
     try {
-        const next = [path, ...getRecent().filter((value) => value !== path)].slice(0, MAX_RECENT);
+        const next = [...new Set(paths.filter((path) => typeof path === 'string' && path.length > 0))].slice(0, MAX_RECENT);
+        if (JSON.stringify(next) === JSON.stringify(getRecent())) return;
         ssrSafeStorage.setItem(RECENT_KEY, JSON.stringify(next));
         dispatchSidebarEvent(SIDEBAR_RECENT_UPDATED_EVENT);
     } catch {
         /* storage unavailable */
     }
+}
+
+export function saveRecent(path: string) {
+    if (!path) return;
+    saveRecentPaths([path, ...getRecent().filter((value) => value !== path)]);
 }
 
 export function getPinned(): string[] {

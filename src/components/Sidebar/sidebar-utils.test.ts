@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-    getCollapsedSections, getPinned, getRecent, saveCollapsedSections, savePinned, saveRecent,
+    getCollapsedSections, getPinned, getRecent, saveCollapsedSections, savePinned, saveRecent, saveRecentPaths,
     SIDEBAR_PINNED_UPDATED_EVENT, SIDEBAR_RECENT_UPDATED_EVENT,
 } from './sidebar-utils';
 
@@ -78,5 +78,25 @@ describe('sidebar preference persistence', () => {
         storage.setItem('mavis:collapsedSections', JSON.stringify(['tab-a', false, 'tab-b']));
         expect(getPinned()).toEqual(['dashboard', 'chat']);
         expect(getCollapsedSections()).toEqual(new Set(['tab-a', 'tab-b']));
+    });
+});
+
+describe('recent path cleanup', () => {
+    beforeEach(() => {
+        values.clear();
+        vi.stubGlobal('localStorage', storage);
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('persists the pruned canonical history and emits an update only on change', () => {
+        const events: string[] = [];
+        const listener = (event: Event) => events.push(event.type);
+        window.addEventListener(SIDEBAR_RECENT_UPDATED_EVENT, listener);
+        saveRecentPaths(['/chat', '/plugin/removed', '/']);
+        expect(getRecent()).toEqual(['/chat', '/plugin/removed', '/']);
+        saveRecentPaths(['/chat', '/']);
+        expect(getRecent()).toEqual(['/chat', '/']);
+        expect(events).toEqual([SIDEBAR_RECENT_UPDATED_EVENT, SIDEBAR_RECENT_UPDATED_EVENT]);
+        window.removeEventListener(SIDEBAR_RECENT_UPDATED_EVENT, listener);
     });
 });

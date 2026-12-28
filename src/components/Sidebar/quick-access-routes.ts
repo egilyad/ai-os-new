@@ -20,3 +20,12 @@ export function resolveQuickAccessRoutes(
         return [{ id, path }];
     });
 }
+
+/** Return canonical persisted values, removing routes no longer in the live registry. */
+export function pruneQuickAccessRoutes(
+    values: readonly string[],
+    routePaths: Readonly<Record<string, string>>,
+    format: 'id' | 'path',
+): string[] {
+    return resolveQuickAccessRoutes(values, routePaths).map((route) => route[format]);
+}

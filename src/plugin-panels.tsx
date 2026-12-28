@@ -1,6 +1,7 @@
 import React from 'react';
 import PanelLoader from './components/PanelLoader';
 import { pluginHost } from './kernel/instances';
+import { usePluginNavigationVersion } from './navigation/use-plugin-navigation';
 
 export interface PluginPanelRoute {
     path: string;
@@ -37,7 +38,8 @@ const PanelNotFound: React.FC = () => (
  * HTML-точка входа из манифеста плагина (см. PluginPanelContribution.entry).
  */
 export const PluginPanelFrame: React.FC<{ panelId: string }> = ({ panelId }) => {
-    const panel = React.useMemo(() => pluginHost?.getPanel?.(panelId), [panelId]);
+    usePluginNavigationVersion();
+    const panel = pluginHost?.getPanel?.(panelId);
     if (!panel) return <PanelNotFound />;
     return (
         <iframe

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, X, PanelRightOpen, PanelRightClose, ChevronDown } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
@@ -12,6 +12,8 @@ import { findActiveNavigationSectionId } from '../navigation/find-active-navigat
 import { getNavigationItemPath } from '../navigation/get-navigation-item-path';
 import {
     getPinned,
+    getRecent,
+    saveRecentPaths,
     savePinned,
     SIDEBAR_PINNED_UPDATED_EVENT,
     getCollapsedSections,
@@ -21,6 +23,7 @@ import { QuickAccess } from './Sidebar/QuickAccess';
 import { NavBadge } from './Sidebar/NavBadge';
 import { useNavBadgeSubscriptions } from './Sidebar/useNavBadgeSubscriptions';
 import { usePluginNavigationVersion } from '../navigation/use-plugin-navigation';
+import { pruneQuickAccessRoutes } from './Sidebar/quick-access-routes';
 
 interface SidebarProps {
     isCollapsed: boolean;
@@ -125,13 +128,30 @@ export const Sidebar: React.FC<SidebarProps> = ({
     }, [isDesktop, mobileMenuOpen, onMobileMenuClose]);
 
     useNavBadgeSubscriptions();
-    usePluginNavigationVersion();
+    const pluginNavigationVersion = usePluginNavigationVersion();
 
     const query = sidebarSearchQuery.trim();
-    const allNavWorkspaces = buildSidebarWorkspaces(NAV_SECTIONS, getNavigationSections());
-    const routePaths = Object.fromEntries(allNavWorkspaces.flatMap((workspace) =>
+    const allNavWorkspaces = useMemo(
+        () => buildSidebarWorkspaces(NAV_SECTIONS, getNavigationSections()),
+        [pluginNavigationVersion],
+    );
+    const routePaths = useMemo(() => Object.fromEntries(allNavWorkspaces.flatMap((workspace) =>
         workspace.sections.flatMap((section) => section.items.map((item) => [item.id, getNavigationItemPath(item)])),
-    ));
+    )), [allNavWorkspaces]);
+
+    useEffect(() => {
+        const nextPinned = pruneQuickAccessRoutes(getPinned(), routePaths, 'id');
+        const nextRecent = pruneQuickAccessRoutes(getRecent(), routePaths, 'path');
+        const currentPinned = getPinned();
+        const currentRecent = getRecent();
+        if (JSON.stringify(nextPinned) !== JSON.stringify(currentPinned)) {
+            savePinned(nextPinned);
+            setPinned(nextPinned);
+        }
+        if (JSON.stringify(nextRecent) !== JSON.stringify(currentRecent)) {
+            saveRecentPaths(nextRecent);
+        }
+    }, [pluginNavigationVersion, routePaths]);
     const navWorkspaces = filterSidebarWorkspaces(
         allNavWorkspaces,
         query,

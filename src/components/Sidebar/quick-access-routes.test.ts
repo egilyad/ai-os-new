@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveQuickAccessRoutes } from './quick-access-routes';
+import { pruneQuickAccessRoutes, resolveQuickAccessRoutes } from './quick-access-routes';
 
 describe('quick access route resolution', () => {
     const routePaths = {
@@ -27,5 +27,19 @@ describe('quick access route resolution', () => {
         expect(resolveQuickAccessRoutes(['chat', '/chat', 'removed-route', 'chat'], routePaths)).toEqual([
             { id: 'chat', path: '/chat' },
         ]);
+    });
+});
+
+describe('quick access cleanup', () => {
+    const liveRoutes = { chat: '/chat', 'plugin:active.panel': '/plugin/active.panel' };
+
+    it('removes unloaded plugin pins and keeps canonical IDs for live routes', () => {
+        expect(pruneQuickAccessRoutes(['chat', 'plugin:removed.panel', 'plugin:active.panel'], liveRoutes, 'id'))
+            .toEqual(['chat', 'plugin:active.panel']);
+    });
+
+    it('removes unloaded plugin history and canonicalizes live URLs', () => {
+        expect(pruneQuickAccessRoutes(['/plugin/removed.panel', '/chat', '/plugin/active.panel'], liveRoutes, 'path'))
+            .toEqual(['/chat', '/plugin/active.panel']);
     });
 });
