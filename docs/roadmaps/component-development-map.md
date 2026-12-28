@@ -949,3 +949,12 @@ Source: ai-os-audit.md, static review only. Full RivalLabs inventory is still pe
 - Baseline run 52271507637 failed before browser measurement with shell error 126 (argument list too long). No cold/warm timings are available yet. Root cause is not established.
 - Baseline workflow now uses the same production build command and base path as CI (commit 1eb6eed7). This is a controlled retry, not a verified fix. Measure cold and repeat loads in Chromium; record JS/CSS transfer, decoded size, hub-ready time, errors and largest resources before optimizing.
 - Preserve existing functionality and both navigation modes. Do not use generated Wiki synchronization as a required performance gate.
+
+
+## Performance: externalize Wiki (2026-12-28)
+
+- Public documentation lives at https://egilyad.github.io/ai-os-new/wiki/ and remains published from the repository. Keep the source corpus for the documentation generator; do not bundle it into the admin runtime.
+- Admin Wiki and Wiki Brain routes now forward to the public Wiki; remove their embedded navigation entries. Other tools in the documentation section remain.
+- Remove static Wiki corpus imports from assistant wiring and MemoryGraph. Existing local WikiBrain pages remain available to project knowledge; automatic seeding from the public corpus is disabled. This is a behavior change, not a deletion of local data.
+- Validate production build and check that the wiki-articles chunk is absent. Measure startup again; previous performance job hid a timeout through tee, so no valid cold/warm baseline yet.
+- Follow-up: audit other wiki-related generated assets, demo navigation and public deep links, and validate runtime behavior in CI before further optimization.
