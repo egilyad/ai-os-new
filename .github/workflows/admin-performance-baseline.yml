@@ -24,6 +24,8 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - name: Build production admin
+        env:
+          PERF_NO_SOURCEMAP: '1'
         run: npm run build:skip-typecheck
       - name: Measure cold and warm loads
         run: |
