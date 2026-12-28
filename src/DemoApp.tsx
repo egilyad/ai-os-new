@@ -1,0 +1,146 @@
+import React, { useMemo, useState } from 'react';
+import { ArrowLeft, ArrowRight, Blocks, BookOpen, BrainCircuit, Compass, Grid2X2, LockKeyhole, Menu, Monitor, Search, ShieldCheck, Sparkles, Users, X } from 'lucide-react';
+import { buildDemoNavigation, type DemoNavigationItem } from './demo-navigation';
+import { resolveRouteCapability } from './route-capabilities';
+import './demo.css';
+
+const WORKSPACE_LABELS: Record<string, string> = {
+    workspace: 'Workspace',
+    'cognitive-lab': 'Cognitive Lab',
+    agents: 'Agents',
+    knowledge: 'Knowledge',
+    engineering: 'Engineering',
+    administration: 'Administration',
+    additional: 'Additional',
+};
+const WORKSPACE_DESCRIPTIONS: Record<string, string> = {
+    workspace: 'Your central workspace for coordinating work and sessions.',
+    'cognitive-lab': 'Reasoning, debates, research and cognitive experiments.',
+    agents: 'Agent identities, roles, teams and coordination.',
+    knowledge: 'Knowledge systems, memory, wiki and graph exploration.',
+    engineering: 'Development tools, runtime observability and system building.',
+    administration: 'Configuration, governance, integrations and security.',
+};
+const WORKSPACE_ICONS = [Grid2X2, BrainCircuit, Users, BookOpen, Blocks, ShieldCheck];
+const navigation = buildDemoNavigation();
+
+function humanize(value: string): string {
+    return value.split(/[-_]/g).filter(Boolean).map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
+}
+
+function DemoNotice({ item }: { item: DemoNavigationItem }) {
+    const decision = resolveRouteCapability('demo', item.id);
+    return (
+        <section className="demo-notice" aria-live="polite">
+            <div className="demo-notice-icon"><LockKeyhole size={22} /></div>
+            <p className="demo-eyebrow">PUBLIC DEMO · PREVIEW MODE</p>
+            <h1>{humanize(item.id)}</h1>
+            <p className="demo-lead">{decision.reason}</p>
+            <div className="demo-notice-rule" />
+            <div className="demo-requirement">
+                <ShieldCheck size={18} />
+                <span>This preview never starts the local runtime, connects to AI providers, reads local files or accepts API keys.</span>
+            </div>
+            <p className="demo-muted">The operational panel remains available in the local PC application. This page is a navigation and product-exploration preview, not a live instance.</p>
+        </section>
+    );
+}
+
+export default function DemoApp() {
+    const [workspaceId, setWorkspaceId] = useState<string | null>(null);
+    const [tabId, setTabId] = useState<string | null>(null);
+    const [activeItem, setActiveItem] = useState<DemoNavigationItem | null>(null);
+    const [query, setQuery] = useState('');
+    const [mobileOpen, setMobileOpen] = useState(false);
+    const workspace = navigation.find((entry) => entry.id === workspaceId) ?? null;
+    const activeTab = workspace?.tabs.find((tab) => tab.id === tabId) ?? workspace?.tabs[0] ?? null;
+    const filteredItems = useMemo(() => {
+        if (!activeTab) return [];
+        const term = query.trim().toLowerCase();
+        return term ? activeTab.items.filter((item) => item.id.includes(term)) : activeTab.items;
+    }, [activeTab, query]);
+
+    const openWorkspace = (id: string) => {
+        const next = navigation.find((entry) => entry.id === id);
+        setWorkspaceId(id);
+        setTabId(next?.tabs[0]?.id ?? null);
+        setActiveItem(null);
+        setQuery('');
+        setMobileOpen(false);
+    };
+
+    const openItem = (item: DemoNavigationItem) => {
+        setActiveItem(item);
+        setMobileOpen(false);
+    };
+
+    return (
+        <div className="demo-shell">
+            <aside className={`demo-sidebar ${mobileOpen ? 'is-open' : ''}`}>
+                <div className="demo-brand"><div className="demo-brand-mark"><Sparkles size={19} /></div><span>SuperAgents <b>OS</b></span></div>
+                <div className="demo-sidebar-caption">PUBLIC EXPLORER</div>
+                <button className={`demo-nav-home ${workspaceId === null ? 'is-active' : ''}`} onClick={() => { setWorkspaceId(null); setActiveItem(null); setMobileOpen(false); }}>
+                    <Compass size={17} /> Overview
+                </button>
+                <div className="demo-sidebar-caption">WORKSPACES</div>
+                <nav className="demo-workspace-list" aria-label="Workspaces">
+                    {navigation.map((entry, index) => {
+                        const Icon = WORKSPACE_ICONS[index % WORKSPACE_ICONS.length];
+                        return <button key={entry.id} className={`demo-workspace-link ${workspaceId === entry.id ? 'is-active' : ''}`} onClick={() => openWorkspace(entry.id)}>
+                            <Icon size={17} /><span>{WORKSPACE_LABELS[entry.id] ?? humanize(entry.id)}</span><small>{entry.itemCount}</small>
+                        </button>;
+                    })}
+                </nav>
+                <div className="demo-sidebar-footer"><Monitor size={15} /><span>Local-first product · Demo only</span></div>
+            </aside>
+
+            {mobileOpen && <button className="demo-backdrop" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
+
+            <main className="demo-main">
+                <header className="demo-topbar">
+                    <button className="demo-icon-button demo-mobile-menu" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><Menu size={19} /></button>
+                    <div className="demo-breadcrumb">SuperAgents OS <span>/</span> {workspace ? WORKSPACE_LABELS[workspace.id] ?? humanize(workspace.id) : 'Overview'}</div>
+                    <div className="demo-preview-pill"><span /> Non-operational preview</div>
+                </header>
+
+                <div className="demo-content">
+                    {activeItem ? <>
+                        <button className="demo-back-link" onClick={() => setActiveItem(null)}><ArrowLeft size={16} /> Back to {WORKSPACE_LABELS[workspace?.id ?? ''] ?? 'workspace'}</button>
+                        <DemoNotice item={activeItem} />
+                    </> : workspace ? <>
+                        <div className="demo-page-heading">
+                            <p className="demo-eyebrow">WORKSPACE</p>
+                            <h1>{WORKSPACE_LABELS[workspace.id] ?? humanize(workspace.id)}</h1>
+                            <p>{WORKSPACE_DESCRIPTIONS[workspace.id] ?? 'Explore this area of SuperAgents OS.'}</p>
+                        </div>
+                        <div className="demo-tabs" role="tablist" aria-label="Workspace sections">
+                            {workspace.tabs.map((tab) => <button key={tab.id} role="tab" aria-selected={activeTab?.id === tab.id} className={activeTab?.id === tab.id ? 'is-active' : ''} onClick={() => { setTabId(tab.id); setQuery(''); }}>{tab.label}</button>)}
+                        </div>
+                        <label className="demo-search"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search this section" /></label>
+                        <div className="demo-route-grid">
+                            {filteredItems.map((item) => <button key={item.id} className="demo-route-card" onClick={() => openItem(item)}>
+                                <span className="demo-route-icon"><Blocks size={18} /></span><span className="demo-route-copy"><b>{humanize(item.id)}</b><small>{item.kind === 'generated-technique' ? 'Generated capability' : item.kind === 'component-passport' ? 'Component passport' : 'Product area'}</small></span><ArrowRight size={16} className="demo-route-arrow" />
+                            </button>)}
+                            {filteredItems.length === 0 && <p className="demo-empty">No matching entries in this section.</p>}
+                        </div>
+                    </> : <>
+                        <div className="demo-hero">
+                            <div className="demo-hero-copy"><p className="demo-eyebrow">A COGNITIVE-PROCESSES LAB</p><h1>Explore the whole<br /><em>SuperAgents OS.</em></h1><p>Navigate the product architecture, discover its workspaces and inspect the capabilities planned for the local-first system.</p><div className="demo-hero-note"><ShieldCheck size={17} /> Safe public preview — no real data, credentials or provider calls.</div></div>
+                            <div className="demo-hero-art"><div className="demo-orbit orbit-one" /><div className="demo-orbit orbit-two" /><div className="demo-orbit-core"><Sparkles size={34} /></div><span className="orbit-node node-one" /><span className="orbit-node node-two" /><span className="orbit-node node-three" /></div>
+                        </div>
+                        <div className="demo-section-heading"><div><p className="demo-eyebrow">THE SYSTEM</p><h2>Six connected workspaces</h2></div><span>{navigation.length} areas</span></div>
+                        <div className="demo-workspace-grid">
+                            {navigation.map((entry, index) => {
+                                const Icon = WORKSPACE_ICONS[index % WORKSPACE_ICONS.length];
+                                return <button key={entry.id} className="demo-workspace-card" onClick={() => openWorkspace(entry.id)}>
+                                    <span className="demo-card-icon"><Icon size={20} /></span><span className="demo-card-count">{entry.itemCount} entries</span><b>{WORKSPACE_LABELS[entry.id] ?? humanize(entry.id)}</b><p>{WORKSPACE_DESCRIPTIONS[entry.id] ?? 'Explore this area of SuperAgents OS.'}</p><span className="demo-card-link">Explore workspace <ArrowRight size={15} /></span>
+                                </button>;
+                            })}
+                        </div>
+                    </>}
+                    <footer className="demo-footer">SuperAgents OS · Open-source · Local-first · Public demonstration</footer>
+                </div>
+            </main>
+        </div>
+    );
+}

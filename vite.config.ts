@@ -81,6 +81,10 @@ export default defineConfig({
         minify: 'esbuild',
         chunkSizeWarningLimit: 700,
         rollupOptions: {
+            input: {
+                main: path.resolve(__dirname, 'index.html'),
+                demo: path.resolve(__dirname, 'demo.html'),
+            },
             external: [],
             output: {
                 manualChunks(id) {
