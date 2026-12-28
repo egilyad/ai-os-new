@@ -9,7 +9,7 @@ import type { ProvenanceRef } from '../../kernel/contracts/provenance-link';
  * выбранной стартовой ссылки.
  */
 const KIND_LABEL: Record<string, string> = {
-    debate: 'Фбаты',
+    debate: 'Дебаты',
     memory: 'Память',
     crystal: 'Кристалл',
     synthesis: 'Синтез',
