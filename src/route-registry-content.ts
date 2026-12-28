@@ -3,25 +3,10 @@ import type { NavSection } from './types/routing';
 
 export const CONTENT_SECTIONS: NavSection[] = [
     {
-        // In-app Wiki portal: home, map, guide, panel encyclopedia, links, news.
+        // Documentation is hosted separately on the public Wiki; tools remain in the admin.
         id: 'section-wiki',
         labelKey: 'nav.section_wiki',
         items: [
-            {
-                id: 'wiki',
-                labelKey: 'nav.wiki',
-                icon: Icons.bookOpen,
-                color: 'var(--success)',
-                lazy: true,
-            },
-            {
-                id: 'wiki-brain',
-                labelKey: 'nav.wiki_brain',
-                icon: Icons.bookOpen,
-                color: '#0ea5e9',
-                lazy: true,
-                experimental: true,
-            },
             {
                 id: 'knowledge-gap-discovery',
                 componentId: 'knowledge-gap-discovery',
