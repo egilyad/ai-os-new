@@ -25,18 +25,20 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Build production admin
         env:
-          PERF_NO_SOURCEMAP: '1'
-        run: npm run build:skip-typecheck
+          VITE_APP_ORIGIN: https://example.com
+          VITE_BUILD_ID: ${{ github.sha }}
+          VITE_BASE_PATH: /ai-os-new/
+        run: npm run build
       - name: Measure cold and warm loads
         run: |
           npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/admin-preview.log 2>&1 &
           preview_pid=$!
           trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
           for i in $(seq 1 60); do
-            if curl -fsS http://127.0.0.1:4173/ > /dev/null; then break; fi
+            if curl -fsS http://127.0.0.1:4173/ai-os-new/ > /dev/null; then break; fi
             sleep 1
           done
-          node scripts/measure-admin-load.mjs http://127.0.0.1:4173/ | tee admin-performance.jsonl
+          node scripts/measure-admin-load.mjs http://127.0.0.1:4173/ai-os-new/ | tee admin-performance.jsonl
       - name: Upload measurement
         if: always()
         uses: actions/upload-artifact@v4
