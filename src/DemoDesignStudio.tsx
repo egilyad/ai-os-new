@@ -1,10 +1,13 @@
 import { useState } from 'react';
 
-type StudioKind = 'planner' | 'scratchpad' | 'prompts' | 'roles' | 'debate-templates' | 'projects' | 'research-cockpit';
+type StudioKind = 'concept-blender' | 'agent-comparison' | 'agent-protocol' | 'planner' | 'scratchpad' | 'prompts' | 'roles' | 'debate-templates' | 'projects' | 'research-cockpit';
 type Draft = { title: string; body: string; steps: { text: string; done: boolean }[] };
 type Drafts = Record<StudioKind, Draft>;
 
 const initialDrafts = (): Drafts => ({
+    'concept-blender': { title: 'Sample concept blend', body: 'Combine two fictional ideas into a new hypothesis.', steps: [{ text: 'Concept A', done: false }, { text: 'Concept B', done: false }, { text: 'Emergent idea', done: false }] },
+    'agent-comparison': { title: 'Sample agent comparison', body: 'Compare fictional agents using the same criteria.', steps: [{ text: 'Agent A', done: false }, { text: 'Agent B', done: false }, { text: 'Comparison criteria', done: false }] },
+    'agent-protocol': { title: 'Sample agent protocol', body: 'Define a fictional handoff between agents.', steps: [{ text: 'Input contract', done: false }, { text: 'Handoff', done: false }, { text: 'Output contract', done: false }] },
     'debate-templates': { title: 'Sample debate', body: 'Compare two perspectives on a fictional question.', steps: [{ text: 'Opening positions', done: false }, { text: 'Rebuttals', done: false }, { text: 'Synthesis', done: false }] },
     projects: { title: 'Sample project', body: 'A fictional project brief.', steps: [{ text: 'Define scope', done: false }, { text: 'Review outcome', done: false }] },
     'research-cockpit': { title: 'Sample research brief', body: 'Investigate a fictional question.', steps: [{ text: 'Define question', done: false }, { text: 'Review evidence', done: false }] },
@@ -17,7 +20,7 @@ const initialDrafts = (): Drafts => ({
 });
 
 export function isStudioKind(id: string): id is StudioKind {
-    return id === 'debate-templates' || id === 'projects' || id === 'research-cockpit' || id === 'planner' || id === 'scratchpad' || id === 'prompts' || id === 'roles';
+    return id === 'concept-blender' || id === 'agent-comparison' || id === 'agent-protocol' || id === 'debate-templates' || id === 'projects' || id === 'research-cockpit' || id === 'planner' || id === 'scratchpad' || id === 'prompts' || id === 'roles';
 }
 
 export function useDemoDrafts() {
@@ -32,15 +35,15 @@ export function DemoDesignStudio({ kind, drafts, setDrafts }: {
     const [newStep, setNewStep] = useState('');
     const draft = drafts[kind];
     const update = (patch: Partial<Draft>) => setDrafts(prev => ({ ...prev, [kind]: { ...prev[kind], ...patch } }));
-    const labels: Record<StudioKind, string> = { planner: 'Plan designer', scratchpad: 'Scratchpad', prompts: 'Prompt designer', roles: 'Role designer', 'debate-templates': 'Debate template designer', projects: 'Project designer', 'research-cockpit': 'Research brief designer' };
+    const labels: Record<StudioKind, string> = { 'concept-blender': 'Concept blend designer', 'agent-comparison': 'Agent comparison designer', 'agent-protocol': 'Agent protocol designer', planner: 'Plan designer', scratchpad: 'Scratchpad', prompts: 'Prompt designer', roles: 'Role designer', 'debate-templates': 'Debate template designer', projects: 'Project designer', 'research-cockpit': 'Research brief designer' };
     return <section className="demo-studio">
         <p className="demo-eyebrow">BROWSER DESIGN STUDIO · SESSION ONLY</p>
         <h1>{labels[kind]}</h1>
         <p>Edit the fictional example below. Changes stay in this open page session and reset on reload. No AI calls, keys or local files.</p>
         <label>Title<input value={draft.title} onChange={e => update({ title: e.target.value })} /></label>
         <label>{kind === 'roles' ? 'Responsibilities' : kind === 'prompts' ? 'Prompt text' : 'Notes'}<textarea rows={6} value={draft.body} onChange={e => update({ body: e.target.value })} /></label>
-        {(kind === 'planner' || kind === 'debate-templates' || kind === 'projects' || kind === 'research-cockpit') && <div>
-            <h2>{kind === 'debate-templates' ? 'Debate stages' : 'Steps'}</h2>
+        {(kind === 'concept-blender' || kind === 'agent-comparison' || kind === 'agent-protocol' || kind === 'planner' || kind === 'debate-templates' || kind === 'projects' || kind === 'research-cockpit') && <div>
+            <h2>{kind === 'debate-templates' ? 'Debate stages' : kind === 'concept-blender' ? 'Concepts and hypothesis' : kind === 'agent-comparison' ? 'Comparison items' : kind === 'agent-protocol' ? 'Protocol stages' : 'Steps'}</h2>
             {draft.steps.map((step, index) => <div className="demo-studio-step" key={index}>
                 <label><input type="checkbox" checked={step.done} onChange={e => update({ steps: draft.steps.map((s, i) => i === index ? { ...s, done: e.target.checked } : s) })} /> {step.text}</label>
                 <button type="button" onClick={() => update({ steps: draft.steps.filter((_, i) => i !== index) })}>Remove</button>
