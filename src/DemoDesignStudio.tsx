@@ -45,7 +45,8 @@ export function DemoDesignStudio({ kind, drafts, setDrafts }: {
         {(kind === 'concept-blender' || kind === 'agent-comparison' || kind === 'agent-protocol' || kind === 'planner' || kind === 'debate-templates' || kind === 'projects' || kind === 'research-cockpit') && <div>
             <h2>{kind === 'debate-templates' ? 'Debate stages' : kind === 'concept-blender' ? 'Concepts and hypothesis' : kind === 'agent-comparison' ? 'Comparison items' : kind === 'agent-protocol' ? 'Protocol stages' : 'Steps'}</h2>
             {draft.steps.map((step, index) => <div className="demo-studio-step" key={index}>
-                <label><input type="checkbox" checked={step.done} onChange={e => update({ steps: draft.steps.map((s, i) => i === index ? { ...s, done: e.target.checked } : s) })} /> {step.text}</label>
+                <label><input type="checkbox" checked={step.done} onChange={e => update({ steps: draft.steps.map((s, i) => i === index ? { ...s, done: e.target.checked } : s) })} /> </label>
+                <input aria-label={'Step ' + (index + 1)} value={step.text} onChange={e => update({ steps: draft.steps.map((s, i) => i === index ? { ...s, text: e.target.value } : s) })} />
                 <button type="button" onClick={() => update({ steps: draft.steps.filter((_, i) => i !== index) })}>Remove</button>
             </div>)}
             <form onSubmit={e => { e.preventDefault(); if (newStep.trim()) { update({ steps: [...draft.steps, { text: newStep.trim(), done: false }] }); setNewStep(''); } }}>
