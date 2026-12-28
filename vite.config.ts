@@ -105,7 +105,10 @@ export default defineConfig({
                         }
                         // AR5-01: monaco is ~2MB — keep it in its own chunk
                         // instead of the entry chunk.
-                        if (id.includes('monaco-editor')) {
+                        // Match the actual runtime package only. A broad `monaco-editor` substring
+                        // also catches `@monaco-editor/react`, making every lazy editor
+                        // statically depend on the heavyweight Monaco runtime chunk.
+                        if (id.includes('/node_modules/monaco-editor/')) {
                             return 'vendor-monaco';
                         }
                         if (
