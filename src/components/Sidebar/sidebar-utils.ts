@@ -14,7 +14,8 @@ export function getRecent(): string[] {
 
 export function getPinned(): string[] {
     try {
-        return (safeJsonParse(ssrSafeStorage.getItem(PINNED_KEY) || '[]') as string[]) ?? [];
+        const parsed = safeJsonParse<unknown>(ssrSafeStorage.getItem(PINNED_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed.filter((value): value is string => typeof value === 'string') : [];
     } catch {
         return [];
     }
@@ -32,8 +33,9 @@ const COLLAPSED_KEY = 'mavis:collapsedSections';
 
 export function getCollapsedSections(): Set<string> {
     try {
-        return new Set<string>(
-            (safeJsonParse(ssrSafeStorage.getItem(COLLAPSED_KEY) || '[]') as string[]) ?? [],
+        const parsed = safeJsonParse<unknown>(ssrSafeStorage.getItem(COLLAPSED_KEY) || '[]');
+        return new Set(
+            Array.isArray(parsed) ? parsed.filter((value): value is string => typeof value === 'string') : [],
         );
     } catch {
         return new Set<string>();
