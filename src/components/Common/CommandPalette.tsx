@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { NAV_SECTIONS } from '../../route-registry';
+import { getNavigationSections } from '../../route-registry';
+import { getNavigationItemPath } from '../../navigation/get-navigation-item-path';
+import { usePluginNavigationVersion } from '../../navigation/use-plugin-navigation';
 import { useTranslation } from '../../i18n/useTranslation';
 import { agentService, sessionManager } from '../../kernel/instances';
 import { crystalVault } from '../../kernel/instances/services-extras';
@@ -20,6 +22,7 @@ const CommandPalette: React.FC = () => {
     const [idx, setIdx] = useState(0);
     const inputRef = useRef<HTMLInputElement>(null);
     const [dynamic, setDynamic] = useState<PaletteItem[]>([]);
+    const pluginNavigationVersion = usePluginNavigationVersion();
 
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
@@ -99,15 +102,15 @@ const CommandPalette: React.FC = () => {
 
     const panels = useMemo<PaletteItem[]>(
         () =>
-            NAV_SECTIONS.flatMap((s) =>
+            getNavigationSections().flatMap((s) =>
                 s.items.map((item) => ({
                     id: item.id,
-                    label: t(item.labelKey),
+                    label: item.label ?? t(item.labelKey),
                     section: t(s.labelKey),
-                    target: item.id,
+                    target: getNavigationItemPath(item),
                 })),
             ),
-        [t],
+        [t, pluginNavigationVersion],
     );
 
     const all = useMemo(() => [...panels, ...dynamic], [panels, dynamic]);
@@ -129,7 +132,7 @@ const CommandPalette: React.FC = () => {
     if (!open) return null;
 
     const handleSelect = (item: PaletteItem) => {
-        navigate(`/${item.target}`);
+        navigate(item.target.startsWith('/') ? item.target : `/${item.target}`);
         setOpen(false);
         setQuery('');
     };

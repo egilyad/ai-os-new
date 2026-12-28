@@ -43,6 +43,7 @@ const NotFound: React.FC = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const [searchVal, setSearchVal] = useState('');
+    const pluginNavigationVersion = usePluginNavigationVersion();
     const suggestions = React.useMemo(() => {
         const allItems = getNavigationSections().flatMap((s) => s.items);
         const pathPart = location.pathname.split('/').filter(Boolean).pop()?.toLowerCase() || '';
@@ -55,7 +56,7 @@ const NotFound: React.FC = () => {
                 .slice(0, 6);
         }
         return allItems.slice(0, 8);
-    }, [location.pathname, t]);
+    }, [location.pathname, t, pluginNavigationVersion]);
     const filtered = React.useMemo(() => {
         if (!searchVal) return suggestions;
         const q = searchVal.toLowerCase();
@@ -64,7 +65,7 @@ const NotFound: React.FC = () => {
                 return (item.label ?? t(item.labelKey)).toLowerCase().includes(q) || item.id.includes(q);
             })
             .slice(0, 8);
-    }, [searchVal, suggestions, t]);
+    }, [searchVal, suggestions, t, pluginNavigationVersion]);
 
     return (
         <div

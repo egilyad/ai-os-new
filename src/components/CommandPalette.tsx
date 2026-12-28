@@ -203,9 +203,12 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, t
     const [selected, setSelected] = useState(0);
     const inputRef = useRef<HTMLInputElement>(null);
     const listRef = useRef<HTMLDivElement>(null);
-    usePluginNavigationVersion();
+    const pluginNavigationVersion = usePluginNavigationVersion();
 
-    const staticItems = useMemo(() => buildItems(t), [t, open]);
+    const staticItems = useMemo(
+        () => buildItems(t),
+        [t, open, pluginNavigationVersion],
+    );
     const agentItems = useMemo<PaletteItem[]>(() => {
         try {
             return agentService.getAgents().map((a) => ({
