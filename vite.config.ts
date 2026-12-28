@@ -77,7 +77,7 @@ export default defineConfig({
         // (no `//# sourceMappingURL=` emitted). Maps are uploaded to
         // Sentry/Datadog by `scripts/upload-sourcemaps.mjs` and never served
         // to clients, so production source is not leaked.
-        sourcemap: 'hidden',
+        sourcemap: process.env.PERF_NO_SOURCEMAP === '1' ? false : 'hidden',
         minify: 'esbuild',
         chunkSizeWarningLimit: 700,
         rollupOptions: {
