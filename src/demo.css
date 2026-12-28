@@ -13,3 +13,5 @@
 .demo-route-copy small+small{margin-top:4px;color:#81776c}
 
 .demo-tab-description{max-width:760px;margin:-5px 0 17px;color:#817a70;font-size:11px;line-height:1.65}
+
+.demo-route-description{white-space:normal;line-height:1.45;color:#817a70;max-width:48ch}

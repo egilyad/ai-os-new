@@ -102,7 +102,7 @@ function DemoNotice({ item }: { item: DemoNavigationItem }) {
             <div className="demo-notice-icon"><LockKeyhole size={22} /></div>
             <p className="demo-eyebrow">PUBLIC DEMO · PREVIEW MODE</p>
             <span className={`demo-item-status status-${presentation.status}`}>{presentation.label}</span>
-            <h1>{humanize(item.id)}</h1>
+            <h1>{presentation.label}</h1>
             <p className="demo-lead">{presentation.description}</p>
             <p className="demo-muted">{decision.allowed ? 'Approved limited demo presentation.' : decision.reason}</p>
             <div className="demo-notice-rule" />
@@ -189,9 +189,12 @@ export default function DemoApp() {
                         <p className="demo-tab-description">{activeTab ? getDemoTabDescription(workspace.id, activeTab.id) : ''}</p>
                         <label className="demo-search"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search all sections in this workspace" /></label>
                         <div className="demo-route-grid">
-                            {filteredItems.map(({ item, tabId: resultTabId, tabLabel }) => <button key={item.id} className="demo-route-card" onClick={() => { setTabId(resultTabId); openItem(item); }}>
-                                <span className="demo-route-icon"><Blocks size={18} /></span><span className="demo-route-copy"><b>{humanize(item.id)}</b><small>{tabLabel}</small><small>{getDemoItemPresentation(item).label}</small></span><ArrowRight size={16} className="demo-route-arrow" />
-                            </button>)}
+                            {filteredItems.map(({ item, tabId: resultTabId, tabLabel }) => {
+                                const presentation = getDemoItemPresentation(item);
+                                return <button key={item.id} className="demo-route-card" onClick={() => { setTabId(resultTabId); openItem(item); }}>
+                                    <span className="demo-route-icon"><Blocks size={18} /></span><span className="demo-route-copy"><b>{presentation.label}</b><small>{tabLabel}</small><small>{presentation.status === 'curated-read-only' ? 'Curated · read-only' : presentation.status === 'disabled-placeholder' ? 'Disabled in public demo' : 'Local feature · preview only'}</small><small className="demo-route-description">{presentation.description}</small></span><ArrowRight size={16} className="demo-route-arrow" />
+                                </button>;
+                            })}
                             {filteredItems.length === 0 && <p className="demo-empty">No matching entries in this section.</p>}
                         </div>
                     </> : <>
