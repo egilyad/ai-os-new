@@ -6,6 +6,9 @@ on:
     paths:
       - "website/**"
       - "index.html"
+      - "demo.html"
+      - "src/**"
+      - "vite.config.ts"
       - "sitemap.xml"
       - "robots.txt"
       - ".github/workflows/see-guru-pages.yml"
