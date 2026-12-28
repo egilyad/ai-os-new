@@ -30,7 +30,9 @@ jobs:
           VITE_BASE_PATH: /ai-os-new/
         run: npm run build
       - name: Measure cold and warm loads
+        shell: bash
         run: |
+          set -o pipefail
           npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/admin-preview.log 2>&1 &
           preview_pid=$!
           trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
