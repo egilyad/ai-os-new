@@ -23,6 +23,10 @@ const DebateHistoryPage: React.FC = () => {
         const unsub = eventBus.onSafe<DebateSession>('debate:updated', () => {
             refreshHistory();
         });
+        // getDebateHistory starts its IndexedDB load asynchronously. The load can
+        // finish between the initial render and this effect's subscription, so
+        // re-read after subscribing to cover an already-emitted history-loaded event.
+        refreshHistory();
         return unsub;
     }, [refreshHistory]);
 
