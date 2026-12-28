@@ -10,6 +10,7 @@ Public Web/Mobile is an explorer and design environment, not the operational PC 
 - Projects, Debate Templates and Research Cockpit: initial session-only brief and stage editors using the shared design studio. These are synthetic examples, not operational project, debate or research engines.
 - Concept Blender, Agent Comparison and Agent Protocol: session-only editable design outlines in DemoDesignStudio. No blending engine, agent execution or protocol transport. Stage labels can now be edited in all design studios.
 - Workflows, Tasks and Hypothesis Generator: session-only editable outlines for workflow stages, task lists and hypothesis validation. No execution, scheduling or research calls.
+- Cognitive Builder, Agents, Mission and Skills: fictional session-only design outlines. Process stages, agent profiles, mission criteria and skill structures can be edited; no agent runtime or execution. All studio stages can be reordered.
 - Further browser-compatible panels: candidates for dependency and side-effect review before extraction.
 - React/TypeScript compile to browser JavaScript; Node is needed for the build, not for serving static output.
 
