@@ -7,6 +7,7 @@ import { sectionVisual } from '../navigation-visuals';
 import { getNavigationSections, NAV_SECTIONS } from '../route-registry';
 import { buildSidebarWorkspaces } from '../navigation/sidebar-workspaces';
 import { filterSidebarWorkspaces } from '../navigation/filter-sidebar-workspaces';
+import { getCompactNavigationLabel } from '../navigation/compact-navigation-label';
 import {
     getPinned,
     savePinned,
@@ -343,6 +344,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                             item.featureFlag && !featureFlags[item.featureFlag]
                                         );
                                         const isPlanned = item.status === 'planned';
+                                        const itemLabel = item.label ?? t(item.labelKey);
+                                        const compactContextLabel = getCompactNavigationLabel(
+                                            t(workspace.label),
+                                            section.label ? t(section.label) : t(section.labelKey),
+                                            itemLabel,
+                                        );
                                         return (
                                             <button
                                                 key={item.id}
@@ -352,20 +359,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                                         onMobileMenuClose();
                                                     }
                                                 }}
-                                                className={`nav-item ${
+                                                className={`nav-item ${compact ? 'nav-item--compact' : ''} ${
                                                     activeTab === item.id ||
                                                     (item.path && location.pathname === item.path)
                                                         ? 'active'
                                                         : ''
                                                 }`}
+                                                data-workspace-id={workspace.id}
+                                                data-tab-id={section.id}
                                                 aria-current={
                                                     activeTab === item.id ? 'page' : undefined
                                                 }
                                                 disabled={isDisabled}
-                                                aria-label={item.label ?? t(item.labelKey)}
+                                                aria-label={compact ? compactContextLabel : itemLabel}
                                                 title={
-                                                    compact ? (item.label ?? t(item.labelKey)) : isPlanned
-                                                        ? `${navLabelKey[item.id] ? t(navLabelKey[item.id]!) : (item.label ?? item.id)} — Planned`
+                                                    compact ? compactContextLabel : isPlanned
+                                                        ? `${navLabelKey[item.id] ? t(navLabelKey[item.id]!) : itemLabel} — Planned`
                                                         : undefined
                                                 }
                                                 style={
@@ -409,7 +418,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                                                 whiteSpace: 'nowrap',
                                                             }}
                                                         >
-                                                            {item.label ?? t(item.labelKey)}
+                                                            {itemLabel}
                                                         </span>
                                                         {isPlanned && (
                                                             <span
