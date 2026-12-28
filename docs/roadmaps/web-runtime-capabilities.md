@@ -1,0 +1,18 @@
+# Web / Mobile capability map
+
+## Boundary
+Public Web/Mobile is an explorer and design environment, not the operational PC runtime. Use fictional examples only; no real user records, credentials, provider calls or local process connections. Keep existing desktop navigation intact.
+
+## Browser capabilities
+- Navigation, curated Wiki and search, public component passports: implemented in demo.
+- Planner, scratchpad, prompt and role designers: initial session-only editable examples in DemoDesignStudio. State survives navigation within the page, resets on reload. These are not the full desktop panels.
+- Graph editing, project design, debate design and other browser-compatible panels: candidates for dependency and side-effect review before extraction.
+- React/TypeScript compile to browser JavaScript; Node is needed for the build, not for serving static output.
+
+## Local runtime
+- CLI, process execution, browser automation, unrestricted filesystem and local model hosting require a local runtime or host bridge (Node, Python or equivalent).
+- Provider execution and credentials remain outside public demo. Browser APIs have permission and platform limits.
+- Operational agents and research workflows may combine browser-side orchestration with external execution; review each dependency individually.
+
+## Verification
+This first extraction has not yet been verified in deployed mobile browsers. Check navigation, editing, reset and no network calls from the studio; check production build and Pages deployment. Do not infer operational readiness from a visible menu entry.
