@@ -425,6 +425,8 @@ jobs:
             fail-fast: false
             matrix:
                 include:
+                    - name: public-demo
+                      spec: 'e2e/public-demo.spec.ts'
                     - name: basic-routes-a
                       spec: 'e2e/basic-flow.spec.ts e2e/routes-a-flow.spec.ts'
                     - name: routes-b
