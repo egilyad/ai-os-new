@@ -45,6 +45,8 @@ const NotFound: React.FC = () => {
     const [searchVal, setSearchVal] = useState('');
     const pluginNavigationVersion = usePluginNavigationVersion();
     const suggestions = React.useMemo(() => {
+        // Recompute when plugin navigation contributions change.
+        void pluginNavigationVersion;
         const allItems = getNavigationSections().flatMap((s) => s.items);
         const pathPart = location.pathname.split('/').filter(Boolean).pop()?.toLowerCase() || '';
         if (pathPart) {
@@ -58,6 +60,8 @@ const NotFound: React.FC = () => {
         return allItems.slice(0, 8);
     }, [location.pathname, t, pluginNavigationVersion]);
     const filtered = React.useMemo(() => {
+        // Keep the filtered registry view in sync with plugin navigation.
+        void pluginNavigationVersion;
         if (!searchVal) return suggestions;
         const q = searchVal.toLowerCase();
         return getNavigationSections().flatMap((s) => s.items)

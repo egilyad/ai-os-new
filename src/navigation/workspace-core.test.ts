@@ -9,12 +9,13 @@ const sections: NavSection[] = [{
     id: 'test', labelKey: 'nav.overview', items: [item('dashboard'), item('assistant')],
 }];
 const workspaces: WorkspaceDescriptor[] = [{
-    id: 'workspace', tabs: [{ id: 'tab', routeIds: ['assistant', 'dashboard'] }],
+    id: 'workspace', entryRouteId: 'assistant', tabs: [{ id: 'tab', routeIds: ['assistant', 'dashboard'] }],
 }];
 
 describe('workspace navigation core', () => {
     it('preserves declared order and original route metadata', () => {
         const projected = projectWorkspaces(workspaces, sections);
+        expect(projected[0].entryRouteId).toBe('assistant');
         expect(projected[0].tabs[0].items.map((entry) => entry.id)).toEqual(['assistant', 'dashboard']);
         expect(projected[0].tabs[0].items[0]).toBe(sections[0].items[1]);
         expect(validateWorkspaceMapping(workspaces, sections)).toEqual([]);

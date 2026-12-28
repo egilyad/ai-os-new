@@ -104,6 +104,8 @@ const CommandPalette: React.FC = () => {
     }, [open]);
 
     const panels = useMemo<PaletteItem[]>(() => {
+        // Rebuild when plugin navigation contributions change.
+        void pluginNavigationVersion;
         const available = getNavigationSections();
         const workspaces = buildSidebarWorkspaces(NAV_SECTIONS, available);
         return workspaces.flatMap((workspace) => {

@@ -136,7 +136,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
     const query = sidebarSearchQuery.trim();
     const allNavWorkspaces = useMemo(
-        () => buildSidebarWorkspaces(NAV_SECTIONS, getNavigationSections()),
+        () => {
+            // Re-project when plugin navigation contributions change.
+            void pluginNavigationVersion;
+            return buildSidebarWorkspaces(NAV_SECTIONS, getNavigationSections());
+        },
         [pluginNavigationVersion],
     );
     const routePaths = useMemo(() => Object.fromEntries(allNavWorkspaces.flatMap((workspace) =>

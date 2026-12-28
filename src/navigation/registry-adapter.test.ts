@@ -8,7 +8,7 @@ const route = (id: string, path?: string): RouteMeta => ({
 });
 const section = (items: RouteMeta[]): NavSection => ({ id: 'test', labelKey: 'nav.overview', items });
 const placements: NavigationTabPlacement[] = [{
-    workspaceId: 'workspace', tabId: 'home', label: 'Обзор',
+    workspaceId: 'workspace', tabId: 'home', label: 'Обзор', entryRouteId: 'dashboard',
     features: [
         { id: 'dashboard', kind: 'static-route', path: '/' },
         { id: 'component-registry', kind: 'component-passport', path: '/component-registry' },
@@ -38,6 +38,7 @@ describe('registry adapter', () => {
     });
     it('preserves workspace and tab order', () => {
         const descriptors = descriptorsFromPlacements(placements);
+        expect(descriptors[0].entryRouteId).toBe('dashboard');
         expect(descriptors[0].tabs[0].routeIds).toEqual(['dashboard', 'component-registry']);
     });
 });

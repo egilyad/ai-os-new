@@ -9,12 +9,15 @@ export interface NavigationTabPlacement {
     readonly workspaceId: string;
     readonly tabId: string;
     readonly label: string;
+    /** Existing registry route used when opening the workspace hub card. */
+    readonly entryRouteId?: string;
     readonly features: readonly FeaturePlacement[];
 }
 export const NAVIGATION_PLACEMENTS: readonly NavigationTabPlacement[] = [
   {
     "workspaceId": "workspace",
     "tabId": "home",
+    "entryRouteId": "assistant",
     "label": "Обзор",
     "features": [
       {
@@ -217,6 +220,7 @@ export const NAVIGATION_PLACEMENTS: readonly NavigationTabPlacement[] = [
   {
     "workspaceId": "cognitive-lab",
     "tabId": "debate-studio",
+    "entryRouteId": "debate",
     "label": "Дебаты и синтез",
     "features": [
       {
@@ -914,6 +918,7 @@ export const NAVIGATION_PLACEMENTS: readonly NavigationTabPlacement[] = [
   {
     "workspaceId": "agents",
     "tabId": "directory",
+    "entryRouteId": "agents",
     "label": "Каталог и идентичность",
     "features": [
       {
@@ -1062,6 +1067,7 @@ export const NAVIGATION_PLACEMENTS: readonly NavigationTabPlacement[] = [
   {
     "workspaceId": "knowledge",
     "tabId": "library",
+    "entryRouteId": "knowledge",
     "label": "База знаний",
     "features": [
       {
@@ -1173,6 +1179,7 @@ export const NAVIGATION_PLACEMENTS: readonly NavigationTabPlacement[] = [
   {
     "workspaceId": "engineering",
     "tabId": "architecture",
+    "entryRouteId": "project-os",
     "label": "Архитектура и проект",
     "features": [
       {
@@ -1361,6 +1368,7 @@ export const NAVIGATION_PLACEMENTS: readonly NavigationTabPlacement[] = [
   {
     "workspaceId": "administration",
     "tabId": "providers",
+    "entryRouteId": "settings",
     "label": "Провайдеры и модели",
     "features": [
       {

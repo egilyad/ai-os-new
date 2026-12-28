@@ -7,11 +7,11 @@ import { projectWorkspaces, validateWorkspaceMapping, type WorkspaceDescriptor }
  * Plugin contributions are supplied separately and remain dynamic.
  */
 export function descriptorsFromPlacements(tabs: readonly NavigationTabPlacement[]): WorkspaceDescriptor[] {
-    const workspaces = new Map<string, { id: string; tabs: { id: string; routeIds: string[] }[] }>();
+    const workspaces = new Map<string, { id: string; entryRouteId?: string; tabs: { id: string; routeIds: string[] }[] }>();
     for (const tab of tabs) {
         let workspace = workspaces.get(tab.workspaceId);
         if (!workspace) {
-            workspace = { id: tab.workspaceId, tabs: [] };
+            workspace = { id: tab.workspaceId, entryRouteId: tab.entryRouteId, tabs: [] };
             workspaces.set(tab.workspaceId, workspace);
         }
         workspace.tabs.push({ id: tab.tabId, routeIds: tab.features.map((feature) => feature.id) });

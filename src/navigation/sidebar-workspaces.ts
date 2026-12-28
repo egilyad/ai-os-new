@@ -7,6 +7,7 @@ export interface SidebarSection extends NavSection {
 export interface SidebarWorkspace {
     id: string;
     label: string;
+    entryRouteId?: string;
     sections: SidebarSection[];
 }
 
@@ -30,6 +31,7 @@ export function buildSidebarWorkspaces(
     const workspaces: SidebarWorkspace[] = result.workspaces.map(w => ({
         id: w.id,
         label: 'navigation.workspace.' + w.id,
+        entryRouteId: w.entryRouteId,
         sections: w.tabs.map(tab => {
             const items = tab.items.filter(item => {
                 if (assigned.has(item.id)) return false;

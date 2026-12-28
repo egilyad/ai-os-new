@@ -8,6 +8,7 @@ export interface WorkspaceTab {
 
 export interface WorkspaceDescriptor {
     readonly id: string;
+    readonly entryRouteId?: string;
     readonly tabs: readonly WorkspaceTab[];
 }
 
@@ -23,6 +24,7 @@ export interface ProjectedTab {
 
 export interface ProjectedWorkspace {
     readonly id: string;
+    readonly entryRouteId?: string;
     readonly tabs: readonly ProjectedTab[];
 }
 
@@ -68,6 +70,7 @@ export function projectWorkspaces(
     }
     return workspaces.map((workspace) => ({
         id: workspace.id,
+        entryRouteId: workspace.entryRouteId,
         tabs: workspace.tabs.map((tab) => ({
             id: tab.id,
             items: tab.routeIds.flatMap((id) => {

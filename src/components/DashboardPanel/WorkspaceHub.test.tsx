@@ -10,12 +10,12 @@ vi.mock('../../route-registry', () => ({
 }));
 vi.mock('../../navigation/sidebar-workspaces', () => ({
     buildSidebarWorkspaces: () => [
-        { id: 'workspace', label: 'Workspace', sections: [{ id: 'home', labelKey: 'home', items: [{ id: 'assistant', labelKey: 'Assistant' }] }] },
-        { id: 'cognitive-lab', label: 'Cognitive Lab', sections: [{ id: 'debates', labelKey: 'debates', items: [{ id: 'debate', labelKey: 'Debate' }] }] },
-        { id: 'agents', label: 'Agents', sections: [{ id: 'runtime', labelKey: 'runtime', items: [{ id: 'agents', labelKey: 'Agents' }] }] },
-        { id: 'knowledge', label: 'Knowledge', sections: [{ id: 'library', labelKey: 'library', items: [{ id: 'knowledge', labelKey: 'Knowledge' }] }] },
-        { id: 'engineering', label: 'Engineering', sections: [{ id: 'architecture', labelKey: 'architecture', items: [{ id: 'project-os', labelKey: 'Project OS' }] }] },
-        { id: 'administration', label: 'Administration', sections: [{ id: 'settings', labelKey: 'settings', items: [{ id: 'settings', labelKey: 'Settings' }] }] },
+        { id: 'workspace', label: 'Workspace', entryRouteId: 'assistant', sections: [{ id: 'home', labelKey: 'home', items: [{ id: 'assistant', labelKey: 'Assistant' }] }] },
+        { id: 'cognitive-lab', label: 'Cognitive Lab', entryRouteId: 'debate', sections: [{ id: 'debates', labelKey: 'debates', items: [{ id: 'debate', labelKey: 'Debate' }] }] },
+        { id: 'agents', label: 'Agents', entryRouteId: 'agents', sections: [{ id: 'runtime', labelKey: 'runtime', items: [{ id: 'agents', labelKey: 'Agents' }] }] },
+        { id: 'knowledge', label: 'Knowledge', entryRouteId: 'knowledge', sections: [{ id: 'library', labelKey: 'library', items: [{ id: 'knowledge', labelKey: 'Knowledge' }] }] },
+        { id: 'engineering', label: 'Engineering', entryRouteId: 'project-os', sections: [{ id: 'architecture', labelKey: 'architecture', items: [{ id: 'project-os', labelKey: 'Project OS' }] }] },
+        { id: 'administration', label: 'Administration', entryRouteId: 'settings', sections: [{ id: 'settings', labelKey: 'settings', items: [{ id: 'settings', labelKey: 'Settings' }] }] },
     ],
 }));
 

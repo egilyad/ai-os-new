@@ -218,8 +218,12 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, t
     const pluginNavigationVersion = usePluginNavigationVersion();
 
     const staticItems = useMemo(
-        () => buildItems(t),
-        [t, open, pluginNavigationVersion],
+        () => {
+            // Rebuild when plugin navigation contributions change.
+            void pluginNavigationVersion;
+            return buildItems(t);
+        },
+        [t, pluginNavigationVersion],
     );
     const agentItems = useMemo<PaletteItem[]>(() => {
         try {
