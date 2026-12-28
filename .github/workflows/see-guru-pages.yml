@@ -90,3 +90,12 @@ jobs:
 
       - name: Verify the published Demo in Chromium
         run: node scripts/smoke-public-demo.mjs
+
+      
+      - name: Upload mobile Demo screenshot
+        if: always()
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v6.0.0
+        with:
+          name: public-demo-mobile-screenshot
+          path: /tmp/public-demo-mobile.png
+          if-no-files-found: ignore
