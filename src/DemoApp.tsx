@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { ArrowLeft, ArrowRight, Blocks, BookOpen, BrainCircuit, Compass, Grid2X2, LockKeyhole, Menu, Monitor, Search, ShieldCheck, Sparkles, Users } from 'lucide-react';
 import { buildDemoNavigation, type DemoNavigationItem } from './navigation/demo-navigation';
 import { resolveRouteCapability } from './navigation/route-capabilities';
@@ -54,11 +54,12 @@ export default function DemoApp() {
     const [mobileOpen, setMobileOpen] = useState(false);
     const workspace = navigation.find((entry) => entry.id === workspaceId) ?? null;
     const activeTab = workspace?.tabs.find((tab) => tab.id === tabId) ?? workspace?.tabs[0] ?? null;
-    const filteredItems = useMemo(() => {
-        if (!activeTab) return [];
-        const term = query.trim().toLowerCase();
-        return term ? activeTab.items.filter((item) => item.id.includes(term)) : activeTab.items;
-    }, [activeTab, query]);
+    const term = query.trim().toLowerCase();
+    const filteredItems = !activeTab
+        ? []
+        : term
+            ? activeTab.items.filter((item) => item.id.includes(term))
+            : activeTab.items;
 
     const openWorkspace = (id: string) => {
         const next = navigation.find((entry) => entry.id === id);
