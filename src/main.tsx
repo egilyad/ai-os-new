@@ -16,6 +16,26 @@ import { rootLogger } from './kernel/services/logger-service';
 
 const LOGGER = rootLogger.child('Main');
 
+// Recover once from a stale Vite dynamic-import URL after a deployment.
+// A short session guard prevents a permanently missing chunk from causing a reload loop.
+const PRELOAD_RECOVERY_KEY = 'superagents-vite-preload-recovery';
+const preloadErrorHandler = (event: Event) => {
+    event.preventDefault();
+    try {
+        const lastRecovery = Number(sessionStorage.getItem(PRELOAD_RECOVERY_KEY));
+        const now = Date.now();
+        if (!Number.isFinite(lastRecovery) || now - lastRecovery > 60_000) {
+            sessionStorage.setItem(PRELOAD_RECOVERY_KEY, String(now));
+            window.location.reload();
+            return;
+        }
+    } catch {
+        // Storage may be unavailable in a restricted browser context.
+    }
+    console.error('[Vite] Dynamic import failed after the one-time recovery attempt.');
+};
+window.addEventListener('vite:preloadError', preloadErrorHandler);
+
 // Global unhandled rejection handler — catches ONLY errors that somehow bypass
 // both the runtime.start() try/catch and all service-level error handlers.
 // Stored in variable so HMR dispose() can remove it.
@@ -169,6 +189,7 @@ if (import.meta.hot) {
     import.meta.hot.dispose(() => {
         window.removeEventListener('unhandledrejection', unhandledRejectionHandler);
         window.removeEventListener('error', globalErrorHandler);
+        window.removeEventListener('vite:preloadError', preloadErrorHandler);
         if (memTimer !== undefined) clearInterval(memTimer);
         (window as unknown as { __cleanupKeyStore?: () => void }).__cleanupKeyStore?.();
         runtime.shutdown();
