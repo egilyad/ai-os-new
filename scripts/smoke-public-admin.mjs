@@ -6,10 +6,18 @@ const browser = await chromium.launch({ headless: true });
 try {
     const page = await browser.newPage();
     const pageErrors = [];
+    const consoleErrors = [];
+    const failedRequests = [];
     const dashboardChunkResponses = [];
     const dashboardChunkFailures = [];
 
     page.on('pageerror', (error) => pageErrors.push(error.message));
+    page.on('console', (message) => {
+        if (message.type() === 'error') consoleErrors.push(message.text());
+    });
+    page.on('requestfailed', (request) => {
+        failedRequests.push(`${request.method()} ${request.url()}: ${request.failure()?.errorText ?? 'failed'}`);
+    });
     page.on('response', (response) => {
         if (/\/assets\/DashboardPanel-[^/]+\.js(?:\?|$)/.test(response.url())) {
             dashboardChunkResponses.push({
@@ -35,7 +43,22 @@ try {
         throw new Error(`Admin shell returned HTTP ${response?.status() ?? 'no response'}`);
     }
 
-    await page.locator('.sa-workspace-hub').waitFor({ state: 'visible', timeout: 60_000 });
+    try {
+        await page.locator('.sa-workspace-hub').waitFor({ state: 'visible', timeout: 60_000 });
+    } catch (error) {
+        const diagnostics = await page.evaluate(() => ({
+            url: location.href,
+            title: document.title,
+            rootText: document.querySelector('#root')?.textContent?.slice(0, 2000) ?? null,
+            rootHtml: document.querySelector('#root')?.innerHTML?.slice(0, 5000) ?? null,
+            scripts: [...document.scripts].map((script) => script.src || '[inline]'),
+            serviceWorkerController: Boolean(navigator.serviceWorker?.controller),
+        })).catch((diagnosticError) => ({ evaluateError: String(diagnosticError) }));
+        throw new Error(`Admin hub did not render. Diagnostics: ${JSON.stringify({
+            pageErrors, consoleErrors, failedRequests, dashboardChunkResponses, dashboardChunkFailures, diagnostics,
+            waitError: String(error),
+        })}`);
+    }
     const cards = await page.locator('.sa-workspace-card').count();
     if (cards !== 6) throw new Error(`Expected six dashboard workspaces, found ${cards}`);
 
