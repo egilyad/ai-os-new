@@ -958,3 +958,11 @@ Source: ai-os-audit.md, static review only. Full RivalLabs inventory is still pe
 - Remove static Wiki corpus imports from assistant wiring and MemoryGraph. Existing local WikiBrain pages remain available to project knowledge; automatic seeding from the public corpus is disabled. This is a behavior change, not a deletion of local data.
 - Validate production build and check that the wiki-articles chunk is absent. Measure startup again; previous performance job hid a timeout through tee, so no valid cold/warm baseline yet.
 - Follow-up: audit other wiki-related generated assets, demo navigation and public deep links, and validate runtime behavior in CI before further optimization.
+
+
+## Performance: Monaco tab-level lazy loading
+
+- EditorsPanel now dynamically imports CodeEditor only when the Code Editor tab is rendered, with a Suspense loading fallback.
+- Monaco remains self-hosted; no CDN or editor feature was removed.
+- Commits: ab05cfbd, 1f04b7e3.
+- Verification pending: production build, network requests on each Editors tab, and editor functionality after opening the code tab. This does not establish a reduction in initial app payload until the build and network traces are measured.
