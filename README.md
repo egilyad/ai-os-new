@@ -16,7 +16,7 @@
 
 **Русский** · [English](./README_EN.md)
 
-[🌐 Сайт](https://egilyad.github.io/ai-os-new/website/) · [🧭 Dev Hub](https://egilyad.github.io/ai-os-new/website/dev-hub/) · [🎬 Фильм](https://youtu.be/qyVvJ7oiVHc) · [📚 Вики](./docs/wiki/README.md) · [⚡ Быстрый старт](#-быстрый-старт) · [🏗 Архитектура](#-архитектура) · [🤝 Contributing](#-contributing) · [📖 Цитирование](#-цитирование)
+[🌐 Сайт](https://egilyad.github.io/ai-os-new/website/) · [🖥️ Demo админка](https://egilyad.github.io/ai-os-new/demo.html) · [🧭 Dev Hub](https://egilyad.github.io/ai-os-new/website/dev-hub/) · [🎬 Фильм](https://youtu.be/qyVvJ7oiVHc) · [📚 Вики](./docs/wiki/README.md) · [⚡ Быстрый старт](#-быстрый-старт) · [🏗 Архитектура](#-архитектура) · [🤝 Contributing](#-contributing) · [📖 Цитирование](#-цитирование)
 
 </div>
 
