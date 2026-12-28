@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { DemoGraphStudio, useDemoGraph } from './DemoGraphStudio';
 import { DemoDesignStudio, isStudioKind, useDemoDrafts } from './DemoDesignStudio';
 import { DEMO_COMPONENT_CATALOG } from './demo-component-catalog';
 import { DEMO_WIKI_ARTICLES, searchDemoWiki } from './demo-wiki';
@@ -118,6 +119,7 @@ function DemoNotice({ item }: { item: DemoNavigationItem }) {
 
 export default function DemoApp() {
     const [drafts, setDrafts] = useDemoDrafts();
+    const [graph, setGraph] = useDemoGraph();
     const [workspaceId, setWorkspaceId] = useState<string | null>(null);
     const [tabId, setTabId] = useState<string | null>(null);
     const [activeItem, setActiveItem] = useState<DemoNavigationItem | null>(null);
@@ -178,7 +180,7 @@ export default function DemoApp() {
                 <div className="demo-content">
                     {activeItem ? <>
                         <button className="demo-back-link" onClick={() => setActiveItem(null)}><ArrowLeft size={16} /> Back to {WORKSPACE_LABELS[workspace?.id ?? ''] ?? 'workspace'}</button>
-                        {activeItem.kind === 'component-passport' ? <DemoComponentCatalog /> : activeItem.id === 'wiki' ? <DemoWiki /> : isStudioKind(activeItem.id) ? <DemoDesignStudio key={activeItem.id} kind={activeItem.id} drafts={drafts} setDrafts={setDrafts} /> : <DemoNotice item={activeItem} />}
+                        {activeItem.kind === 'component-passport' ? <DemoComponentCatalog /> : activeItem.id === 'wiki' ? <DemoWiki /> : activeItem.id === 'graph-studio' ? <DemoGraphStudio graph={graph} setGraph={setGraph} /> : isStudioKind(activeItem.id) ? <DemoDesignStudio key={activeItem.id} kind={activeItem.id} drafts={drafts} setDrafts={setDrafts} /> : <DemoNotice item={activeItem} />}
                     </> : workspace ? <>
                         <div className="demo-page-heading">
                             <p className="demo-eyebrow">WORKSPACE</p>
@@ -194,7 +196,7 @@ export default function DemoApp() {
                             {filteredItems.map(({ item, tabId: resultTabId, tabLabel }) => {
                                 const presentation = getDemoItemPresentation(item);
                                 return <button key={item.id} className="demo-route-card" onClick={() => { setTabId(resultTabId); openItem(item); }}>
-                                    <span className="demo-route-icon"><Blocks size={18} /></span><span className="demo-route-copy"><b>{presentation.label}</b><small>{tabLabel}</small><small>{isStudioKind(item.id) ? 'Interactive · session only' : presentation.status === 'curated-read-only' ? 'Curated · read-only' : presentation.status === 'disabled-placeholder' ? 'Disabled in public demo' : 'Local feature · preview only'}</small><small className="demo-route-description">{presentation.description}</small></span><ArrowRight size={16} className="demo-route-arrow" />
+                                    <span className="demo-route-icon"><Blocks size={18} /></span><span className="demo-route-copy"><b>{presentation.label}</b><small>{tabLabel}</small><small>{(isStudioKind(item.id) || item.id === 'graph-studio') ? 'Interactive · session only' : presentation.status === 'curated-read-only' ? 'Curated · read-only' : presentation.status === 'disabled-placeholder' ? 'Disabled in public demo' : 'Local feature · preview only'}</small><small className="demo-route-description">{presentation.description}</small></span><ArrowRight size={16} className="demo-route-arrow" />
                                 </button>;
                             })}
                             {filteredItems.length === 0 && <p className="demo-empty">No matching entries in this section.</p>}
