@@ -996,3 +996,10 @@ Source: ai-os-audit.md, static review only. Full RivalLabs inventory is still pe
 - Runtime registers the database, DAL, security, storage and scheduler; bootstrap also performs key migration, snapshot loading and hydration before services. Do not defer these without a dependency and security audit.
 - Memory watchdog runs every 5s; runtime health checks every 30s. Their actual CPU and memory impact is unmeasured.
 - Next: add opt-in per-stage and per-service timings (including retries), capture cold/warm production startup and hub-ready time; then evaluate deferral or concurrency only for proven independent non-critical services. Preserve shutdown, restart, event ordering and both navigation modes. No startup behavior changed by this audit.
+
+
+### Startup timing instrumentation
+
+- Commits 87bcbcbb and c461c868 add opt-in VITE_DEBUG_STARTUP=true timing logs for each lifecycle init attempt and total bootstrap duration. Disabled by default; Vite environment flags are set at build time.
+- These are elapsed wall-clock times, not CPU usage. Retries and asynchronous waits can contribute to total bootstrap time; individual attempt logs exclude retry backoff. No change to service ordering or retry policy.
+- Next: run a production build with the flag enabled, collect cold/warm logs and hub-ready timings, compare with a normal build. Check CI and startup behavior before changing service scheduling. No measured improvement claimed.
