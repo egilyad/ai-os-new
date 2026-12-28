@@ -35,3 +35,20 @@ A passing build alone is not sufficient. The admin smoke result is the required 
 ## Remaining uncertainty
 
 The fix hardens the identified Service Worker path bug and provides recovery from stale Vite chunk references. It does not retroactively prove which condition caused the original user-visible failure. The new deployed browser check will provide direct evidence for the current published build.
+
+
+## Public UI translation cleanup — 2026-12-28
+
+The first user-visible localization pass replaced generic English labels in the command palette, dashboard onboarding, and Agents filters; added the missing `nav.debate` key in English and Russian; and corrected the Russian provenance label typo.
+
+A broader dictionary scan then found generated/template wording in Russian locale files. The following dictionaries were corrected on `main` using their English source meanings as context:
+
+- `budget.ts`: cost optimization, pricing, and budget headings/descriptions.
+- `workspace.ts`: batch processing, workflows, cognitive builder, pressure map, aquarium, docs, patterns, playground, session bindings, and tasks.
+- `integrations.ts`: tools, cache, MCP, connectors, skills, and webhooks.
+- `observability.ts`: SRE, logs, docs health, quotas, health, performance profiler, router trace, state inspector, and traces.
+- `debate.ts`: debate panel/configuration, thesis and injection prompts, provider probe, and related subtitles.
+- `analytics.ts`: A/B testing, evaluation datasets, metrics, research engine, and analytics.
+- `memory.ts`: memory palace, key notes, knowledge, and memory descriptions.
+
+This is a targeted cleanup, not a claim that every locale key across the application has been audited. Follow-up work should scan all locale dictionaries for generic translated values and compare parity of keys across languages. CI must validate the edited dictionaries and the deployed Pages smoke tests.
