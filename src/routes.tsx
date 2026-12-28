@@ -10,6 +10,7 @@ import { getPluginPanelRoutes, PluginPanelRouteElement } from './plugin-panels';
 import ComponentInfoPage from './components/ComponentRegistry/ComponentInfoPage';
 import { listComponentPassports } from './component-registry/selectors';
 import { normalizeAppRoute } from './shared/utils/normalize-app-route';
+import { getNavigationItemPath } from './navigation/get-navigation-item-path';
 const DashboardPanel = React.lazy(() => import('./components/DashboardPanel/DashboardPanel'));
 const ProviderManager = React.lazy(() => import('./components/ProviderManager/ProviderManager'));
 const GroupsPanel = React.lazy(() => import('./components/GroupsPanel/GroupsPanel'));
@@ -142,7 +143,7 @@ const NotFound: React.FC = () => {
                 {filtered.map((item) => (
                     <button
                         key={item.id}
-                        onClick={() => navigate(`/${item.id}`)}
+                        onClick={() => navigate(getNavigationItemPath(item))}
                         style={{
                             display: 'flex',
                             alignItems: 'center',
