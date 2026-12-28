@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Star, History, X } from 'lucide-react';
 import type { TranslationKey } from '../../i18n/translations';
-import { getRecent } from './sidebar-utils';
+import { getRecent, SIDEBAR_RECENT_UPDATED_EVENT } from './sidebar-utils';
 import { resolveQuickAccessRoutes } from './quick-access-routes';
 
 interface QuickAccessProps {
@@ -26,8 +26,15 @@ export const QuickAccess: React.FC<QuickAccessProps> = ({
     const [recentCache, setRecentCache] = useState(() => getRecent());
     useEffect(() => {
         const handler = () => setRecentCache(getRecent());
-        window.addEventListener('storage', handler);
-        return () => window.removeEventListener('storage', handler);
+        const handleStorage = (event: StorageEvent) => {
+            if (event.key === null || event.key === 'mavis:palette:recent') handler();
+        };
+        window.addEventListener('storage', handleStorage);
+        window.addEventListener(SIDEBAR_RECENT_UPDATED_EVENT, handler);
+        return () => {
+            window.removeEventListener('storage', handleStorage);
+            window.removeEventListener(SIDEBAR_RECENT_UPDATED_EVENT, handler);
+        };
     }, []);
     const recent = useMemo(
         () => resolveQuickAccessRoutes(recentCache.filter((id) => id !== activeTab), routePaths),

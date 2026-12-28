@@ -12,6 +12,7 @@ import { findActiveNavigationSectionId } from '../navigation/find-active-navigat
 import {
     getPinned,
     savePinned,
+    SIDEBAR_PINNED_UPDATED_EVENT,
     getCollapsedSections,
     saveCollapsedSections,
 } from './Sidebar/sidebar-utils';
@@ -53,6 +54,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
     const location = useLocation();
     const sidebarRef = useRef<HTMLElement | null>(null);
     const wasMobileMenuOpen = useRef(false);
+
+    useEffect(() => {
+        const syncPinned = () => setPinned(getPinned());
+        const handleStorage = (event: StorageEvent) => {
+            if (event.key === null || event.key === 'mavis:sidebar:pinned') syncPinned();
+        };
+        window.addEventListener('storage', handleStorage);
+        window.addEventListener(SIDEBAR_PINNED_UPDATED_EVENT, syncPinned);
+        return () => {
+            window.removeEventListener('storage', handleStorage);
+            window.removeEventListener(SIDEBAR_PINNED_UPDATED_EVENT, syncPinned);
+        };
+    }, []);
 
     useEffect(() => {
         if (isDesktop) {

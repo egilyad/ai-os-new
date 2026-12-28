@@ -3,13 +3,35 @@ import { ssrSafeStorage } from '../../kernel/utils/ssr-storage';
 
 const RECENT_KEY = 'mavis:palette:recent';
 const PINNED_KEY = 'mavis:sidebar:pinned';
+const MAX_RECENT = 8;
+
+export const SIDEBAR_RECENT_UPDATED_EVENT = 'mavis:sidebar:recent-updated';
+export const SIDEBAR_PINNED_UPDATED_EVENT = 'mavis:sidebar:pinned-updated';
+
+function dispatchSidebarEvent(eventName: string) {
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event(eventName));
+}
 
 export function getRecent(): string[] {
     try {
         const parsed = safeJsonParse<unknown>(ssrSafeStorage.getItem(RECENT_KEY) || '[]');
-        return Array.isArray(parsed) ? parsed.filter((value): value is string => typeof value === 'string') : [];
+        if (!Array.isArray(parsed)) return [];
+        return [...new Set(parsed.filter((value): value is string =>
+            typeof value === 'string' && value.length > 0,
+        ))];
     } catch {
         return [];
+    }
+}
+
+export function saveRecent(path: string) {
+    if (!path) return;
+    try {
+        const next = [path, ...getRecent().filter((value) => value !== path)].slice(0, MAX_RECENT);
+        ssrSafeStorage.setItem(RECENT_KEY, JSON.stringify(next));
+        dispatchSidebarEvent(SIDEBAR_RECENT_UPDATED_EVENT);
+    } catch {
+        /* storage unavailable */
     }
 }
 
@@ -25,6 +47,7 @@ export function getPinned(): string[] {
 export function savePinned(pinned: string[]) {
     try {
         ssrSafeStorage.setItem(PINNED_KEY, JSON.stringify(pinned));
+        dispatchSidebarEvent(SIDEBAR_PINNED_UPDATED_EVENT);
     } catch {
         /* noop */
     }

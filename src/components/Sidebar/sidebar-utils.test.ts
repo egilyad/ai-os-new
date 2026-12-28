@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getCollapsedSections, getPinned, saveCollapsedSections, savePinned } from './sidebar-utils';
+import {
+    getCollapsedSections, getPinned, getRecent, saveCollapsedSections, savePinned, saveRecent,
+    SIDEBAR_PINNED_UPDATED_EVENT, SIDEBAR_RECENT_UPDATED_EVENT,
+} from './sidebar-utils';
 
 const values = new Map<string, string>();
 const storage = {
@@ -18,6 +21,30 @@ describe('sidebar preference persistence', () => {
     });
     afterEach(() => {
         vi.unstubAllGlobals();
+    });
+
+    it('normalizes recent navigation history and keeps the newest eight unique paths', () => {
+        storage.setItem('mavis:palette:recent', JSON.stringify(['chat', 'chat', '', 4, 'dashboard']));
+        expect(getRecent()).toEqual(['chat', 'dashboard']);
+        saveRecent('chat');
+        expect(getRecent()).toEqual(['chat', 'dashboard']);
+        for (let index = 0; index < 10; index += 1) saveRecent(`route-${index}`);
+        expect(getRecent()).toEqual([
+            'route-9', 'route-8', 'route-7', 'route-6',
+            'route-5', 'route-4', 'route-3', 'route-2',
+        ]);
+    });
+
+    it('publishes same-tab update events when recent and pinned preferences change', () => {
+        const events: string[] = [];
+        const listener = (event: Event) => events.push(event.type);
+        window.addEventListener(SIDEBAR_RECENT_UPDATED_EVENT, listener);
+        window.addEventListener(SIDEBAR_PINNED_UPDATED_EVENT, listener);
+        saveRecent('chat');
+        savePinned(['chat']);
+        window.removeEventListener(SIDEBAR_RECENT_UPDATED_EVENT, listener);
+        window.removeEventListener(SIDEBAR_PINNED_UPDATED_EVENT, listener);
+        expect(events).toEqual([SIDEBAR_RECENT_UPDATED_EVENT, SIDEBAR_PINNED_UPDATED_EVENT]);
     });
 
     it('restores pinned navigation items from storage', () => {

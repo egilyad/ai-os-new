@@ -16,11 +16,10 @@ import {
 } from 'lucide-react';
 import { NAV_SECTIONS } from '../route-registry';
 import type { TranslationKey } from '../i18n/translations';
-import { safeJsonParse } from '../kernel/utils/safe-json';
 import { readStoredTheme, setTheme, type Theme } from '../kernel/utils/theme-preference';
-import { ssrSafeStorage } from '../kernel/utils/ssr-storage';
 import { agentService } from '../kernel/instances/services-core';
 import { forumService, runHistoryService } from '../kernel/instances/services-extras';
+import { getRecent, saveRecent } from './Sidebar/sidebar-utils';
 
 // ─── Fuzzy match helper ───────────────────────────────────────────────────────
 function fuzzyScore(pattern: string, text: string): number {
@@ -53,26 +52,6 @@ interface PaletteItem {
     recent?: boolean;
     /** Optional command to run on select (in addition to navigation). */
     action?: () => void;
-}
-
-const RECENT_KEY = 'mavis:palette:recent';
-const MAX_RECENT = 8;
-
-function getRecent(): string[] {
-    try {
-        return (safeJsonParse(ssrSafeStorage.getItem(RECENT_KEY) || '[]') as string[]) ?? [];
-    } catch {
-        return [];
-    }
-}
-
-function saveRecent(path: string) {
-    try {
-        const prev = getRecent().filter((p) => p !== path);
-        ssrSafeStorage.setItem(RECENT_KEY, JSON.stringify([path, ...prev].slice(0, MAX_RECENT)));
-    } catch {
-        /* storage unavailable */
-    }
 }
 
 // ─── Build flat list from NAV_SECTIONS + common actions ───────────────────────
@@ -289,7 +268,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, t
         () => [...staticItems, ...agentItems, ...topicItems, ...failureItems],
         [staticItems, agentItems, topicItems, failureItems],
     );
-    const recentPaths = useMemo(() => getRecent(), []);
+    const [recentPaths, setRecentPaths] = useState<string[]>(getRecent);
     const recentItems = useMemo(
         () =>
             recentPaths
@@ -314,7 +293,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, t
 
     // Re-derive items when language changes (t() is stable per session)
     useEffect(() => {
-        if (open) setQuery(''); // eslint-disable-line react-hooks/set-state-in-effect
+        if (open) {
+            setQuery('');
+            setRecentPaths(getRecent());
+        } // eslint-disable-line react-hooks/set-state-in-effect
     }, [open]);
 
     useEffect(() => {
