@@ -980,3 +980,9 @@ Source: ai-os-audit.md, static review only. Full RivalLabs inventory is still pe
 - Commit da6ababc: Common/VisGraph dynamically imports vis-network/standalone on graph mount instead of at module evaluation.
 - Cleanup cancels pending initialization and destroys the network instance; load failure is surfaced in the graph container.
 - Verify in production: graph navigation, click callbacks, physics, theme, rapid mount/unmount, failure recovery, and network requests. No measured startup gain claimed yet.
+
+
+## Performance: editor tabs on demand
+
+- Commit e32e0152: EditorsPanel loads TipTap RichTextEditor and React Flow DslCanvas through React.lazy only when their respective tabs mount. Monaco remains separately lazy-loaded.
+- Verify production network requests, rich text editing and HTML output, canvas interactions, tab switching and loading fallbacks. Rich Text is the default Editors tab, so TipTap still loads when that panel opens. No startup speedup measured yet.
