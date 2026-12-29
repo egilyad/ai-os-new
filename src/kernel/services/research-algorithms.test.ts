@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
-import { computeAnomalies, computeFactCheck, computeSummary, extractClaims } from './research-algorithms';
+import { describe, expect, it, vi } from 'vitest';
+import { computeAnomalies, computeFactCheck, computeSummary, extractClaims, searchSources } from './research-algorithms';
 import type { ResearchClaim, ResearchSession, ResearchSource } from '../contracts/research-engine';
+import type { ISourceAdapter } from '../contracts/research-adapter';
 
 describe('extractClaims', () => {
     it('does not classify lexically similar claims as contradictions', () => {
@@ -328,5 +329,52 @@ describe('computeSummary evidence ranking', () => {
         const result = computeSummary(session, 'extractive', 'brief');
 
         expect(result.summary.split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(100);
+    });
+});
+
+
+describe('searchSources cancellation propagation', () => {
+    it('passes the caller AbortSignal through the registry and restricted fallback adapters', async () => {
+        const controller = new AbortController();
+        const fallbackSearch = vi.fn(async (_query: string, _config: unknown, signal?: AbortSignal) => {
+            expect(signal).toBe(controller.signal);
+            return [];
+        });
+        const restrictedAdapter = {
+            isRestricted: true,
+            search: fallbackSearch,
+        } as unknown as ISourceAdapter;
+        const searchAll = vi.fn(async (_query: string, _category?: undefined, signal?: AbortSignal) => {
+            expect(signal).toBe(controller.signal);
+            return new Map<string, ResearchSource[]>();
+        });
+        const registry = {
+            searchAll,
+            getAllAdapters: () => [restrictedAdapter],
+            getConfig: () => ({ apiKeys: {}, enabledSources: [], rateLimits: {} }),
+        };
+
+        await searchSources('cancellation test', registry, controller.signal);
+
+        expect(searchAll).toHaveBeenCalledOnce();
+        expect(fallbackSearch).toHaveBeenCalledOnce();
+    });
+
+    it('does not start restricted fallback work after cancellation', async () => {
+        const controller = new AbortController();
+        controller.abort(new Error('cancelled'));
+        const fallbackSearch = vi.fn();
+        const registry = {
+            searchAll: vi.fn(),
+            getAllAdapters: () => [{
+                isRestricted: true,
+                search: fallbackSearch,
+            } as unknown as ISourceAdapter],
+            getConfig: () => ({ apiKeys: {}, enabledSources: [], rateLimits: {} }),
+        };
+
+        await expect(searchSources('cancelled query', registry, controller.signal)).rejects.toThrow('cancelled');
+        expect(registry.searchAll).not.toHaveBeenCalled();
+        expect(fallbackSearch).not.toHaveBeenCalled();
     });
 });
