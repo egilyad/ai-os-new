@@ -59,7 +59,7 @@ const envelopeSchema = z.object({
 
 const gatewaySourceSchema = ResearchSourceSchema.extend({
     sourceType: z.enum([
-        'duckduckgo', 'google_custom_search', 'wikipedia', 'arxiv', 'pubmed',
+        'exa', 'duckduckgo', 'google_custom_search', 'wikipedia', 'arxiv', 'pubmed',
         'pubmed_central', 'semantic_scholar', 'openalex', 'crossref', 'dblp',
         'core', 'base', 'science_gov', 'hal', 'openaire', 'biorxiv', 'medrxiv',
         'chemrxiv', 'ieee_xplore', 'acm_dl', 'jstor', 'scopus', 'web_of_science',
