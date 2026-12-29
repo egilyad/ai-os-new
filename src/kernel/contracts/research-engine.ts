@@ -13,6 +13,7 @@ export interface ResearchQuestion {
 }
 
 export type SourceType =
+    | 'exa'
     | 'duckduckgo'
     | 'google_custom_search'
     | 'wikipedia'
