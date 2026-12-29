@@ -48,31 +48,44 @@ export function getNextQuestion(session: ResearchSession): string {
 export async function searchSources(
     query: string,
     registry: {
-        searchAll(query: string): Promise<Map<string, ResearchSource[]>>;
+        searchAll(query: string, category?: undefined, signal?: AbortSignal): Promise<Map<string, ResearchSource[]>>;
         getAllAdapters(): ISourceAdapter[];
         getConfig(): SourceAdapterConfig;
     },
+    signal?: AbortSignal,
 ): Promise<ResearchSource[]> {
+    const throwIfAborted = () => {
+        if (signal?.aborted) {
+            throw signal.reason ?? new DOMException('Aborted', 'AbortError');
+        }
+    };
+    throwIfAborted();
+
     const sources: ResearchSource[] = [];
     try {
-        const results = await registry.searchAll(query);
+        const results = await registry.searchAll(query, undefined, signal);
+        throwIfAborted();
         for (const [, adapterSources] of results) {
             sources.push(...adapterSources);
         }
-    } catch {
+    } catch (error) {
+        if (signal?.aborted) throw signal.reason ?? error;
         /* caller logs */
     }
+
     if (sources.length === 0) {
+        throwIfAborted();
         const restricted = registry.getAllAdapters().filter((a) => a.isRestricted);
-        for (const adapter of restricted) {
-            try {
-                const r = await adapter.search(query, registry.getConfig());
-                sources.push(...r);
-            } catch {
-                /* skip */
-            }
+        const fallbackResults = await Promise.allSettled(
+            restricted.map((adapter) => adapter.search(query, registry.getConfig(), signal)),
+        );
+        throwIfAborted();
+        for (const result of fallbackResults) {
+            if (result.status === 'fulfilled') sources.push(...result.value);
         }
     }
+
+    throwIfAborted();
     return sources.sort((a, b) => b.relevanceScore - a.relevanceScore).slice(0, 20);
 }
 
