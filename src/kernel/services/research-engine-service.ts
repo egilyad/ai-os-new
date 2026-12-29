@@ -24,6 +24,8 @@ import type { SourceType } from '../contracts/research-engine';
 import { EVENTS } from '../events/event-names';
 import { rootLogger } from './logger-service';
 import type { SourceAdapterRegistry } from './research-adapters/source-adapter-registry';
+import type { ResearchGatewayPort } from '../contracts/research-gateway';
+import { toResearchSource } from '../contracts/research-gateway';
 import { BucketStorageAdapter } from './storage-adapter';
 import { awaitResearchAbortable, createResearchAbortScope } from './research-abort-scope';
 import {
@@ -141,6 +143,7 @@ export class ResearchEngineService implements IResearchEngine {
         private deps: {
             eventBus: { emit: (event: string, data?: unknown) => void };
             sourceAdapterRegistry: SourceAdapterRegistry;
+            researchGateway?: ResearchGatewayPort;
         },
     ) {}
 
@@ -347,7 +350,20 @@ export class ResearchEngineService implements IResearchEngine {
             }
             result.status = 'searching';
             const sources = await awaitResearchAbortable(
-                searchSourcesAlgo(questionText, this.deps.sourceAdapterRegistry, effectiveSignal),
+                searchSourcesAlgo(
+                    questionText,
+                    this.deps.sourceAdapterRegistry,
+                    effectiveSignal,
+                    this.deps.researchGateway
+                        ? async (query, signal) => {
+                              const response = await this.deps.researchGateway!.search(
+                                  { query, limit: 10, saveEvidence: true },
+                                  signal,
+                              );
+                              return response.ok ? response.items.map(toResearchSource) : [];
+                          }
+                        : undefined,
+                ),
                 effectiveSignal,
             );
             result.sources = deduplicateSources(sources);
