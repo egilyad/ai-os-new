@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { keyService, eventBus, EVENTS } from '../../kernel/instances';
 import { lazyService } from '../../kernel/service-helper';
 import type { ResearchGatewayPort } from '../../kernel/contracts/research-gateway';
