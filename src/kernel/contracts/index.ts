@@ -505,6 +505,24 @@ export type { PromptVersion, PromptMeta, IPromptVersionService } from './prompt-
 export type { MigrationPlan, MigrationStep, IProviderMigrationService } from './provider-migration';
 export type { SlaRule, SlaProfile, IHealthSlaService } from './health-sla';
 export type {
+    ResearchGatewayErrorCode,
+    ResearchGatewayOperation,
+    ResearchGatewayError,
+    ResearchGatewayProviderStatus,
+    ResearchGatewayMeta,
+    ResearchGatewayEnvelope,
+    ResearchGatewaySearchRequest,
+    ResearchGatewayReadRequest,
+    ResearchGatewaySource,
+    ResearchGatewayReadResult,
+    ResearchGatewayProviderCapability,
+    ResearchGatewayHealth,
+    ResearchGatewayEvidence,
+    ResearchGatewayPort,
+} from './research-gateway';
+export { toResearchSource } from './research-gateway';
+
+export type {
     ResearchReport,
     ReportSection,
     ReportFormat,
