@@ -7,7 +7,7 @@ const source = {
     url: 'https://example.com/docs',
     snippet: 'A short excerpt.',
     category: 'web',
-    sourceType: 'duckduckgo',
+    sourceType: 'exa',
     relevanceScore: 0.9,
     timestamp: 1_798_560_000,
     provider: 'exa',
