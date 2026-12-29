@@ -25,6 +25,7 @@ import { EVENTS } from '../events/event-names';
 import { rootLogger } from './logger-service';
 import type { SourceAdapterRegistry } from './research-adapters/source-adapter-registry';
 import { BucketStorageAdapter } from './storage-adapter';
+import { awaitResearchAbortable, createResearchAbortScope } from './research-abort-scope';
 import {
     getNextQuestion,
     searchSources as searchSourcesAlgo,
@@ -313,7 +314,11 @@ export class ResearchEngineService implements IResearchEngine {
         const session = this.sessions.get(sessionId);
         if (!session) throw new Error(`Session ${sessionId} not found`);
 
-        const effectiveSignal = externalSignal ?? this._abortController.signal;
+        const abortScope = createResearchAbortScope(
+            [this._abortController.signal, externalSignal],
+            30_000,
+        );
+        const effectiveSignal = abortScope.signal;
 
         const questionText = getNextQuestion(session);
         const question = {
@@ -337,17 +342,19 @@ export class ResearchEngineService implements IResearchEngine {
         };
 
         try {
-            if (effectiveSignal.aborted) throw new DOMException('Aborted', 'AbortError');
+            if (effectiveSignal.aborted) {
+                throw effectiveSignal.reason ?? new DOMException('Aborted', 'AbortError');
+            }
             result.status = 'searching';
-            const sources = await Promise.race([
-                searchSourcesAlgo(questionText, this.deps.sourceAdapterRegistry),
-                new Promise<ResearchSource[]>((_, reject) =>
-                    setTimeout(() => reject(new Error('searchSources timed out')), 30000),
-                ),
-            ]);
+            const sources = await awaitResearchAbortable(
+                searchSourcesAlgo(questionText, this.deps.sourceAdapterRegistry, effectiveSignal),
+                effectiveSignal,
+            );
             result.sources = deduplicateSources(sources);
 
-            if (effectiveSignal.aborted) throw new DOMException('Aborted', 'AbortError');
+            if (effectiveSignal.aborted) {
+                throw effectiveSignal.reason ?? new DOMException('Aborted', 'AbortError');
+            }
             result.status = 'extracting';
             const claims = extractClaims(sources, questionText);
             result.claims = claims;
@@ -364,6 +371,8 @@ export class ResearchEngineService implements IResearchEngine {
             result.error = e instanceof Error ? e.message : String(e);
             result.completedAt = Date.now();
             LOGGER.error('ResearchEngine', 'Loop failed', { sessionId, error: result.error });
+        } finally {
+            abortScope.dispose();
         }
 
         session.loops.push(result);
