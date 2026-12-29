@@ -11,7 +11,6 @@ import type {
     ResearchGatewayPort,
     ResearchGatewayReadRequest,
     ResearchGatewaySearchRequest,
-    ResearchGatewaySource,
 } from '../../contracts/research-gateway';
 
 export interface ResearchGatewayClientConfig {
