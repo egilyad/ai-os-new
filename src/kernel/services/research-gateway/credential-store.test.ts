@@ -4,7 +4,7 @@ import { ResearchGatewayCredentialStore } from './credential-store';
 function makeDeps(locked = false) {
     const vault = {
         isLocked: vi.fn(() => locked),
-        encryptKey: vi.fn(async (value: string) => `cipher:${value}`),
+        encryptKey: vi.fn(async (value: string): Promise<string | null> => `cipher:${value}`),
         decryptKey: vi.fn(async (value: string) => value.replace(/^cipher:/, '')),
     };
     const secrets = {
