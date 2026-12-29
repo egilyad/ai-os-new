@@ -53,6 +53,7 @@ export async function searchSources(
         getConfig(): SourceAdapterConfig;
     },
     signal?: AbortSignal,
+    gatewaySearch?: (query: string, signal?: AbortSignal) => Promise<ResearchSource[]>,
 ): Promise<ResearchSource[]> {
     const throwIfAborted = () => {
         if (signal?.aborted) {
@@ -82,6 +83,19 @@ export async function searchSources(
         throwIfAborted();
         for (const result of fallbackResults) {
             if (result.status === 'fulfilled') sources.push(...result.value);
+        }
+    }
+
+    if (gatewaySearch) {
+        throwIfAborted();
+        try {
+            const gatewaySources = await gatewaySearch(query, signal);
+            throwIfAborted();
+            sources.push(...gatewaySources);
+        } catch (error) {
+            if (signal?.aborted) throw signal.reason ?? error;
+            // The cloud gateway is optional: local adapters remain authoritative
+            // and continue to work when the remote service is unavailable.
         }
     }
 
