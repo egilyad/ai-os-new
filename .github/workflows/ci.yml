@@ -6,8 +6,8 @@ concurrency:
 
 on:
     push:
-        # Keep feature-branch security work observable; PR checks still run against main/master.
-        branches: ['**']
+        # Feature branches are validated by pull_request to avoid duplicate CI runs.
+        branches: [main, master]
     pull_request:
         branches: [main, master]
     # Manual runs (Stage 4): Actions → CI → Run workflow → any branch.
@@ -179,6 +179,9 @@ jobs:
               run: node -e "const fs=require('fs');let t='';try{t=fs.readFileSync('test-output.log','utf8')}catch(e){console.log('no test-output log');process.exit(0)};const tail=t.split('\n').slice(-40).join('\n').slice(-4000).replace(/%/g,'%25').replace(/\r/g,'%0D').replace(/\n/g,'%0A');console.log('::notice title=test-tail::'+tail)"
 
     coverage:
+        # Coverage is a heavier trend gate; run on main and on explicit manual dispatch,
+        # not on every feature-branch PR commit.
+        if: github.event_name != 'pull_request'
         name: Test Coverage
         runs-on: ubuntu-24.04
         timeout-minutes: 20
@@ -230,6 +233,8 @@ jobs:
               run: node -e "const fs=require('fs');let t='';try{t=fs.readFileSync('coverage-output.log','utf8')}catch(e){console.log('no coverage-output log');process.exit(0)};const i=t.indexOf('All files');const head=i>=0?t.slice(Math.max(0,i-250),i+500):t.split('\n').slice(0,12).join('\n');const tail=t.split('\n').slice(-30).join('\n');const out=(head+'\n---TAIL---\n'+tail).slice(-5000).replace(/%/g,'%25').replace(/\r/g,'%0D').replace(/\n/g,'%0A');console.log('::notice title=coverage-summary::'+out)"
 
     full-tests:
+        # Full matrix is reserved for main pushes and manual validation runs.
+        if: github.event_name != 'pull_request'
         # Полный прогон всех unit/компонентных тестов (не только test:stable).
         # Разбит на три группы, чтобы не OOM-ить раннер на одном процессе.
         name: Full Unit Tests (${{ matrix.group }})
@@ -411,6 +416,8 @@ jobs:
               run: npm run check:deps
 
     e2e:
+        # Run the full browser matrix on main/manual runs; PRs retain build + focused tests.
+        if: github.event_name != 'pull_request'
         name: E2E Tests (${{ matrix.name }})
         runs-on: ubuntu-24.04
         # 23 spec files in e2e/; the 12-shard matrix runs 17 of them
