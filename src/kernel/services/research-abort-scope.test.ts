@@ -49,7 +49,8 @@ describe('createResearchAbortScope', () => {
         const scope = createResearchAbortScope([parent.signal], 30_000);
 
         expect(scope.signal.aborted).toBe(true);
-        expect(scope.signal.reason).toEqual(new Error('already cancelled'));
+        expect(scope.signal.reason).toBeInstanceOf(Error);
+        expect((scope.signal.reason as Error).message).toBe('already cancelled');
         scope.dispose();
     });
 });
