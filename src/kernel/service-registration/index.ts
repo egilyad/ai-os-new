@@ -246,6 +246,7 @@ export function registerServices(
     registerPhase117(helpers, ctx);
     registerPhase118(helpers, ctx);
     registerPhase119(helpers, ctx);
+    registerPhase121(helpers, ctx);
 }
 
 export type { PhaseContext, Phase } from './helpers';
