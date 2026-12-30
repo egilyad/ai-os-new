@@ -89,6 +89,59 @@ const optionalNumber = (values: Record<string, string>, key: string): number | u
     if (!Number.isFinite(value)) throw new Error(`Expected a number for ${key}`);
     return value;
 };
+const makeScenario = (raw: string): Record<string, unknown> => {
+    const input = jsonObject(raw);
+    if (!Array.isArray(input.modules) || input.modules.length === 0) throw new Error('Scenario needs a non-empty modules array');
+    if (input.modules.some(module => !module || typeof module !== 'object' || typeof (module as Record<string, unknown>).id !== 'string')) {
+        throw new Error('Each scenario module needs a string id');
+    }
+    if (input.initial !== undefined && (!input.initial || typeof input.initial !== 'object' || Array.isArray(input.initial))) {
+        throw new Error('Scenario initial state must be a JSON object');
+    }
+    return input;
+};
+const temporalRun = (raw: string): Record<string, unknown> => {
+    const input = jsonObject(raw);
+    if (typeof input.name !== 'string' || !input.name.trim()) throw new Error('Run definition needs a name');
+    if (!Array.isArray(input.steps) || input.steps.length === 0) throw new Error('Run definition needs a non-empty steps array');
+    if (input.steps.some(step => !step || typeof step !== 'object' || typeof (step as Record<string, unknown>).name !== 'string')) {
+        throw new Error('Each run step needs a name');
+    }
+    return input;
+};
+const manusInput = (raw: string): Record<string, unknown> => {
+    const input = jsonObject(raw);
+    if (input.kind !== 'crew' && input.kind !== 'graph') throw new Error('Verification kind must be crew or graph');
+    if (typeof input.refId !== 'string' || !input.refId.trim()) throw new Error('Verification request needs a refId');
+    if (input.rubric !== undefined && typeof input.rubric !== 'string') throw new Error('Rubric must be a string');
+    if (input.maxFixes !== undefined && (typeof input.maxFixes !== 'number' || !Number.isFinite(input.maxFixes))) {
+        throw new Error('maxFixes must be numeric');
+    }
+    return input;
+};
+const sensorInput = (raw: string): Record<string, unknown> => {
+    const input = jsonObject(raw);
+    if (typeof input.tool !== 'string' || !input.tool.trim()) throw new Error('Sensor input needs a tool name');
+    if (input.args !== undefined && (!input.args || typeof input.args !== 'object' || Array.isArray(input.args))) {
+        throw new Error('Sensor args must be a JSON object');
+    }
+    for (const key of ['intervalMs', 'timeoutMs']) {
+        const value = input[key];
+        if (value !== undefined && (typeof value !== 'number' || !Number.isFinite(value))) throw new Error(`Sensor ${key} must be numeric`);
+    }
+    return input;
+};
+const a2aParts = (raw: string): Array<Record<string, unknown>> => {
+    const parts = jsonArray<Record<string, unknown>>(raw);
+    if (parts.length === 0) throw new Error('A2A task needs at least one part');
+    for (const part of parts) {
+        if (!part || !['text', 'data', 'file'].includes(String(part.kind))) throw new Error('A2A part kind must be text, data, or file');
+        if (part.kind === 'text' && typeof part.text !== 'string') throw new Error('Text A2A parts need text');
+        if (part.kind === 'data' && (!part.data || typeof part.data !== 'object' || Array.isArray(part.data))) throw new Error('Data A2A parts need a data object');
+        if (part.kind === 'file' && typeof part.uri !== 'string') throw new Error('File A2A parts need a URI');
+    }
+    return parts;
+};
 function typedDef(
     key: string, title: string, svc: unknown, method: string,
     fields: RivalInputField[], mapFields: (values: Record<string, string>) => unknown[],
@@ -174,9 +227,9 @@ export const RIVAL_PHASES: RivalPhaseDef[] = [
         id: 'k',
         services: [
             typedDef('n8n','N8N',S.n8nService,'run',[{key:'workflowId',label:'Existing workflow ID'},{key:'input',label:'Workflow input JSON (optional)',multiline:true}],v=>[required(v,'workflowId'),v.input?.trim()?jsonObject(v.input):undefined]),
-            typedDef('make','Make',S.makeService,'runScenario',[{key:'scenario',label:'Scenario JSON object',multiline:true}],v=>[jsonObject(required(v,'scenario'))]),
+            typedDef('make','Make',S.makeService,'runScenario',[{key:'scenario',label:'Scenario JSON object',multiline:true}],v=>[makeScenario(required(v,'scenario'))]),
             typedDef('zapier','Zapier',S.zapierService,'fire',[{key:'zapId',label:'Existing Zap ID'},{key:'payload',label:'Payload JSON object',multiline:true}],v=>[required(v,'zapId'),jsonObject(required(v,'payload'))]),
-            typedDef('temporal','Temporal',S.temporalService,'startRun',[{key:'run',label:'Run definition JSON object',multiline:true}],v=>[jsonObject(required(v,'run'))]),
+            typedDef('temporal','Temporal',S.temporalService,'startRun',[{key:'run',label:'Run definition JSON object',multiline:true}],v=>[temporalRun(required(v,'run'))]),
             def('asset', 'Asset', S.assetService, 'materialize', 'a', A(one)),
             typedDef('sensor','Sensor',S.sensorService,'poke',[{key:'input',label:'Sensor input JSON object',multiline:true}],v=>[jsonObject(required(v,'input'))]),
             def('voice', 'Voice', S.voiceService, 'startCall', 'ab', A(two)),
@@ -219,7 +272,7 @@ export const RIVAL_PHASES: RivalPhaseDef[] = [
     {
         id: 'p',
         services: [
-            typedDef('a2a','A2A-Spec',S.a2aSpecService,'submitTask',[{key:'agentId',label:'Agent ID'},{key:'parts',label:'A2A parts JSON array',multiline:true}],v=>[required(v,'agentId'),jsonArray(required(v,'parts'))]),
+            typedDef('a2a','A2A-Spec',S.a2aSpecService,'submitTask',[{key:'agentId',label:'Agent ID'},{key:'parts',label:'A2A parts JSON array',multiline:true}],v=>[required(v,'agentId'),a2aParts(required(v,'parts'))]),
             def('cachereg', 'CacheRegistry', S.cacheRegistryService, 'create', 'ab', A(two)),
             typedDef('dotprompt','Dotprompt',S.dotpromptService,'render',[{key:'name',label:'Defined prompt name'},{key:'vars',label:'Variables JSON object (optional)',multiline:true}],v=>[required(v,'name'),v.vars?.trim()?jsonStringMap(v.vars):undefined]),
             def('notebook', 'Notebook', S.notebookService, 'askNotebook', 'ab', A(two)),
