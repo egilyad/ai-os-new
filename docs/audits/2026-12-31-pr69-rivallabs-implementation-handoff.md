@@ -263,13 +263,14 @@ Completed in source on the implementation branch:
 - Langfuse returns `null` when no scored observations exist.
 - Structured input forms and mappers are added for the 24 audited signature mismatches, with deeper validation for Make, Temporal, Sensor, Manus and A2A payloads.
 - High-impact cards are marked for a review/confirm step; Campaign preview reads the actual campaign before confirmation.
-- Regression tests are added for the above behaviors and card input mappings.
+- Regression tests are added for the above behaviors and card input mappings. A full-runtime test now probes the configured method on every one of the 155 card service proxies to detect unresolved DI registrations; it has not yet been executed.
 
 Validation status:
 - The initial GitHub skills scan passed on an earlier PR #70 head.
 - Subsequent commits have not yet produced fresh GitHub check-runs. Do not treat this batch as CI-verified.
 - No local test run is claimed.
 - The 19-family semantic directory migration is not started.
+- Structured validators additionally check Make module IDs, Temporal run/step names, Sensor tool input, Manus kind/refId, A2A part shapes, GraphViz edge pairs, and chart series. Optional FlowAPI, Dotprompt, GraphViz mode, and Zapier payload fields are preserved.
 - Full runtime DI resolution and full 155-card contract certification remain open gates.
 
 Implementation PR #70 is a draft stacked on PR #69. Keep both unmerged until the latest head receives the full required CI matrix and the remaining acceptance gates are satisfied.
