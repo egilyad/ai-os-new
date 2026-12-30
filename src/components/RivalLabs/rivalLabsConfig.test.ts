@@ -41,6 +41,10 @@ describe('Rival Labs card contracts', () => {
         expect(() => byKey('graphviz').mapFields?.({ nodes:'a,b', edges:'[]', mode:'random' })).toThrow();
         expect(() => byKey('make').mapFields?.({ scenario:'{"x":' })).toThrow();
         expect(() => byKey('gradio').mapFields?.({ interfaceId:'demo', values:'{"x":1}' })).toThrow();
+        expect(() => byKey('temporal').mapFields?.({ run:'{"name":"demo","steps":[]}' })).toThrow();
+        expect(() => byKey('manus').mapFields?.({ input:'{"kind":"crew"}' })).toThrow();
+        expect(() => byKey('sensor').mapFields?.({ input:'{"args":{}}' })).toThrow();
+        expect(() => byKey('a2a').mapFields?.({ agentId:'agent', parts:'[{"kind":"text"}]' })).toThrow();
     });
 
     it('preserves optional adapter inputs and defaults GraphViz layout mode', () => {
