@@ -246,3 +246,30 @@ The combined commit-status endpoint returned no legacy status entries during thi
 - [ ] Update this document with completed evidence and any deviations.
 
 **Handoff status:** audit inventory and implementation plan prepared. The remaining per-card runtime/DI/behavior checks are explicit acceptance work in Phase 2 and Phase 5; do not describe the 155-card catalog as runtime-certified before those gates pass. No application source code was changed as part of this audit handoff.
+
+
+## 12. Implementation progress (2026-12-31)
+
+A first implementation batch is being developed in the stacked draft PR [#70](https://github.com/egilyad/ai-os-new/pull/70), based on PR #69.
+
+Completed in source on the implementation branch:
+- Mini-SWE no longer treats a generated patch or merely applied diff as a passing test result.
+- Interpreter only emits a positive `ok` signal for a CodeExec result explicitly marked `done:`; queued, rejected, unavailable and thrown-error paths remain non-success.
+- Sensor tool exceptions return `ok: false`.
+- Campaign delivery counts only successful Gateway ingress; a read-only preview exposes campaign identity, message, audience count and the 1000-recipient cap.
+- Delphi empty estimates no longer imply consensus; even-sized median calculation is corrected.
+- MetaKB tokenization/relevance scoring is corrected; no-match queries return no hits.
+- RAG critic-unavailable is not treated as a positive verdict; the SUFFICIENT matcher is anchored to the explicit token.
+- Langfuse returns `null` when no scored observations exist.
+- Structured input forms and mappers are added for the 24 audited signature mismatches, with deeper validation for Make, Temporal, Sensor, Manus and A2A payloads.
+- High-impact cards are marked for a review/confirm step; Campaign preview reads the actual campaign before confirmation.
+- Regression tests are added for the above behaviors and card input mappings.
+
+Validation status:
+- The initial GitHub skills scan passed on an earlier PR #70 head.
+- Subsequent commits have not yet produced fresh GitHub check-runs. Do not treat this batch as CI-verified.
+- No local test run is claimed.
+- The 19-family semantic directory migration is not started.
+- Full runtime DI resolution and full 155-card contract certification remain open gates.
+
+Implementation PR #70 is a draft stacked on PR #69. Keep both unmerged until the latest head receives the full required CI matrix and the remaining acceptance gates are satisfied.
