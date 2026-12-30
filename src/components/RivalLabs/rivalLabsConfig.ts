@@ -31,6 +31,7 @@ export interface RivalServiceDef {
     requiresConfirmation?: boolean;
     preview?: (a: string, b: string, values: Record<string, string>) => Promise<unknown>;
     precondition?: string;
+    behaviorNote?: string;
 }
 
 export interface RivalPhaseDef {
@@ -422,6 +423,28 @@ export const RIVAL_PHASES: RivalPhaseDef[] = [
     },
 ];
 
+// Honest capability notes for adapters whose behavior is narrower than their product name suggests.
+const CARD_BEHAVIOR_NOTES: Record<string, string> = {
+    goose: 'Recipe playback returns stored steps; it does not execute shell commands.',
+    pilot: 'Launch creates a local project-phase record; it does not start an agent process.',
+    pi: 'Dispatch returns formatted text; it does not invoke a registered tool.',
+    tabby: 'Completion returns a prefix/marker placeholder; no model inference is performed.',
+    warp: 'Block stores synthetic output; no shell command is executed.',
+    codex: 'Stores a proposed diff and reports applied=false; no file patch is applied.',
+    void: 'Creates a local session record; it does not run the assist loop.',
+    researchos: 'Creates local workspace state; it is not a remote research platform.',
+    qyvaria: 'Queries local graph state; it is not an external multi-agent service.',
+    fishbowl: 'Rotates local discussion state; it does not simulate an external participant network.',
+    policy: 'Produces a structured pros/cons template; it is not a live policy debate.',
+    parliament: 'Uses local mock party data; it is not a live deliberation session.',
+    darwin: 'Uses local heuristic/random evolution; it is not a biological simulation.',
+    litelm: 'Requires a configured upstream provider; otherwise it reports unavailable.',
+    gpe: 'May use configured LLM/tool services; generated output alone does not prove files were written.',
+    continue: 'Uses LLM/ToolRunner only when configured; fallback output must be treated as fallback.',
+    geminicli: 'Uses the configured model/tool runtime when available; fallback output is not an execution result.',
+    kilo: 'Uses configured LLM/tool services when available; fallback output is not an execution result.',
+};
+
 // Explicit setup requirements surfaced before a card can be run.
 const CARD_PRECONDITIONS: Record<string, string> = {
     ontology: 'Define the type and create an instance before invoking an ontology action.',
@@ -461,6 +484,7 @@ for (const phase of RIVAL_PHASES) {
     for (const service of phase.services) {
         if (CONFIRM_BEFORE_RUN.has(service.key)) service.requiresConfirmation = true;
         if (CARD_PRECONDITIONS[service.key]) service.precondition = CARD_PRECONDITIONS[service.key];
+        if (CARD_BEHAVIOR_NOTES[service.key]) service.behaviorNote = CARD_BEHAVIOR_NOTES[service.key];
     }
 }
 
