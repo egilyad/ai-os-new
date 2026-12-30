@@ -5,7 +5,7 @@ import { EVENTS } from '../../events/event-names';
 import { rootLogger } from '../logger-service';
 const LOGGER = rootLogger.child('MetaKb');
 const tokenize = (value: string): string[] =>
-    [...new Set(value.toLocaleLowerCase().match(/[\\p{L}\\p{N}_-]+/gu) ?? [])];
+    [...new Set(value.toLocaleLowerCase().match(/[\p{L}\p{N}_-]+/gu) ?? [])];
 export class MetaKbService implements IMetaKbService {
     constructor(
         private dal: DataAccessLayer,
