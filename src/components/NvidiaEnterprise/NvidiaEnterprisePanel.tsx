@@ -29,6 +29,7 @@ import {
     SLATable,
     RegionCard,
     StatCard,
+    FeatureRow,
 } from './NvidiaEnterpriseComponents';
 import NvidiaKeyTable from './NvidiaKeyTable';
 
