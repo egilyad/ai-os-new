@@ -42,8 +42,8 @@ export class SensorService implements ISensorService {
             try {
                 last = await this.tools.callTool('sensor', input.tool, input.args ?? {});
             } catch (e) {
-                last = `ERROR: ${e instanceof Error ? e.message : String(e)}`;
-                return { ok: false, attempts, last: last.slice(0, 2000) };
+                const error = `ERROR: ${e instanceof Error ? e.message : String(e)}`;
+                return { ok: false, attempts, last: error.slice(0, 2000) };
             }
             if (!expect || last.includes(expect)) {
                 this.events.emit(EVENTS.SENSOR_OK, { tool: input.tool, attempts });
