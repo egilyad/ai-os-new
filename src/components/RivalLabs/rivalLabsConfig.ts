@@ -228,7 +228,7 @@ export const RIVAL_PHASES: RivalPhaseDef[] = [
         services: [
             typedDef('n8n','N8N',S.n8nService,'run',[{key:'workflowId',label:'Existing workflow ID'},{key:'input',label:'Workflow input JSON (optional)',multiline:true}],v=>[required(v,'workflowId'),v.input?.trim()?jsonObject(v.input):undefined]),
             typedDef('make','Make',S.makeService,'runScenario',[{key:'scenario',label:'Scenario JSON object',multiline:true}],v=>[makeScenario(required(v,'scenario'))]),
-            typedDef('zapier','Zapier',S.zapierService,'fire',[{key:'zapId',label:'Existing Zap ID'},{key:'payload',label:'Payload JSON object',multiline:true}],v=>[required(v,'zapId'),jsonObject(required(v,'payload'))]),
+            typedDef('zapier','Zapier',S.zapierService,'fire',[{key:'zapId',label:'Existing Zap ID'},{key:'payload',label:'Payload JSON object (optional)',multiline:true}],v=>[required(v,'zapId'),v.payload?.trim()?jsonObject(v.payload):undefined]),
             typedDef('temporal','Temporal',S.temporalService,'startRun',[{key:'run',label:'Run definition JSON object',multiline:true}],v=>[temporalRun(required(v,'run'))]),
             def('asset', 'Asset', S.assetService, 'materialize', 'a', A(one)),
             typedDef('sensor','Sensor',S.sensorService,'poke',[{key:'input',label:'Sensor input JSON object',multiline:true}],v=>[sensorInput(required(v,'input'))]),
