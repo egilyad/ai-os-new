@@ -34,18 +34,21 @@ function extraBlocklist() {
  * `cmd` is the resolved binary name (e.g. 'node'), `args` the argument list.
  */
 export function checkCommandPolicy(cmd, args) {
-    const name = String(cmd || '').toLowerCase();
-    const joined = `${name} ${(args || []).join(' ')}`.toLowerCase();
-    const blocked = [...INTERACTIVE_BLOCKLIST, ...extraBlocklist()];
-    for (const item of blocked) {
-        if (joined.includes(item)) {
-            return `command blocked by policy: ${item}`;
-        }
+    const name = String(cmd || '').trim().toLowerCase();
+    const normalizedArgs = (args || []).map((arg) => String(arg).trim().toLowerCase());
+    const blocked = new Set([...INTERACTIVE_BLOCKLIST, ...extraBlocklist()]);
+    // Blocklist entries identify executable names, never arbitrary substrings
+    // inside source code, paths, or other arguments.
+    if (blocked.has(name)) {
+        return \`command blocked by policy: \${name}\`;
     }
-    // Interactive flags on otherwise allowed binaries.
-    if (/(^|\s)(-i|--interactive)(\s|$)/.test(joined)) {
+    if (name === 'tail' && normalizedArgs[0] === '-f') {
+        return 'command blocked by policy: tail -f';
+    }
+    if (normalizedArgs.some((arg) => arg === '-i' || arg === '--interactive')) {
         return 'command blocked by policy: interactive flag';
     }
+    const joined = \`\${name} \${normalizedArgs.join(' ')}\`;
     // Explicit allow regex from env: when set, every command must match it.
     const allow = process.env.CODE_RUNNER_ALLOW_REGEX || '';
     if (allow) {
