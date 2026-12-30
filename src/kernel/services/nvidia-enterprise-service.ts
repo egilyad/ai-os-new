@@ -300,19 +300,9 @@ export class NvidiaEnterpriseService implements INvidiaEnterpriseService {
                 },
             ];
         }
-        const now = Date.now();
-        return Array.from({ length: 7 }, (_, i) => {
-            const d = new Date(now - (6 - i) * 86400000);
-            return {
-                period: d.toISOString().slice(0, 10),
-                uptime: 99.95 + Math.random() * 0.04,
-                p50Latency: 160 + Math.round(Math.random() * 40),
-                p95Latency: 380 + Math.round(Math.random() * 80),
-                p99Latency: 800 + Math.round(Math.random() * 150),
-                totalRequests: 15000 + Math.round(Math.random() * 8000),
-                errorRate: 0.01 + Math.random() * 0.04,
-            };
-        });
+        // No provider telemetry means there is no measured SLA history.
+        // Never fabricate uptime, latency, request volume, or error rates.
+        return [];
     }
 
     getRegions(): RegionStatus[] {
