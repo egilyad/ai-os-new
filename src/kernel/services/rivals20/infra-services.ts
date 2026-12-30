@@ -36,8 +36,8 @@ export class LangfuseService implements ILangfuseService {
     ) {}
     async init(){} async destroy(){}
     async trace(name: string, data: string){ await this.dal.kv.set(`langfuse/${name}/${Date.now()}-${Math.random().toString(36).slice(2,8)}`, data.slice(0,1000)); try{ this.events?.emit(EVENTS.LANGFUSE_TRACE, { name }); }catch{ /* best-effort */ } }
-    async eval(dataset: string): Promise<number> {
-        // Если есть наблюдения со score — усредняем; иначе prior 0.85.
+    async eval(dataset: string): Promise<number | null> {
+        // No scored observations means no evaluation, not an assumed quality score.
         const rows = await this.dal.kv.list(`langfuse/${dataset}/`);
         const scores: number[] = [];
         for (const row of rows) {
@@ -50,7 +50,7 @@ export class LangfuseService implements ILangfuseService {
                 /* plain text, no score */
             }
         }
-        if (scores.length === 0) return 0.85;
+        if (scores.length === 0) return null;
         return scores.reduce((a, b) => a + b, 0) / scores.length;
     }
 }
