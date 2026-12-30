@@ -3,6 +3,7 @@ import { timingSafeEqual, randomUUID } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { startAgentDevice } from 'agent-device';
+import { assertAndroidPackageId, validateDeviceAction } from './policy.mjs';
 
 const HOST = '127.0.0.1';
 const PORT = Number(process.env.DEVICE_SIDECAR_PORT || 3210);
@@ -13,7 +14,6 @@ const MAX_BODY = 16 * 1024;
 const RATE_WINDOW_MS = 60_000;
 const RATE_LIMIT = 120;
 const rate = new Map();
-const SENSITIVE_LABEL = /password|passcode|pin|one.?time|otp|verification|security code|recovery|seed phrase|credit card|cvv/i;
 
 let host;
 let active;
@@ -26,6 +26,7 @@ function send(res, status, payload, origin) {
     headers['Vary'] = 'Origin';
     headers['Access-Control-Allow-Headers'] = 'Authorization, Content-Type';
     headers['Access-Control-Allow-Methods'] = 'GET, POST, DELETE, OPTIONS';
+    headers['Access-Control-Allow-Private-Network'] = 'true';
   }
   res.writeHead(status, headers);
   res.end(JSON.stringify(payload));
@@ -105,9 +106,9 @@ async function route(req, res) {
     if (url.pathname === '/sessions/open' && req.method === 'POST') {
       if (active) return send(res, 409, { error: 'A device session is already active; close it before opening another.' }, origin);
       const body = await readJson(req);
-      const app = typeof body.app === 'string' ? body.app : '';
+      const app = assertAndroidPackageId(body.app);
       const deviceId = typeof body.deviceId === 'string' ? body.deviceId : '';
-      if (!/^[A-Za-z0-9_.]{3,240}$/.test(app) || !deviceId || deviceId.length > 200) {
+      if (!deviceId || deviceId.length > 200) {
         return send(res, 400, { error: 'Valid Android package id and deviceId are required.' }, origin);
       }
       const session = { sessionId: randomUUID(), deviceId, app, openedAt: Date.now(), host, lastNodes: [] };
@@ -138,24 +139,11 @@ async function route(req, res) {
       }
       if (req.method === 'POST' && match[2] === 'actions') {
         const body = await readJson(req);
-        if (body.sessionId !== session.sessionId) return send(res, 400, { error: 'Session binding mismatch' }, origin);
-        if (body.action === 'press' || body.action === 'fill') {
-          const node = session.lastNodes.find(item => item.ref === body.ref);
-          if (!node) return send(res, 409, { error: 'Reference is stale; capture a new snapshot.' }, origin);
-          if (node.disabled) return send(res, 403, { error: 'Disabled elements cannot be activated.' }, origin);
-          if (body.action === 'fill' && (!/text|input|search|edit/i.test(node.role || '') || SENSITIVE_LABEL.test(node.label || ''))) {
-            return send(res, 403, { error: 'Only non-sensitive text fields may be filled.' }, origin);
-          }
-          if (body.action === 'press') await host.client.interactions.press({ ref: body.ref });
-          else {
-            if (typeof body.text !== 'string' || body.text.length > 1000) return send(res, 400, { error: 'Text must be at most 1000 characters.' }, origin);
-            await host.client.interactions.fill({ ref: body.ref, text: body.text });
-          }
-        } else if (body.action === 'back') {
-          await host.client.command.back({});
-        } else if (body.action === 'scroll' && (body.direction === 'up' || body.direction === 'down')) {
-          await host.client.interactions.scroll({ direction: body.direction });
-        } else return send(res, 400, { error: 'Operation is not allowlisted.' }, origin);
+        const operation = validateDeviceAction(body, session.sessionId, session.lastNodes);
+        if (operation.action === 'press') await host.client.interactions.press({ ref: operation.ref });
+        else if (operation.action === 'fill') await host.client.interactions.fill({ ref: operation.ref, text: operation.text });
+        else if (operation.action === 'back') await host.client.command.back({});
+        else if (operation.action === 'scroll') await host.client.interactions.scroll({ direction: operation.direction });
         await refreshSnapshot(session).catch(() => null);
         return send(res, 200, { ok: true, output: 'Operation completed.' }, origin);
       }
