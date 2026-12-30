@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from '../../i18n/useTranslation';
 import { Button } from '../../components/Common';
-import { RivalInputValidationError, type RivalServiceDef } from './rivalLabsConfig';
+import type { RivalServiceDef } from './rivalLabsConfig';
+import { RivalInputValidationError } from './rivalInputValidationError';
 
 function stringify(value: unknown): string {
     try {
