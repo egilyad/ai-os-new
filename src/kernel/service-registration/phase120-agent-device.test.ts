@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { registerPhase120 } from './phase120-agent-device';
 
 function makeContainer(withRunner = true) {
