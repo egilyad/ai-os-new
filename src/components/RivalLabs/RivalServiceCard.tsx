@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from '../../i18n/useTranslation';
 import { Button } from '../../components/Common';
-import type { RivalServiceDef } from './rivalLabsConfig';
+import { RivalInputValidationError, type RivalServiceDef } from './rivalLabsConfig';
 
 function stringify(value: unknown): string {
     try {
@@ -74,7 +74,7 @@ export default function RivalServiceCard({ def }: { def: RivalServiceDef }) {
         } catch (e) {
             console.error(`[RivalLabs:${def.key}]`, e);
             const message = e instanceof Error ? e.message : String(e);
-            if (/required field|expected a json|expected a number|must be|provide at least/i.test(message)) {
+            if (e instanceof RivalInputValidationError) {
                 setValidationError(message);
             } else {
                 setFailed(true);
