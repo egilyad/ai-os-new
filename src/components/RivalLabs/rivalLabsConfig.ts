@@ -27,6 +27,7 @@ export interface RivalServiceDef {
     run?: (a: string, b: string) => Promise<unknown>;
     fields?: RivalInputField[];
     mapFields?: (values: Record<string, string>) => unknown[];
+    requiresConfirmation?: boolean;
 }
 
 export interface RivalPhaseDef {
@@ -364,3 +365,16 @@ export const RIVAL_PHASES: RivalPhaseDef[] = [
         ],
     },
 ];
+
+// Actions that can send data externally or invoke tools require a deliberate
+// second click after the visible inputs have been reviewed.
+const CONFIRM_BEFORE_RUN = new Set([
+    'integrations', 'bedrock', 'campaign', 'assistant', 'gum',
+    'computer5', 'computer', 'reflexion', 'sensor', 'mcpdeep',
+]);
+for (const phase of RIVAL_PHASES) {
+    for (const service of phase.services) {
+        if (CONFIRM_BEFORE_RUN.has(service.key)) service.requiresConfirmation = true;
+    }
+}
+
