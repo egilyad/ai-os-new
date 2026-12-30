@@ -97,7 +97,8 @@ export default function RivalServiceCard({ def }: { def: RivalServiceDef }) {
                                     aria-label={field.label}
                                     placeholder={field.placeholder ?? field.label}
                                     value={values[field.key] ?? ''}
-                                    onChange={(e) => { setArmed(false); setValues((prev) => ({ ...prev, [field.key]: e.target.value })); }}
+                                    disabled={busy}
+                                    onChange={(e) => { setArmed(false); setApprovalPreview(null); setValues((prev) => ({ ...prev, [field.key]: e.target.value })); }}
                                     rows={3}
                                     style={{ ...fieldStyle, resize: 'vertical' }}
                                 />
@@ -106,6 +107,7 @@ export default function RivalServiceCard({ def }: { def: RivalServiceDef }) {
                                     aria-label={field.label}
                                     placeholder={field.placeholder ?? field.label}
                                     value={values[field.key] ?? ''}
+                                    disabled={busy}
                                     onChange={(e) => { setArmed(false); setApprovalPreview(null); setValues((prev) => ({ ...prev, [field.key]: e.target.value })); }}
                                     style={fieldStyle}
                                 />
@@ -116,11 +118,11 @@ export default function RivalServiceCard({ def }: { def: RivalServiceDef }) {
             ) : (
                 <>
                     {def.args !== 'none' && (
-                        <input aria-label={t('rivalLabs.inputA')} placeholder={t('rivalLabs.inputA')} value={a}
+                        <input aria-label={t('rivalLabs.inputA')} placeholder={t('rivalLabs.inputA')} value={a} disabled={busy}
                             onChange={(e) => { setArmed(false); setApprovalPreview(null); setA(e.target.value); }} style={fieldStyle} />
                     )}
                     {def.args === 'ab' && (
-                        <input aria-label={t('rivalLabs.inputB')} placeholder={t('rivalLabs.inputB')} value={b}
+                        <input aria-label={t('rivalLabs.inputB')} placeholder={t('rivalLabs.inputB')} value={b} disabled={busy}
                             onChange={(e) => { setArmed(false); setApprovalPreview(null); setB(e.target.value); }} style={fieldStyle} />
                     )}
                 </>
