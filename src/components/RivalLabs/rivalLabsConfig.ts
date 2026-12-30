@@ -7,11 +7,10 @@
  * The panel remains a probe/workbench surface, not a second orchestrator.
  */
 import * as S from '../../kernel/instances/services-extras';
-
-export type CardArgs = 'none' | 'a' | 'ab';
-
 import { RivalInputValidationError } from './rivalInputValidationError';
 export { RivalInputValidationError } from './rivalInputValidationError';
+
+export type CardArgs = 'none' | 'a' | 'ab';
 
 export interface RivalInputField {
     key: string;
