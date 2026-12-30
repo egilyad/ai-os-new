@@ -155,7 +155,7 @@ export default function NvidiaEnterprisePanel() {
                             ? `Connected to NGC${connStatus.org ? ` (org: ${connStatus.org})` : ''}`
                             : connStatus.error
                               ? `NGC: ${connStatus.error}`
-                              : 'NGC not connected — using provider data + static defaults'}
+                              : 'NGC not connected — live provider data is unavailable'}
                     </span>
                 </div>
                 {!connStatus.connected ? (
@@ -250,7 +250,7 @@ export default function NvidiaEnterprisePanel() {
                 <StatCard
                     icon={<Shield size={18} />}
                     label="Compliance"
-                    value={`${compliance.filter((c) => c.certified).length}/${compliance.length}`}
+                    value={compliance.length ? `${compliance.filter((c) => c.certified).length}/${compliance.length}` : '—'}
                     color="#10b981"
                 />
                 <StatCard
@@ -268,13 +268,13 @@ export default function NvidiaEnterprisePanel() {
                 <StatCard
                     icon={<Globe size={18} />}
                     label="Active Regions"
-                    value={`${regions.filter((r) => r.available).length}/${regions.length}`}
+                    value={regions.length ? `${regions.filter((r) => r.available).length}/${regions.length}` : '—'}
                     color="#8b5cf6"
                 />
                 <StatCard
                     icon={<DollarSign size={18} />}
                     label="Est. Monthly"
-                    value={`$${costs.reduce((s, c) => s + c.total, 0).toFixed(2)}`}
+                    value={costs.length ? `${costs.reduce((s, c) => s + c.total, 0).toFixed(2)}` : '—'}
                     color="#ef4444"
                 />
             </div>
@@ -435,9 +435,9 @@ export default function NvidiaEnterprisePanel() {
                             <div
                                 style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}
                             >
-                                {compliance.map((c) => (
+                                {compliance.length ? compliance.map((c) => (
                                     <ComplianceCard key={c.standard} c={c} />
-                                ))}
+                                )) : <p role="status">No provider-reported compliance data is available.</p>}
                             </div>
                         </div>
 
@@ -460,12 +460,13 @@ export default function NvidiaEnterprisePanel() {
                             >
                                 <Server size={16} /> Active Regions
                             </h3>
-                            {regions
-                                .filter((r) => r.available)
-                                .slice(0, 3)
-                                .map((r) => (
+                            {regions.length ? (
+                                regions.filter((r) => r.available).slice(0, 3).map((r) => (
                                     <RegionCard key={r.region} r={r} />
-                                ))}
+                                ))
+                            ) : (
+                                <p role="status">No live region data is available. Connect NGC to load provider-reported regions.</p>
+                            )}
                             <div
                                 style={{
                                     marginTop: 8,
@@ -474,8 +475,7 @@ export default function NvidiaEnterprisePanel() {
                                     textAlign: 'center',
                                 }}
                             >
-                                {regions.filter((r) => r.available).length} of {regions.length}{' '}
-                                regions active
+                                {regions.length ? `${regions.filter((r) => r.available).length} of ${regions.length} regions active` : 'Region status unavailable'}
                             </div>
                         </div>
                     </div>
@@ -501,9 +501,9 @@ export default function NvidiaEnterprisePanel() {
                             gap: 12,
                         }}
                     >
-                        {compliance.map((c) => (
+                        {compliance.length ? compliance.map((c) => (
                             <ComplianceCard key={c.standard} c={c} />
-                        ))}
+                        )) : <p role="status">No provider-reported compliance data is available.</p>}
                     </div>
                 </div>
             )}
@@ -545,9 +545,9 @@ export default function NvidiaEnterprisePanel() {
                             gap: 12,
                         }}
                     >
-                        {regions.map((r) => (
+                        {regions.length ? regions.map((r) => (
                             <RegionCard key={r.region} r={r} />
-                        ))}
+                        )) : <p role="status">No live region data is available. Connect NGC to load provider-reported regions.</p>}
                     </div>
                 </div>
             )}
@@ -577,9 +577,9 @@ export default function NvidiaEnterprisePanel() {
                 >
                     <h3 style={{ margin: '0 0 16px', fontSize: '0.95rem' }}>Enterprise Features</h3>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                        {features.map((f) => (
+                        {features.length ? features.map((f) => (
                             <FeatureRow key={f.id} f={f} onToggle={handleToggleFeature} />
-                        ))}
+                        )) : <p role="status">No provider-reported enterprise entitlements are available.</p>}
                     </div>
                 </div>
             )}
@@ -597,7 +597,7 @@ export default function NvidiaEnterprisePanel() {
                         Cost Analytics — Last 30 Days
                     </h3>
                     <div style={{ display: 'grid', gap: 8 }}>
-                        {costs.map((c) => {
+                        {costs.length ? costs.map((c) => {
                             const maxTotal = Math.max(...costs.map((x) => x.total));
                             return (
                                 <div key={c.model}>
@@ -636,7 +636,7 @@ export default function NvidiaEnterprisePanel() {
                                     </div>
                                 </div>
                             );
-                        })}
+                        }) : <p role="status">No model-specific token usage and pricing data is available; cost estimates are withheld.</p>}
                     </div>
                     <div
                         style={{
@@ -646,7 +646,7 @@ export default function NvidiaEnterprisePanel() {
                             textAlign: 'right',
                         }}
                     >
-                        Total: ${costs.reduce((s, c) => s + c.total, 0).toFixed(2)}
+                        {costs.length ? `Total: ${costs.reduce((s, c) => s + c.total, 0).toFixed(2)}` : 'Total: —'}
                     </div>
                 </div>
             )}
