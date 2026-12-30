@@ -43,14 +43,19 @@ export default function RivalServiceCard({ def }: { def: RivalServiceDef }) {
             setValidationError(null);
             setResult(null);
             try {
+                const args = def.mapFields ? def.mapFields(values) : def.map(a, b);
                 const preview = def.preview
                     ? await def.preview(a, b, values)
-                    : { action: def.title, inputs: def.fields ? values : { inputA: a, inputB: b } };
+                    : { action: def.title, method: def.method, arguments: args };
                 setApprovalPreview(stringify(preview));
                 setArmed(true);
             } catch (e) {
-                console.error(`[RivalLabs:${def.key}:preview]`, e);
-                setFailed(true);
+                if (e instanceof RivalInputValidationError) {
+                    setValidationError(e.message);
+                } else {
+                    console.error(`[RivalLabs:${def.key}:preview]`, e);
+                    setFailed(true);
+                }
             } finally {
                 setBusy(false);
             }
