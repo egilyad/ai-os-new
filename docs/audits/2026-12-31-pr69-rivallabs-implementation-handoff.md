@@ -307,3 +307,11 @@ The above commits are newer than the last verified green CI result. Wait for fre
 - These are actionable setup hints, not automatic provisioning; the workbench does not silently create upstream resources.
 
 This precondition batch and all approval-preview hardening commits are newer than the earlier green CI. Latest head at this documentation update: `39e9a1032e2d9ddd85d3a57e8329b2908e6ca7af`; fresh checks were queued. Do not treat the older green result as validation for these changes.
+
+
+### Full mapper-shape assertions for the audited mismatch set
+
+- Added a table-driven regression test that invokes each of the 24 audited card mappers with representative valid input and asserts the exact argument array passed to the service method.
+- Covered object/array JSON parsing, optional arguments, numeric conversion, newline splitting, comma splitting, enum checks, and the three-argument contracts.
+- This is stronger than checking only that a mapper exists: it verifies exact argument positions and shapes for the identified mismatch set.
+- Latest code commit for this batch: `c6661fab84b0903ea2c71f9da08d2abdf92facd3`. Fresh CI for the newest head is still pending; do not claim these new assertions have passed until GitHub reports success.
