@@ -423,8 +423,9 @@ export const RIVAL_PHASES: RivalPhaseDef[] = [
 // Actions that can send data externally or invoke tools require a deliberate
 // second click after the visible inputs have been reviewed.
 const CONFIRM_BEFORE_RUN = new Set([
-    'integrations', 'bedrock', 'campaign', 'assistant', 'agentforce', 'codeagent', 'gum',
-    'swe', 'aider', 'computer5', 'computer', 'reflexion', 'sensor', 'mcpdeep',
+    'integrations', 'bedrock', 'campaign', 'assistant', 'agentforce', 'employee', 'codeagent', 'gum',
+    'swe', 'aider', 'computer5', 'computer', 'codeexec', 'n8n', 'make', 'zapier', 'temporal',
+    'reflexion', 'sensor', 'manus', 'a2a', 'livebridge', 'mcpdeep', 'dynwf', 'gpe',
 ]);
 for (const phase of RIVAL_PHASES) {
     for (const service of phase.services) {
