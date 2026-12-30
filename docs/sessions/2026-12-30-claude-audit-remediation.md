@@ -18,6 +18,12 @@ Changes are isolated on `fix/research-audit-safety-metrics`; `main` is not modif
 - `getSLAHistory()` returns an empty list when no provider telemetry exists.
 - The dashboard displays an explicit no-measured-telemetry state and uses em dashes rather than fabricated zeroes for uptime and latency.
 
+### NVIDIA enterprise data integrity
+- Removed static SOC 2/HIPAA/GDPR certification claims and hard-coded region availability/latency/model lists.
+- Region and entitlement states now distinguish unknown from inactive; feature rows are informational and no longer pretend to toggle provider-side capabilities.
+- Removed hard-coded model pricing and usage totals. Cost estimates remain unavailable until model-specific token usage and pricing inputs exist.
+- Withheld SLA history entirely because the available provider tracker exposes aggregate request counts and mean latency, not uptime or p50/p95/p99 measurements. The dashboard now leaves those values unavailable instead of deriving synthetic percentiles or uptime.
+
 ### Research and lab scores
 - EvoLab now records a run as `not-evaluated` and returns a null score until an evaluator is actually connected.
 - Ideator no longer ranks debate/brainstorm/critique using random values; it reports `not-evaluated`.
@@ -30,10 +36,10 @@ Changes are isolated on `fix/research-audit-safety-metrics`; `main` is not modif
 - Code Runner still has **no operating-system security sandbox**. Loopback binding, a bearer token, command policy and a restricted working directory do not isolate Node from the host user's filesystem or network permissions. Do not run untrusted code through it.
 - Docker execution was not tested.
 - Full UI tests, TypeScript, lint, build and the complete CI matrix must pass on the pull request before merge.
-- The broader RivalLabs inventory, all `rivals*` directories, static NVIDIA compliance/region/cost defaults, and navigation architecture remain separate audit items. No folders or navigation sections were deleted or moved.
+- The broader RivalLabs inventory, all `rivals*` directories, and navigation architecture remain separate audit items. No folders or navigation sections were deleted or moved.
 
 ## Validation status
 
-- Regression tests were added for exact command-name matching and for the disabled execution endpoint; they have not yet been executed in this environment.
+- Regression tests were added for exact command-name matching and for the disabled execution endpoint; the latest PR CI run is green for the jobs it executes. NVIDIA UI/service changes are awaiting the next CI run.
 - Pull request CI is the required validation gate.
 - No deployment was performed.
