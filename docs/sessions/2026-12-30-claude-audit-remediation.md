@@ -34,6 +34,6 @@ Changes are isolated on `fix/research-audit-safety-metrics`; `main` is not modif
 
 ## Validation status
 
-- Regression tests were added but have not yet been executed in this environment.
+- Regression tests were added for exact command-name matching and for the disabled execution endpoint; they have not yet been executed in this environment.
 - Pull request CI is the required validation gate.
 - No deployment was performed.
