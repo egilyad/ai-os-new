@@ -297,3 +297,13 @@ Further changes after the prior green CI:
 - The UI locks inputs while a preview is pending, and any later edit invalidates the previous approval. Structured validation failures have a dedicated error type and are shown as validation feedback, not a generic runtime failure.
 
 The above commits are newer than the last verified green CI result. Wait for fresh PR checks and inspect any failures before declaring this batch complete.
+
+
+### Setup preconditions surfaced in the workbench
+
+- Added optional per-card `precondition` metadata and visible “Before running” guidance.
+- Initial coverage includes stateful/setup-dependent cards: Ontology, WorkQueue, Asset, N8N, Zapier, PromptHub, Dotprompt, Verify, Notebook, Bonsai, Gym, WorldModel, NeuroSymbolic, Smallville, Quantum, SOAR, AI Scientist, Latent, Helix, Syn, Qyvaria, MetaKB, Socratic, and Computer.
+- Added config-level and UI-level regression tests for representative preconditions.
+- These are actionable setup hints, not automatic provisioning; the workbench does not silently create upstream resources.
+
+This precondition batch and all approval-preview hardening commits are newer than the earlier green CI. Latest head at this documentation update: `39e9a1032e2d9ddd85d3a57e8329b2908e6ca7af`; fresh checks were queued. Do not treat the older green result as validation for these changes.
