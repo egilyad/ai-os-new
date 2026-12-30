@@ -7,11 +7,14 @@ describe('code-runner policy', () => {
         assert.match(checkCommandPolicy('vim', ['file.txt']) ?? '', /blocked by policy/);
         assert.match(checkCommandPolicy('tail', ['-f', 'log.txt']) ?? '', /blocked by policy/);
         assert.match(checkCommandPolicy('node', ['-i']) ?? '', /interactive flag/);
+        assert.match(checkCommandPolicy('python3', ['--interactive']) ?? '', /interactive flag/);
     });
 
     it('allows normal commands', () => {
         assert.equal(checkCommandPolicy('node', ['-e', 'console.log(1)']), null);
         assert.equal(checkCommandPolicy('npm', ['test']), null);
+        assert.equal(checkCommandPolicy('grep', ['-i', 'needle', 'file.txt']), null);
+        assert.equal(checkCommandPolicy('sed', ['-i', 's/a/b/', 'file.txt']), null);
     });
 
     it('matches blocklist entries against executable names, not argument substrings', () => {
