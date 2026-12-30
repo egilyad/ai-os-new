@@ -47,6 +47,38 @@ describe('Rival Labs card contracts', () => {
             .toEqual(['bot','session','hello']);
     });
 
+    it('maps all 24 audited signature mismatches to their implementation argument shapes', () => {
+        const cases: Array<[string, Record<string, string>, unknown[]]> = [
+            ['swe', {path:'src/a.ts',oldText:'old',newText:'new'}, ['src/a.ts','old','new']],
+            ['aider', {path:'src/a.ts',format:'diff',payload:'patch'}, ['src/a.ts','diff','patch']],
+            ['scopedmem', {scope:'session',ownerId:'u1',query:'needle',limit:'5'}, ['session','u1','needle',5]],
+            ['flowapi', {token:'flow-token',input:'{"x":1}'}, ['flow-token',{x:1}]],
+            ['dialogue', {botId:'bot',sessionId:'s1',text:'hello'}, ['bot','s1','hello']],
+            ['prototype', {title:'Transcript',lines:'first\nsecond'}, ['Transcript',['first','second']]],
+            ['cxf', {flowId:'flow',sessionId:'s1',text:'hello',params:'{"x":1}'}, ['flow','s1','hello',{x:1}]],
+            ['entity', {text:'select one',values:'red,blue'}, ['select one',['red','blue']]],
+            ['gum', {items:'a,b',kind:'crew',refId:'crew-1'}, [['a','b'],'crew','crew-1']],
+            ['prompthub', {name:'welcome',vars:'{"user":"Ada"}',version:'2'}, ['welcome',{user:'Ada'},2]],
+            ['n8n', {workflowId:'wf-1',input:'{"x":1}'}, ['wf-1',{x:1}]],
+            ['make', {scenario:'{"modules":[{"id":"m1"}]}'}, [{modules:[{id:'m1'}]}]],
+            ['zapier', {zapId:'zap-1',payload:'{"x":1}'}, ['zap-1',{x:1}]],
+            ['temporal', {run:'{"name":"demo","steps":[{"name":"step-1"}]}'}, [{name:'demo',steps:[{name:'step-1'}]}]],
+            ['sensor', {input:'{"tool":"status","args":{"scope":"all"},"intervalMs":100,"timeoutMs":1000}'}, [{tool:'status',args:{scope:'all'},intervalMs:100,timeoutMs:1000}]],
+            ['forumplus', {topicId:'topic-1',question:'Choose',options:'yes,no'}, ['topic-1','Choose',['yes','no']]],
+            ['meter', {name:'latency',value:'12.5'}, ['latency',12.5]],
+            ['manus', {input:'{"kind":"crew","refId":"crew-1"}'}, [{kind:'crew',refId:'crew-1'}]],
+            ['a2a', {agentId:'agent-1',parts:'[{"kind":"text","text":"hello"}]'}, ['agent-1',[{kind:'text',text:'hello'}]]],
+            ['dotprompt', {name:'greeting',vars:'{"name":"Ada"}'}, ['greeting',{name:'Ada'}]],
+            ['gradio', {interfaceId:'demo',values:'{"prompt":"hello"}'}, ['demo',{prompt:'hello'}]],
+            ['chart', {kind:'line',series:'[{"label":"cpu","values":[1,2]}]'}, ['line',[{label:'cpu',values:[1,2]}]]],
+            ['graphviz', {nodes:'a,b',edges:'[["a","b"]]',mode:'force'}, [['a','b'],[['a','b']],'force']],
+            ['malmo', {missionId:'m1',agent:'agent-1',move:'forward'}, ['m1','agent-1','forward']],
+        ];
+        for (const [key, values, expected] of cases) {
+            expect(byKey(key).mapFields?.(values), key).toEqual(expected);
+        }
+    });
+
     it('rejects invalid structured inputs before dispatch', () => {
         expect(() => byKey('make').mapFields?.({ scenario:'not-json' })).toThrow();
         expect(() => byKey('forumplus').mapFields?.({ topicId:'t', question:'q', options:'one' })).toThrow();
