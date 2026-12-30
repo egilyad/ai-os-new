@@ -26,10 +26,11 @@ export class DeviceUseService {
         if (!agentId.trim()) throw new Error('device.use: agentId is required');
         if (!MUTATING_ACTIONS.has(input.action)) throw new Error('device.use: this operation does not require mutation approval');
         this.validate(input);
+        const payload = Object.fromEntries(Object.entries(input).filter(([, value]) => value !== undefined));
         return this.approval.requestApproval({
             agentId,
             toolName: 'device.use',
-            toolInput: input,
+            toolInput: payload,
             category: 'computer',
             riskLevel: 'high',
             description: 'Approve one local Android device operation: ' + input.action,
@@ -89,7 +90,7 @@ export class DeviceUseService {
 
     private approvalPayload(input: DeviceUseInput): Omit<DeviceUseInput, 'approvedRequestId'> {
         const { approvedRequestId: _ignored, ...payload } = input;
-        return payload;
+        return Object.fromEntries(Object.entries(payload).filter(([, value]) => value !== undefined)) as Omit<DeviceUseInput, 'approvedRequestId'>;
     }
 
     private validate(input: DeviceUseInput): void {
