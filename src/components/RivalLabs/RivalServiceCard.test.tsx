@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import RivalServiceCard from './RivalServiceCard';
-import { RivalInputValidationError } from './rivalLabsConfig';
+import { RivalInputValidationError } from './rivalInputValidationError';
 
 vi.mock('../../i18n/useTranslation', () => ({
     useTranslation: () => ({ t: (key: string) => key }),
