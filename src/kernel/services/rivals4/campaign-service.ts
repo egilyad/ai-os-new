@@ -61,15 +61,17 @@ export class CampaignService implements ICampaignService {
         let delivered = 0;
         for (const userId of doc.audience.slice(0, 1000)) {
             try {
-                if (this.gateway) {
-                    await this.gateway.ingress({
-                        from: `campaign:${campaignId}`,
-                        to: userId,
-                        protocol: 'websocket',
-                        kind: 'task',
-                        payload: { message: doc.message },
-                    });
+                if (!this.gateway) {
+                    LOGGER.warn('Campaign', 'campaign delivery unavailable: gateway is not configured', { userId });
+                    continue;
                 }
+                await this.gateway.ingress({
+                    from: `campaign:${campaignId}`,
+                    to: userId,
+                    protocol: 'websocket',
+                    kind: 'task',
+                    payload: { message: doc.message },
+                });
                 delivered += 1;
                 await this.dal.kv.set(`campaign-ticks/${campaignId}/delivered`, delivered);
             } catch (e) {
