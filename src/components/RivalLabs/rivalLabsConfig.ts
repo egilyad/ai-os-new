@@ -135,7 +135,7 @@ export const RIVAL_PHASES: RivalPhaseDef[] = [
         id: 'i',
         services: [
             def('copilot', 'Copilot', S.copilotService, 'handleMessage', 'ab', A(two)),
-            def('bedrock', 'Bedrock', S.bedrockService, 'callAction', 'ab', A(two)),
+            typedDef('bedrock','Bedrock',S.bedrockService,'callAction',[{key:'groupId',label:'Action group ID'},{key:'tool',label:'Tool name'},{key:'args',label:'Tool arguments JSON (optional)',multiline:true}],v=>[required(v,'groupId'),required(v,'tool'),v.args?.trim()?jsonObject(v.args):undefined]),
             typedDef('cxf','CXF',S.cxfService,'handleMessage',[{key:'flowId',label:'Flow ID'},{key:'sessionId',label:'Session ID'},{key:'text',label:'Message'},{key:'params',label:'Parameters JSON (optional)',multiline:true}],v=>[required(v,'flowId'),required(v,'sessionId'),required(v,'text'),v.params?.trim()?jsonObject(v.params):undefined]),
             def('agentforce', 'Agentforce', S.agentforceService, 'run', 'ab', A(two)),
             typedDef('entity','Entity',S.entityService,'extractList',[{key:'text',label:'Text',multiline:true},{key:'values',label:'Allowed values (comma-separated)'}],v=>[required(v,'text'),csv(required(v,'values'))]),
@@ -157,7 +157,7 @@ export const RIVAL_PHASES: RivalPhaseDef[] = [
             def('acl', 'ACL', S.aclService, 'searchScoped', 'ab', A(two)),
             def('workqueue', 'WorkQueue', S.workQueueService, 'claim', 'a', A(one)),
             def('writer', 'Writer', S.writerService, 'check', 'a', A(one)),
-            def('computer5', 'Computer', S.computerService, 'act', 'ab', A(two)),
+            typedDef('computer5','Computer',S.computerService,'act',[{key:'ticketId',label:'Approved action ticket ID'},{key:'action',label:'Action'},{key:'args',label:'Action parameters JSON (optional)',multiline:true}],v=>[required(v,'ticketId'),required(v,'action'),v.args?.trim()?jsonObject(v.args):undefined]),
             def('search', 'Search', S.searchService, 'search', 'ab', A((a, b) => [a, b ? Number(b) || 10 : 10])),
             def('codeexec', 'CodeExec', S.codeExecService, 'submit', 'ab', A(two)),
         ],
@@ -257,7 +257,7 @@ export const RIVAL_PHASES: RivalPhaseDef[] = [
         services: [
             def('claudecode', 'ClaudeCode', S.claudeCodeService, 'proposePlan', 'a', A(one)),
             def('mcpdeep', 'MCP-Deep', S.mcpDeepService, 'connectAll', 'none'),
-            def('computer', 'Computer+', S.computerService, 'act', 'ab', A(two)),
+            typedDef('computer','Computer+',S.computerService,'act',[{key:'ticketId',label:'Approved action ticket ID'},{key:'action',label:'Action'},{key:'args',label:'Action parameters JSON (optional)',multiline:true}],v=>[required(v,'ticketId'),required(v,'action'),v.args?.trim()?jsonObject(v.args):undefined]),
             def('files', 'FilesApi', S.filesApiService, 'list', 'none'),
             def('cache', 'CacheControl', S.cacheControlService, 'stats', 'none'),
             def('project', 'Project', S.projectManagerService, 'createProject', 'a', A(one)),
@@ -369,8 +369,8 @@ export const RIVAL_PHASES: RivalPhaseDef[] = [
 // Actions that can send data externally or invoke tools require a deliberate
 // second click after the visible inputs have been reviewed.
 const CONFIRM_BEFORE_RUN = new Set([
-    'integrations', 'bedrock', 'campaign', 'assistant', 'gum',
-    'computer5', 'computer', 'reflexion', 'sensor', 'mcpdeep',
+    'integrations', 'bedrock', 'campaign', 'assistant', 'agentforce', 'codeagent', 'gum',
+    'swe', 'aider', 'computer5', 'computer', 'reflexion', 'sensor', 'mcpdeep',
 ]);
 for (const phase of RIVAL_PHASES) {
     for (const service of phase.services) {
