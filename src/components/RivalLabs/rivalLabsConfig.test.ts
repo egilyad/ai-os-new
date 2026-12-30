@@ -47,6 +47,15 @@ describe('Rival Labs card contracts', () => {
         expect(() => byKey('a2a').mapFields?.({ agentId:'agent', parts:'[{"kind":"text"}]' })).toThrow();
     });
 
+    it('requires review for high-impact cards and previews Campaign targets', () => {
+        for (const key of ['integrations','bedrock','agentforce','campaign','employee','assistant','gum',
+            'computer5','computer','codeexec','n8n','make','zapier','temporal','sensor','voice',
+            'reflexion','manus','a2a','livebridge','mcpdeep','dynwf','gpe']) {
+            expect(byKey(key).requiresApproval, key).toBe(true);
+        }
+        expect(byKey('campaign').preview).toEqual(expect.any(Function));
+    });
+
     it('preserves optional adapter inputs and defaults GraphViz layout mode', () => {
         expect(byKey('flowapi').mapFields?.({ token:'published-token', input:'' })).toEqual(['published-token', undefined]);
         expect(byKey('dotprompt').mapFields?.({ name:'welcome', vars:'' })).toEqual(['welcome', undefined]);
