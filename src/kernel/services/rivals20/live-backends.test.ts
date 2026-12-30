@@ -76,9 +76,9 @@ describe('MiniSweService truthful verification', () => {
 });
 
 describe('LangfuseService eval', () => {
-    it('returns the 0.85 prior with no scored traces', async () => {
+    it('returns null when no scored traces exist', async () => {
         const { dal } = fakeDal();
-        expect(await new LangfuseService(dal).eval('ds')).toBe(0.85);
+        expect(await new LangfuseService(dal).eval('ds')).toBeNull();
     });
     it('averages real observation scores per dataset', async () => {
         const { dal } = fakeDal(); const svc = new LangfuseService(dal);
