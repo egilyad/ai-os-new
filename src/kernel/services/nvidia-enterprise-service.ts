@@ -14,130 +14,6 @@ import { BucketStorageAdapter } from './storage-adapter';
 const STORAGE_KEY = 'nvidia_enterprise_v1';
 const NGC_BASE = 'https://api.ngc.nvidia.com/v2';
 
-const STATIC_COMPLIANCE: ComplianceStatus[] = [
-    {
-        standard: 'SOC2',
-        certified: true,
-        certifiedSince: Date.now() - 365 * 86400000,
-        expiresAt: Date.now() + 365 * 86400000,
-    },
-    {
-        standard: 'HIPAA',
-        certified: true,
-        certifiedSince: Date.now() - 180 * 86400000,
-        expiresAt: Date.now() + 185 * 86400000,
-    },
-    {
-        standard: 'GDPR',
-        certified: true,
-        certifiedSince: Date.now() - 90 * 86400000,
-        expiresAt: Date.now() + 275 * 86400000,
-    },
-    { standard: 'ISO27001', certified: false },
-    { standard: 'PCI_DSS', certified: false },
-];
-
-const STATIC_REGIONS: RegionStatus[] = [
-    {
-        region: 'us-central-1',
-        name: 'Iowa (US Central)',
-        available: true,
-        latency: 45,
-        models: [
-            'meta/llama-3.1-8b-instruct',
-            'meta/llama-3.3-70b-instruct',
-            'mistralai/mistral-nemo',
-        ],
-    },
-    {
-        region: 'us-east-1',
-        name: 'N. Virginia (US East)',
-        available: true,
-        latency: 52,
-        models: ['meta/llama-3.1-8b-instruct', 'meta/llama-3.3-70b-instruct'],
-    },
-    {
-        region: 'eu-west-1',
-        name: 'Ireland (EU West)',
-        available: true,
-        latency: 89,
-        models: ['meta/llama-3.1-8b-instruct', 'mistralai/mistral-nemo'],
-    },
-    {
-        region: 'ap-southeast-1',
-        name: 'Singapore (APAC)',
-        available: true,
-        latency: 165,
-        models: ['meta/llama-3.1-8b-instruct'],
-    },
-    {
-        region: 'sa-east-1',
-        name: 'Sao Paulo (South America)',
-        available: false,
-        latency: 0,
-        models: [],
-    },
-];
-
-const DEFAULT_FEATURES: EnterpriseFeature[] = [
-    {
-        id: 'audit-logging',
-        name: 'Audit Logging',
-        description: 'Full request/response audit trail',
-        enabled: true,
-        category: 'security',
-    },
-    {
-        id: 'encryption-at-rest',
-        name: 'Encryption at Rest',
-        description: 'AES-256 encryption for all data',
-        enabled: true,
-        category: 'security',
-    },
-    {
-        id: 'vpc-peering',
-        name: 'VPC Peering',
-        description: 'Private network connectivity',
-        enabled: true,
-        category: 'security',
-    },
-    {
-        id: 'auto-scaling',
-        name: 'Auto Scaling',
-        description: 'Automatic scale based on load',
-        enabled: true,
-        category: 'performance',
-    },
-    {
-        id: 'dedicated-instances',
-        name: 'Dedicated Instances',
-        description: 'Isolated compute resources',
-        enabled: false,
-        category: 'performance',
-    },
-    {
-        id: 'cost-explorer',
-        name: 'Cost Explorer',
-        description: 'Granular cost breakdown and forecasts',
-        enabled: true,
-        category: 'management',
-    },
-    {
-        id: 'usage-analytics',
-        name: 'Usage Analytics',
-        description: 'Real-time usage dashboards',
-        enabled: true,
-        category: 'management',
-    },
-    {
-        id: 'compliance-reports',
-        name: 'Compliance Reports',
-        description: 'Automated SOC2/HIPAA reports',
-        enabled: false,
-        category: 'compliance',
-    },
-];
-
 export interface NvidiaEnterpriseDeps {
     providerTracker?: IProviderTracker;
     pricingService?: ICostCalculator;
@@ -145,26 +21,23 @@ export interface NvidiaEnterpriseDeps {
 
 export class NvidiaEnterpriseService implements INvidiaEnterpriseService {
     private config: NvidiaEnterpriseConfig;
-    private features: EnterpriseFeature[];
     private connectionStatus: NgcConnectionStatus = { connected: false };
     private cachedNgcOrg: {
         compliance?: ComplianceStatus[];
         features?: EnterpriseFeature[];
         regions?: RegionStatus[];
     } = {};
-    private deps: NvidiaEnterpriseDeps;
-
-    constructor(deps?: NvidiaEnterpriseDeps) {
-        this.deps = deps ?? {};
+    constructor(_deps?: NvidiaEnterpriseDeps) {
+        void _deps;
         const raw = BucketStorageAdapter.UI.getSync<NvidiaEnterpriseConfig>(STORAGE_KEY);
         this.config = raw ?? {
-            defaultRegion: 'us-central-1',
+            defaultRegion: '',
             enableCompliance: true,
             slaTarget: 99.9,
             budgetAlert: 500,
             costOptimization: true,
         };
-        this.features = DEFAULT_FEATURES.map((f) => ({ ...f }));
+        
     }
 
     getConfig(): NvidiaEnterpriseConfig {
@@ -246,8 +119,13 @@ export class NvidiaEnterpriseService implements INvidiaEnterpriseService {
                         id: `ngc-${e.name ?? i}`,
                         name: String(e.name ?? `Entitlement ${i}`),
                         description: String(e.description ?? 'NGC enterprise entitlement'),
-                        enabled: e.status === 'active' || e.status === 'enabled',
-                        category: 'security' as const,
+                        enabled:
+                            e.status === 'active' || e.status === 'enabled'
+                                ? true
+                                : e.status === 'inactive' || e.status === 'disabled'
+                                  ? false
+                                  : null,
+                        category: 'unknown' as const,
                     }),
                 );
             }
@@ -260,107 +138,51 @@ export class NvidiaEnterpriseService implements INvidiaEnterpriseService {
                     (r: Record<string, unknown>, i: number) => ({
                         region: String(r.name ?? r.id ?? `region-${i}`),
                         name: String(r.displayName ?? r.name ?? `Region ${i}`),
-                        available: r.status === 'active' || r.status === 'available',
-                        latency: typeof r.latencyMs === 'number' ? r.latencyMs : 100,
+                        available:
+                            r.status === 'active' || r.status === 'available'
+                                ? true
+                                : r.status === 'inactive' || r.status === 'unavailable'
+                                  ? false
+                                  : null,
+                        ...(typeof r.latencyMs === 'number' ? { latency: r.latencyMs } : {}),
                         models: Array.isArray(r.models) ? r.models.map(String) : [],
                     }),
                 );
             }
         } catch {
-            // NGC data fetch failed — will use static fallback
+            // NGC data fetch failed — provider data remains unavailable.
         }
     }
 
     getCompliance(): ComplianceStatus[] {
         if (this.cachedNgcOrg.compliance)
             return this.cachedNgcOrg.compliance.map((c) => ({ ...c }));
-        return STATIC_COMPLIANCE.map((c) => ({ ...c }));
+        return [];
     }
 
     getSLAHistory(): SLARecord[] {
-        const tracker = this.deps.providerTracker;
-        const nvidiaMetrics = tracker?.getMetrics('nvidia', '');
-        if (nvidiaMetrics && nvidiaMetrics.totalRequests > 0) {
-            const today = new Date().toISOString().slice(0, 10);
-            return [
-                {
-                    period: today,
-                    uptime:
-                        nvidiaMetrics.errors > 0
-                            ? 100 - (nvidiaMetrics.errors / nvidiaMetrics.totalRequests) * 100
-                            : 99.99,
-                    p50Latency: nvidiaMetrics.avgLatency,
-                    p95Latency: nvidiaMetrics.avgLatency * 2,
-                    p99Latency: nvidiaMetrics.avgLatency * 3,
-                    totalRequests: nvidiaMetrics.totalRequests,
-                    errorRate:
-                        nvidiaMetrics.totalRequests > 0
-                            ? (nvidiaMetrics.errors / nvidiaMetrics.totalRequests) * 100
-                            : 0,
-                },
-            ];
-        }
-        const now = Date.now();
-        return Array.from({ length: 7 }, (_, i) => {
-            const d = new Date(now - (6 - i) * 86400000);
-            return {
-                period: d.toISOString().slice(0, 10),
-                uptime: 99.95 + Math.random() * 0.04,
-                p50Latency: 160 + Math.round(Math.random() * 40),
-                p95Latency: 380 + Math.round(Math.random() * 80),
-                p99Latency: 800 + Math.round(Math.random() * 150),
-                totalRequests: 15000 + Math.round(Math.random() * 8000),
-                errorRate: 0.01 + Math.random() * 0.04,
-            };
-        });
+        // ProviderTracker exposes aggregate request counts and mean latency only.
+        // Those values cannot substantiate uptime or p50/p95/p99 SLA measurements.
+        return [];
     }
 
     getRegions(): RegionStatus[] {
         if (this.cachedNgcOrg.regions && this.cachedNgcOrg.regions.length > 0) {
             return this.cachedNgcOrg.regions.map((r) => ({ ...r }));
         }
-        return STATIC_REGIONS.map((r) => ({ ...r }));
+        return [];
     }
 
     getFeatures(): EnterpriseFeature[] {
         if (this.cachedNgcOrg.features && this.cachedNgcOrg.features.length > 0) {
             return this.cachedNgcOrg.features.map((f) => ({ ...f }));
         }
-        return this.features.map((f) => ({ ...f }));
-    }
-
-    toggleFeature(id: string, enabled: boolean): void {
-        const f = this.features.find((x) => x.id === id);
-        if (f) {
-            f.enabled = enabled;
-            BucketStorageAdapter.UI.setSync(STORAGE_KEY, { ...this.config });
-        }
+        return [];
     }
 
     getEstimatedCosts(): { model: string; costPer1k: number; usage: number; total: number }[] {
-        const pricing = this.deps.pricingService;
-        const tracker = this.deps.providerTracker;
-        const nvidiaModels = [
-            'meta/llama-3.1-8b-instruct',
-            'meta/llama-3.3-70b-instruct',
-            'mistralai/mistral-nemo',
-        ];
-        if (pricing) {
-            return nvidiaModels.map((model) => {
-                const costPer1k = pricing.calculateCost(model, 500, 500) / 1000;
-                const usage = tracker?.getMetrics('nvidia', '')?.totalRequests ?? 500000;
-                return {
-                    model,
-                    costPer1k: Math.round(costPer1k * 100000) / 100000,
-                    usage,
-                    total: Math.round(costPer1k * usage * 100) / 100,
-                };
-            });
-        }
-        return [
-            { model: 'meta/llama-3.1-8b-instruct', costPer1k: 0.0005, usage: 4523000, total: 2.26 },
-            { model: 'meta/llama-3.3-70b-instruct', costPer1k: 0.002, usage: 1201000, total: 2.4 },
-            { model: 'mistralai/mistral-nemo', costPer1k: 0.001, usage: 890000, total: 0.89 },
-        ];
+        // Provider-level request totals cannot be attributed to individual models or token
+        // volumes. Do not turn aggregate or missing telemetry into per-model cost estimates.
+        return [];
     }
 }

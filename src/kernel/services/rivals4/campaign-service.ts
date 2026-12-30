@@ -56,20 +56,33 @@ export class CampaignService implements ICampaignService {
         await this.dal.kv.set(`campaigns/${campaignId}`, doc);
     }
 
+    async preview(campaignId: string): Promise<{ id: string; name: string; message: string; audienceCount: number; recipientLimit: number }> {
+        const doc = await this.require(campaignId);
+        return {
+            id: doc.id,
+            name: doc.name,
+            message: doc.message,
+            audienceCount: doc.audience.length,
+            recipientLimit: Math.min(doc.audience.length, 1000),
+        };
+    }
+
     async broadcast(campaignId: string): Promise<{ delivered: number }> {
         const doc = await this.require(campaignId);
         let delivered = 0;
         for (const userId of doc.audience.slice(0, 1000)) {
             try {
-                if (this.gateway) {
-                    await this.gateway.ingress({
-                        from: `campaign:${campaignId}`,
-                        to: userId,
-                        protocol: 'websocket',
-                        kind: 'task',
-                        payload: { message: doc.message },
-                    });
+                if (!this.gateway) {
+                    LOGGER.warn('Campaign', 'campaign delivery unavailable: gateway is not configured', { userId });
+                    continue;
                 }
+                await this.gateway.ingress({
+                    from: `campaign:${campaignId}`,
+                    to: userId,
+                    protocol: 'websocket',
+                    kind: 'task',
+                    payload: { message: doc.message },
+                });
                 delivered += 1;
                 await this.dal.kv.set(`campaign-ticks/${campaignId}/delivered`, delivered);
             } catch (e) {

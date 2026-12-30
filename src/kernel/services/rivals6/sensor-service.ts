@@ -13,7 +13,6 @@ import { rootLogger } from '../logger-service';
 import { EVENTS } from '../../events/event-names';
 
 const LOGGER = rootLogger.child('Sensor');
-
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
 export class SensorService implements ISensorService {
@@ -21,14 +20,8 @@ export class SensorService implements ISensorService {
         private events: IEventBus,
         private tools?: IToolRunnerService,
     ) {}
-
-    async init(): Promise<void> {
-        LOGGER.info('Sensor', 'init', {});
-    }
-
-    async destroy(): Promise<void> {
-        // nothing to tear down
-    }
+    async init(): Promise<void> { LOGGER.info('Sensor', 'init', {}); }
+    async destroy(): Promise<void> {}
 
     async poke(input: {
         tool: string;
@@ -49,7 +42,8 @@ export class SensorService implements ISensorService {
             try {
                 last = await this.tools.callTool('sensor', input.tool, input.args ?? {});
             } catch (e) {
-                last = `ERROR: ${e instanceof Error ? e.message : String(e)}`;
+                const error = `ERROR: ${e instanceof Error ? e.message : String(e)}`;
+                return { ok: false, attempts, last: error.slice(0, 2000) };
             }
             if (!expect || last.includes(expect)) {
                 this.events.emit(EVENTS.SENSOR_OK, { tool: input.tool, attempts });

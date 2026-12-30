@@ -64,7 +64,7 @@ export function ComplianceCard({ c }: { c: ComplianceStatus }) {
             </div>
             <div style={{ fontSize: '0.8rem', opacity: 0.6 }}>
                 {c.certified
-                    ? `Certified · Expires ${new Date(c.expiresAt ?? 0).toLocaleDateString()}`
+                    ? `Certified · Expires ${c.expiresAt ? new Date(c.expiresAt).toLocaleDateString() : 'date unavailable'}`
                     : 'Not certified'}
             </div>
         </div>
@@ -128,14 +128,14 @@ export function RegionCard({ r }: { r: RegionStatus }) {
                 background: 'rgba(0,0,0,0.02)',
                 borderRadius: 8,
                 padding: 12,
-                opacity: r.available ? 1 : 0.4,
-                border: `1px solid ${r.available ? 'rgba(16,185,129,0.15)' : 'rgba(0,0,0,0.06)'}`,
+                opacity: r.available === false ? 0.55 : 1,
+                border: `1px solid ${r.available === true ? 'rgba(16,185,129,0.15)' : 'rgba(0,0,0,0.06)'}`,
             }}
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
                 <Globe size={16} style={{ color: 'var(--accent)' }} />
                 <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>{r.name}</span>
-                {r.available ? (
+                {r.available === true ? (
                     <span
                         style={{
                             fontSize: '0.7rem',
@@ -147,7 +147,7 @@ export function RegionCard({ r }: { r: RegionStatus }) {
                     >
                         Active
                     </span>
-                ) : (
+                ) : r.available === false ? (
                     <span
                         style={{
                             fontSize: '0.7rem',
@@ -159,11 +159,15 @@ export function RegionCard({ r }: { r: RegionStatus }) {
                     >
                         Down
                     </span>
+                ) : (
+                    <span style={{ fontSize: '0.7rem', opacity: 0.55 }}>Status unavailable</span>
                 )}
             </div>
-            {r.available && (
+            {r.available === true && (
                 <>
-                    <div style={{ fontSize: '0.8rem', opacity: 0.6 }}>Latency: {r.latency}ms</div>
+                    {typeof r.latency === 'number' && (
+                        <div style={{ fontSize: '0.8rem', opacity: 0.6 }}>Latency: {r.latency}ms</div>
+                    )}
                     <div style={{ fontSize: '0.75rem', opacity: 0.5, marginTop: 4 }}>
                         {r.models.join(', ')}
                     </div>
@@ -173,13 +177,9 @@ export function RegionCard({ r }: { r: RegionStatus }) {
     );
 }
 
-export function FeatureRow({
-    f,
-    onToggle,
-}: {
-    f: EnterpriseFeature;
-    onToggle: (id: string, enabled: boolean) => void;
-}) {
+export function FeatureRow({ f }: { f: EnterpriseFeature }) {
+    const status =
+        f.enabled === true ? 'Enabled' : f.enabled === false ? 'Disabled' : 'Status unavailable';
     return (
         <div
             style={{
@@ -204,19 +204,7 @@ export function FeatureRow({
                 <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>{f.name}</div>
                 <div style={{ fontSize: '0.75rem', opacity: 0.5 }}>{f.description}</div>
             </div>
-            <span
-                style={{ fontSize: '0.7rem', opacity: 0.5, textTransform: 'uppercase', width: 80 }}
-            >
-                {f.category}
-            </span>
-            <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.8rem' }}>
-                <input
-                    type="checkbox"
-                    checked={f.enabled}
-                    onChange={(e) => onToggle(f.id, e.target.checked)}
-                />
-                {f.enabled ? 'On' : 'Off'}
-            </label>
+            <span style={{ fontSize: '0.75rem', opacity: 0.65 }}>{status}</span>
         </div>
     );
 }

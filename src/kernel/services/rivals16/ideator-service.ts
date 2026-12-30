@@ -15,12 +15,12 @@ export class IdeatorService implements IIdeatorService {
     }
     async init(){ LOGGER.info('Ideator', 'init',{}); } async destroy(){}
     async testDialogues(topic: string){
-        const designs=['debate','brainstorm','critique'];
-        const scores: Record<string,number>={};
-        for (const d of designs) scores[d]=Math.round((0.5+Math.random()*0.5)*100)/100;
-        const best=Object.entries(scores).sort((a,b)=>b[1]-a[1])[0]?.[0]??'debate';
-        await this.dal.kv.set(`ideator/${Date.now()}`, { topic: topic.slice(0,100), best, scores });
-        try{ this.events?.emit(EVENTS.IDEATOR_TEST, { topic: topic.slice(0,200), best }); }catch{ /* best-effort */ }
-        return { best, scores };
+        // Keep candidate strategies visible without inventing an evaluation.
+        const best = 'not-evaluated';
+        const scores: Record<string,number> = {};
+        const status = 'not-evaluated' as const;
+        await this.dal.kv.set(`ideator/${Date.now()}`, { topic: topic.slice(0,100), best, scores, status });
+        try{ this.events?.emit(EVENTS.IDEATOR_TEST, { topic: topic.slice(0,200), best, status }); }catch{ /* best-effort */ }
+        return { best, scores, status };
     }
 }

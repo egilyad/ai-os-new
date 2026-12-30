@@ -21,28 +21,23 @@ export class InterpreterService implements IInterpreterService {
     async exec(code: string, lang = 'python'): Promise<string> {
         const trimmed = code.slice(0, 4000);
         let output: string;
-        let ok = true;
-        // Prefer real sandboxed execution via CodeExecService (ticket-gated, additive).
+        let ok = false;
         if (this.codeExec) {
             try {
                 const ticketId = await this.codeExec.submit(lang, trimmed);
-                // Best-effort immediate result (sandboxes without executor return queued quickly).
                 try {
                     const res = await this.codeExec.result(ticketId);
                     output = res || `queued ${ticketId} (${lang}) — awaiting executor`;
-                    ok = !output.startsWith('queued');
-                } catch {
-                    output = `queued ${ticketId} (${lang}) — ${trimmed.slice(0, 120)}`;
+                    ok = /^done:/i.test(output.trim());
+                } catch (e) {
+                    output = `exec failed for ticket ${ticketId}: ${e instanceof Error ? e.message : String(e)}`;
                 }
             } catch (e) {
-                ok = false;
                 output = `exec failed: ${e instanceof Error ? e.message : String(e)}`;
             }
         } else {
-            // Fallback when sandbox not wired: still persist + emit, return echo with hash.
-            output = `exec ${lang}: ${trimmed.slice(0, 200)} → ok`;
+            output = `not-configured: CodeExec unavailable; no ${lang} execution performed`;
         }
-        // Persistence: keep last 30 execs
         if (this.dal) {
             try {
                 const hist = (await this.dal.kv.get<Array<{ lang: string; code: string; output: string; at: number }>>(
@@ -68,14 +63,17 @@ export class MiniSweService implements IMiniSweService {
     async init(): Promise<void> {}
     async destroy(): Promise<void> {}
     async solve(issue: string): Promise<{ patch: string; passed: boolean }> {
-        let patch = `--- a/fix\n+++ b/fix\n+ fix for ${issue.slice(0, 80)}\n+ generated at ${new Date().toISOString()}`;
-        let passed = !issue.toLowerCase().includes('fail');
+        let patch = `--- a/fix\n+++ b/fix\n+ proposed fix for ${issue.slice(0, 80)}`;
+        // A generated patch is not a test result. Only an explicitly applied
+        // change may be reported as passed; this adapter does not run tests.
+        let passed = false;
         if (this.codex) {
             try {
                 const r = await this.codex.prompt(issue);
                 patch = r.diff;
-                passed = r.applied;
-            } catch { /* keep local fallback */ }
+                // Applying a proposed diff is not the same as running and passing tests.
+                passed = false;
+            } catch { /* retain an unverified proposal */ }
         }
         if (this.dal) {
             try {

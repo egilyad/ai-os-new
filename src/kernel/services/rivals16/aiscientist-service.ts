@@ -23,13 +23,12 @@ export class AiScientistService implements IAiScientistService {
         const idea: string = queued.idea ?? '';
         let code='print("experiment")';
         if (this.llm) { try { const r=await this.llm.chat([{role:'system',content:'Write Python experiment for the idea, code block only.'},{role:'user',content:idea}],{temperature:0.4,maxTokens:800}); if(!r.error) code=r.content; } catch { /* best-effort */ } }
-        let paper=`# Paper: ${idea.slice(0,80)}\n\nExperiment:\n\`\`\`python\n${code.slice(0,2000)}\n\`\`\`\n\nResult: simulated\n`;
-        if (this.tools) { try { const res=await this.tools.runWithTools(`Write LaTeX abstract for: ${idea}`,{agentId:'ai-scientist',maxRounds:1}); paper+=`\nAbstract: ${res.output.slice(0,500)}`; } catch { /* best-effort */ } }
-        const score=Math.round((Math.random()*0.3+0.6)*100)/100;
+        let paper=`# Paper: ${idea.slice(0,80)}\n\nExperiment proposal (not executed):\n\`\`\`python\n${code.slice(0,2000)}\n\`\`\`\n\nNo empirical result or quality score is available.\n`;
+        if (this.tools) { try { const res=await this.tools.runWithTools(`Write LaTeX abstract for: ${idea}`,{agentId:'ai-scientist',maxRounds:1}); paper+=`\nDraft abstract: ${res.output.slice(0,500)}`; } catch { /* best-effort */ } }
         queued.status='done';
         await this.dal.kv.set(`ai-sci/${queued.id}`, queued);
-        await this.dal.kv.set(`ai-sci-paper/${queued.id}`, { paper: paper.slice(0,5000), score });
-        try{ this.events?.emit(EVENTS.AISCIENTIST_RUN, { ideaId: queued.id, score }); }catch{ /* best-effort */ }
-        return { paper: paper.slice(0,5000), score };
+        await this.dal.kv.set(`ai-sci-paper/${queued.id}`, { paper: paper.slice(0,5000), score: null, status: 'not-evaluated' });
+        try{ this.events?.emit(EVENTS.AISCIENTIST_RUN, { ideaId: queued.id, score: null, status: 'not-evaluated' }); }catch{ /* best-effort */ }
+        return { paper: paper.slice(0,5000), score: null };
     }
 }

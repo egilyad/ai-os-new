@@ -25,6 +25,6 @@ export const registerPhase52: Phase = ({ register }) => {
     ));
     register('heliconeService', (c:IContainer)=> new HeliconeService(dalOf(c), eventsOf(c)));
     register('portkeyService', (c:IContainer)=> new PortkeyService(dalOf(c), eventsOf(c)));
-    register('liteLlmService', (c:IContainer)=> new LiteLlmService(eventsOf(c)));
+    register('liteLlmService', ()=> new LiteLlmService());
     register('langfuseService', (c:IContainer)=> new LangfuseService(dalOf(c), eventsOf(c)));
 };
