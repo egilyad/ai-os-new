@@ -21,7 +21,7 @@ export interface RegionStatus {
     region: string;
     name: string;
     available: boolean;
-    latency: number;
+    latency?: number;
     models: string[];
 }
 
@@ -30,7 +30,7 @@ export interface EnterpriseFeature {
     name: string;
     description: string;
     enabled: boolean;
-    category: 'security' | 'compliance' | 'performance' | 'management';
+    category: 'security' | 'compliance' | 'performance' | 'management' | 'unknown';
 }
 
 export interface NvidiaEnterpriseConfig {
