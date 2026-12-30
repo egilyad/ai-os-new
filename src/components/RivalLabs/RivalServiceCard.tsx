@@ -133,6 +133,11 @@ export default function RivalServiceCard({ def }: { def: RivalServiceDef }) {
                     )}
                 </>
             )}
+            {def.precondition && (
+                <p style={{ margin: '0.35rem 0', color: 'var(--text-muted)', fontSize: '0.75rem' }}>
+                    Before running: {def.precondition}
+                </p>
+            )}
             {armed && (
                 <div role="alert" style={{ border: '1px solid var(--warning)', borderRadius: 6, padding: '0.5rem', marginTop: '0.4rem' }}>
                     <div style={{ fontWeight: 600, marginBottom: '0.25rem' }}>Review before execution</div>
