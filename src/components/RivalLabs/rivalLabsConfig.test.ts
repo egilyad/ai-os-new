@@ -43,6 +43,12 @@ describe('Rival Labs card contracts', () => {
         expect(() => byKey('gradio').mapFields?.({ interfaceId:'demo', values:'{"x":1}' })).toThrow();
     });
 
+    it('preserves optional adapter inputs and defaults GraphViz layout mode', () => {
+        expect(byKey('flowapi').mapFields?.({ token:'published-token', input:'' })).toEqual(['published-token', undefined]);
+        expect(byKey('dotprompt').mapFields?.({ name:'welcome', vars:'' })).toEqual(['welcome', undefined]);
+        expect(byKey('graphviz').mapFields?.({ nodes:'a,b', edges:'[]', mode:'' })).toEqual([['a','b'], [], 'layered']);
+    });
+
     it('does not classify AppBuilder scaffold as a three-argument mismatch', () => {
         const card = byKey('appbuilder');
         expect(card.method).toBe('scaffold');
