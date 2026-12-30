@@ -8,4 +8,4 @@ export interface ICognitaeService extends ILifecycle { run(task: string): Promis
 export interface ICogTeamService extends ILifecycle { run(task: string): Promise<string>; }
 export interface ISynService extends ILifecycle { remember(kind: string, text: string): Promise<void>; sleep(): Promise<number>; loop(): Promise<string>; }
 export interface IHelixService extends ILifecycle { addOnto(term: string, rel: string): Promise<void>; gaps(): Promise<string[]>; }
-export interface IIdeatorService extends ILifecycle { testDialogues(topic: string): Promise<{ best: string; scores: Record<string,number> }>; }
+export interface IIdeatorService extends ILifecycle { testDialogues(topic: string): Promise<{ best: string; scores: Record<string,number>; status: 'not-evaluated' | 'evaluated' }>; }
