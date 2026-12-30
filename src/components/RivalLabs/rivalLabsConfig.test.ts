@@ -42,7 +42,7 @@ describe('Rival Labs card contracts', () => {
     });
 
     it('marks external and tool-execution actions for an explicit confirmation click', () => {
-        for (const key of ['campaign','integrations','bedrock','assistant','gum','computer5','computer','reflexion','sensor','mcpdeep']) {
+        for (const key of ['campaign','integrations','bedrock','assistant','agentforce','codeagent','gum','swe','aider','computer5','computer','reflexion','sensor','mcpdeep']) {
             expect(byKey(key).requiresConfirmation, key).toBe(true);
         }
     });
