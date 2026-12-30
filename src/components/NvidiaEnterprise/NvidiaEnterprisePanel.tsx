@@ -268,7 +268,7 @@ export default function NvidiaEnterprisePanel() {
                 <StatCard
                     icon={<DollarSign size={18} />}
                     label="Est. Monthly"
-                    value={costs.length ? `${costs.reduce((s, c) => s + c.total, 0).toFixed(2)}` : '—'}
+                    value={costs.length ? `$${costs.reduce((s, c) => s + c.total, 0).toFixed(2)}` : '—'}
                     color="#ef4444"
                 />
             </div>
