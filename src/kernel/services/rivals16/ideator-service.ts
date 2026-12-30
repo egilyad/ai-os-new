@@ -8,9 +8,11 @@ const LOGGER = rootLogger.child('Ideator');
 export class IdeatorService implements IIdeatorService {
     constructor(
         private dal: DataAccessLayer,
-        private llm?: ILLMClientService,
+        _llm?: ILLMClientService,
         private events?: IEventBus,
-    ) {}
+    ) {
+        void _llm;
+    }
     async init(){ LOGGER.info('Ideator', 'init',{}); } async destroy(){}
     async testDialogues(topic: string){
         // Keep candidate strategies visible without inventing an evaluation.
