@@ -40,7 +40,7 @@ export interface IAgencyRuService extends ILifecycle {
 }
 
 export interface IEvoLabService extends ILifecycle {
-    runLab(pattern: string): Promise<{ metric: string; score: number }>;
+    runLab(pattern: string): Promise<{ metric: string; score: number | null; status: 'not-evaluated' | 'evaluated' }>;
 }
 
 export interface IGigaStudioService extends ILifecycle {
