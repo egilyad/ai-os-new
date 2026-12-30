@@ -264,3 +264,11 @@ Additional work on branch `fix/pr69-rivallabs-final-batch`:
 **Validation caveat:** GitHub has not yet produced a full CI run for this new branch. No local test run is claimed. Do not merge until the latest PR has fresh successful CI, including the full runtime/DI test and the full unit-test matrix.
 
 The earlier stacked PR #70 was based on a superseded PR #69 head and diverged after PR #69 advanced. Its changes are being ported onto this current-base branch to avoid conflict-prone merging; do not merge PR #70.
+
+
+### CI and branch consolidation update
+
+- The first full PR #69 Type-check & Lint run at head `076c26ec` failed on one actionable error: `no-useless-assignment` in the Sensor tool exception branch. The branch now returns a locally constructed error string without assigning it to the shared `last` variable.
+- The all-card runtime DI probe was moved to `src/kernel/service-registration/rivallabs-runtime-resolution.test.ts`, which is an integration test location and keeps the heavy runtime boot out of the stable test subset.
+- The temporary stacked PRs #70 and #71 are closed/superseded. Their useful changes were fast-forwarded onto PR #69's branch; the active implementation is again consolidated in PR #69.
+- Current PR #69 head: `638258505cb6172ff0214a0be01aa6ec786d2e6e`. Fresh GitHub checks are running. No merge or deployment has occurred.
