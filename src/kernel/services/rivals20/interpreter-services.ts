@@ -28,7 +28,7 @@ export class InterpreterService implements IInterpreterService {
                 try {
                     const res = await this.codeExec.result(ticketId);
                     output = res || `queued ${ticketId} (${lang}) — awaiting executor`;
-                    ok = Boolean(res) && !/^queued\b/i.test(output);
+                    ok = /^done:/i.test(output.trim());
                 } catch (e) {
                     output = `exec failed for ticket ${ticketId}: ${e instanceof Error ? e.message : String(e)}`;
                 }
