@@ -64,7 +64,7 @@ export function ComplianceCard({ c }: { c: ComplianceStatus }) {
             </div>
             <div style={{ fontSize: '0.8rem', opacity: 0.6 }}>
                 {c.certified
-                    ? `Certified · Expires ${new Date(c.expiresAt ?? 0).toLocaleDateString()}`
+                    ? `Certified · Expires ${c.expiresAt ? new Date(c.expiresAt).toLocaleDateString() : 'date unavailable'}`
                     : 'Not certified'}
             </div>
         </div>
@@ -163,7 +163,9 @@ export function RegionCard({ r }: { r: RegionStatus }) {
             </div>
             {r.available && (
                 <>
-                    <div style={{ fontSize: '0.8rem', opacity: 0.6 }}>Latency: {r.latency}ms</div>
+                    {typeof r.latency === 'number' && (
+                        <div style={{ fontSize: '0.8rem', opacity: 0.6 }}>Latency: {r.latency}ms</div>
+                    )}
                     <div style={{ fontSize: '0.75rem', opacity: 0.5, marginTop: 4 }}>
                         {r.models.join(', ')}
                     </div>
