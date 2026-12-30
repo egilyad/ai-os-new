@@ -53,6 +53,41 @@ describe('RivalServiceCard confirmation preview', () => {
     });
 
 
+
+    it('previews the exact mapped method arguments before execution', async () => {
+        const run = vi.fn().mockResolvedValue('done');
+        const def = {
+            key: 'mapped', title: 'Mapped action', svc: {}, method: 'apply',
+            args: 'none' as const, map: () => [], fields: [{ key: 'count', label: 'Count' }],
+            mapFields: (values: Record<string, string>) => [Number(values.count)],
+            requiresConfirmation: true, run: async () => run(),
+        };
+        render(<RivalServiceCard def={def} />);
+        fireEvent.change(screen.getByLabelText('Count'), { target: { value: '7' } });
+        fireEvent.click(screen.getByRole('button', { name: 'rivalLabs.run' }));
+        expect(await screen.findByText(/"method": "apply"/)).toBeDefined();
+        expect(screen.getByText(/"arguments": \[/)).toBeDefined();
+        expect(screen.getByText(/7/)).toBeDefined();
+        expect(run).not.toHaveBeenCalled();
+    });
+
+    it('rejects invalid mapped arguments before producing an approval preview', async () => {
+        const preview = vi.fn().mockResolvedValue({ target: 'should-not-be-shown' });
+        const run = vi.fn();
+        const def = {
+            key: 'mapped', title: 'Mapped action', svc: {}, method: 'apply',
+            args: 'none' as const, map: () => [], fields: [{ key: 'payload', label: 'Payload' }],
+            mapFields: () => { throw new RivalInputValidationError('Invalid structured payload'); },
+            requiresConfirmation: true, preview, run: async () => run(),
+        };
+        render(<RivalServiceCard def={def} />);
+        fireEvent.click(screen.getByRole('button', { name: 'rivalLabs.run' }));
+        expect(await screen.findByText('Invalid structured payload')).toBeDefined();
+        expect(preview).not.toHaveBeenCalled();
+        expect(run).not.toHaveBeenCalled();
+        expect(screen.queryByRole('button', { name: 'Confirm action' })).toBeNull();
+    });
+
     it('renders typed input validation errors instead of a generic failure', async () => {
         const def = {
             key: 'typed', title: 'Typed action', svc: {}, method: 'run', args: 'none' as const,
