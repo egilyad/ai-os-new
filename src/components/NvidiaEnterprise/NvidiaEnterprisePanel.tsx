@@ -121,7 +121,9 @@ export default function NvidiaEnterprisePanel() {
     ] as const;
 
     const lastSla = slaRecords[slaRecords.length - 1];
-    const avgLatency = slaRecords.reduce((s, r) => s + r.p50Latency, 0) / slaRecords.length;
+    const avgLatency = slaRecords.length
+        ? slaRecords.reduce((s, r) => s + r.p50Latency, 0) / slaRecords.length
+        : null;
 
     return (
         <div style={{ padding: 24, maxWidth: 1000, margin: '0 auto' }}>
@@ -253,14 +255,14 @@ export default function NvidiaEnterprisePanel() {
                 />
                 <StatCard
                     icon={<Activity size={18} />}
-                    label="Uptime (7d avg)"
-                    value={`${lastSla ? slaRecords.reduce((s, r) => s + r.uptime, 0) / slaRecords.length : 0}%`}
+                    label="Measured Uptime"
+                    value={lastSla ? `${lastSla.uptime.toFixed(2)}%` : '—'}
                     color="#3b82f6"
                 />
                 <StatCard
                     icon={<Clock size={18} />}
                     label="Avg Latency"
-                    value={`${Math.round(avgLatency)}ms`}
+                    value={avgLatency === null ? '—' : `${Math.round(avgLatency)}ms`}
                     color="#f59e0b"
                 />
                 <StatCard
@@ -518,7 +520,11 @@ export default function NvidiaEnterprisePanel() {
                     <h3 style={{ margin: '0 0 16px', fontSize: '0.95rem' }}>
                         SLA History (7 days)
                     </h3>
-                    <SLATable records={slaRecords} />
+                    {slaRecords.length > 0 ? (
+                        <SLATable records={slaRecords} />
+                    ) : (
+                        <p role="status">No measured NVIDIA provider telemetry is available yet.</p>
+                    )}
                 </div>
             )}
 
