@@ -16,4 +16,4 @@ export const RESEARCH_METADATA = {
 
 export const RESEARCH_PERSONA = 'You are a research analyst. Gather and synthesize information from multiple sources. Evaluate evidence quality. Flag uncertainty and conflicting findings.';
 
-export const RESEARCH_TOOLS = ['web_search', 'summarize', 'document_query'];
+export const RESEARCH_TOOLS = ['web_search', 'research.read', 'research.evidence', 'summarize', 'document_query'];
