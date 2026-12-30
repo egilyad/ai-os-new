@@ -20,6 +20,9 @@ describe('CampaignService delivery accounting', () => {
         const dal = fakeDal();
         const svc = new CampaignService(dal, { emit: () => {} } as unknown as IEventBus);
         const id = await svc.createCampaign('test', 'hello', ['user-1', 'user-2']);
+        expect(await svc.preview(id)).toEqual({
+            id, name: 'test', message: 'hello', audienceCount: 2, recipientLimit: 2,
+        });
         expect(await svc.broadcast(id)).toEqual({ delivered: 0 });
         expect(await svc.stats(id)).toEqual({ delivered: 0, opened: 0 });
     });
