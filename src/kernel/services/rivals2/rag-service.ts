@@ -44,7 +44,8 @@ export class RagService implements IRagService {
         for (let r = 0; r < rounds; r++) {
             const verdict = await this.critique(query, draft);
             done = r + 1;
-            if (/sufficient/i.test(verdict)) break;
+            // Only an explicit verdict may stop refinement; 'insufficient' must not match.
+            if (/^SUFFICIENT(?:\s|[.!:]|$)/i.test(verdict.trim())) break;
             hits = await this.retrieve(`${rewritten} ${verdict.slice(0, 120)}`);
             draft = await this.synthesize(query, hits);
         }
