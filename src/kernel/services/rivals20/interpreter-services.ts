@@ -71,7 +71,8 @@ export class MiniSweService implements IMiniSweService {
             try {
                 const r = await this.codex.prompt(issue);
                 patch = r.diff;
-                passed = r.applied === true;
+                // Applying a proposed diff is not the same as running and passing tests.
+                passed = false;
             } catch { /* retain an unverified proposal */ }
         }
         if (this.dal) {
