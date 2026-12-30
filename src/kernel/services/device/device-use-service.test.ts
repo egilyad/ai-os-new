@@ -21,7 +21,7 @@ function setup() {
     };
     const approval = {
         list: vi.fn(async () => [request]),
-        requestApproval: vi.fn(async input => ({ ...input, id: 8, status: 'PENDING' as const, createdAt: Date.now() })),
+        requestApproval: vi.fn(async (input: Record<string, unknown>) => ({ ...input, id: 8, status: 'PENDING' as const, createdAt: Date.now() })),
         claimBound: vi.fn(async () => ({ approvalRequestId: 7, agentId: 'research-agent', toolName: 'device.use', inputDigest: 'a'.repeat(64), resolvedBy: 'human', claimedAt: Date.now() })),
     };
     return { executor, request, approval, service: new DeviceUseService(executor, approval as never) };
