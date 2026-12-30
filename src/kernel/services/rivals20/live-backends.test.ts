@@ -40,6 +40,20 @@ describe('InterpreterService live handoff', () => {
         expect(calls).toEqual([['python', 'print(1)']]);
         expect(out).toContain('ticket-7');
     });
+    it('does not mark a queued handoff as completed', async () => {
+        const events: unknown[] = [];
+        const svc = new InterpreterService({ emit: (_event: string, payload: unknown) => events.push(payload) } as never,
+            undefined, fakeCodeExec({ result: async () => 'queued — no external executor attached' }));
+        expect(await svc.exec('print(1)', 'python')).toContain('queued');
+        expect(events).toEqual([expect.objectContaining({ ok: false })]);
+    });
+    it('does not mark a rejected executor result as successful', async () => {
+        const events: unknown[] = [];
+        const svc = new InterpreterService({ emit: (_event: string, payload: unknown) => events.push(payload) } as never,
+            undefined, fakeCodeExec({ result: async () => 'rejected: runtime unavailable' }));
+        expect(await svc.exec('print(1)', 'python')).toContain('rejected');
+        expect(events).toEqual([expect.objectContaining({ ok: false })]);
+    });
     it('reports result lookup exceptions as failed, not queued success', async () => {
         const events: unknown[] = [];
         const svc = new InterpreterService({ emit: (_event: string, payload: unknown) => events.push(payload) } as never,
@@ -63,11 +77,11 @@ describe('MiniSweService truthful verification', () => {
         expect(res.patch).toContain('crash on start');
         expect(res.passed).toBe(false);
     });
-    it('uses the explicit applied state from Codex', async () => {
+    it('does not equate an applied diff with passing tests', async () => {
         const codex = { prompt: async () => ({ diff: '--- a/f\n+++ b/f\n+ fixed', applied: true }) } as unknown as ICodexService;
         const res = await new MiniSweService(undefined, undefined, codex).solve('crash on start');
         expect(res.patch).toContain('+ fixed');
-        expect(res.passed).toBe(true);
+        expect(res.passed).toBe(false);
     });
     it('does not pass when Codex only proposes a diff', async () => {
         const codex = { prompt: async () => ({ diff: 'no changes', applied: false }) } as unknown as ICodexService;
