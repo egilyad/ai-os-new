@@ -171,7 +171,7 @@ jobs:
             - name: Run server tests (node:test, C-5/C-6)
               # Plain node, no workers: company-store atomicity + write-queue
               # recovery against a temp COMPANY_DATA_DIR. Fast (<5s).
-              run: npm run test:server
+              run: npm run test:server && npm run test:device-sidecar
 
             - name: Publish test tail on failure
               # Annotations are visible without login, unlike full logs.

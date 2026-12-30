@@ -1,6 +1,6 @@
 # Agent Device Integration Architecture
 
-Status: Proposed technical specification  
+Status: Phase 1 implementation in progress — local sidecar and governed tool added on `feat/agent-device-phase1`; not yet validated on the target Windows 10 host  
 Date: 2026-12-30  
 Repositories: `egilyad/ai-os-new`, `egilyad/webmobile-ai-os`
 
@@ -116,12 +116,28 @@ All operations require:
 - No repository architecture changes and no cloud deployment in this phase.
 
 ### Phase 1 — SuperAgents local sidecar
-- Define `IDeviceExecutor` and typed request/result schemas.
-- Add a dedicated `device-sidecar` process following established sidecar conventions without sharing browser-sidecar authority.
-- Implement session ownership, device claim/release, timeout, cancellation, redaction, and health checks.
-- Register `device.use` through `ToolRunnerService.addTool()` and existing governance/approval mechanisms.
-- Add unit, contract, security, and sidecar integration tests.
-- Keep remote access disabled.
+
+Implementation branch: `feat/agent-device-phase1`.
+
+Implemented in this branch:
+- `IDeviceExecutor` contract and typed device/session/snapshot/operation records.
+- Isolated `device-sidecar/` package using the official Agent Device Node.js API (pinned to `0.22.21`).
+- Loopback-only HTTP server on `127.0.0.1:3210`, bearer-token auth, origin allowlist, body/rate limits, one active session, and operation allowlist.
+- Android device discovery, package launch, accessibility snapshots, press/fill/back/scroll, screenshot metadata, and session close.
+- Sensitive text-field guard and stale accessibility-ref rejection in the sidecar.
+- `HttpDeviceExecutor` reads its bearer token from SecureVault; no token is stored in browser localStorage.
+- `DeviceUseService` binds every mutating operation to a matching, one-use human approval via AGEMS `claimBound`.
+- `device.use` registered through `ToolRunnerService.addTool()`; ApprovalExecutionBridge forwards the one-use approval id.
+- Unit tests for approval binding and service registration.
+
+Not yet validated:
+- npm install/build of the isolated sidecar package.
+- CI/type-check/lint for this branch.
+- Runtime behavior on the target Windows 10 + Android USB device.
+- A dedicated UI for creating device approval requests and entering the local sidecar token.
+- Remote WebMobile visibility/pairing (Phase 2).
+
+Remote access remains disabled. No deployment has been made.
 
 ### Phase 2 — WebMobile remote visibility
 - Define a separate Device Gateway API and pairing capability.

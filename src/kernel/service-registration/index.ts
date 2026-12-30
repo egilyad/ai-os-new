@@ -117,6 +117,7 @@ import { registerPhase116 } from './phase116-concept-blending';
 import { registerPhase117 } from './phase117-kgd';
 import { registerPhase118 } from './phase118-topic-research';
 import { registerPhase119 } from './phase119-ek';
+import { registerPhase120 } from './phase120-agent-device';
 import type { IContainer } from '../container';
 import type { IEventBus } from '../types/interfaces';
 
@@ -246,6 +247,7 @@ export function registerServices(
     registerPhase117(helpers, ctx);
     registerPhase118(helpers, ctx);
     registerPhase119(helpers, ctx);
+    registerPhase120(helpers, ctx);
 }
 
 export type { PhaseContext, Phase } from './helpers';
