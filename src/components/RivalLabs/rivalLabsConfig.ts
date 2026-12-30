@@ -443,3 +443,11 @@ if (campaignCard) {
         return campaign.preview(campaignId);
     };
 }
+
+const mcpDeepCard = RIVAL_PHASES.flatMap(phase => phase.services).find(card => card.key === 'mcpdeep');
+if (mcpDeepCard) {
+    mcpDeepCard.preview = async () => ({
+        action: 'Connect all configured MCP servers',
+        target: 'All MCP endpoints currently configured in this runtime',
+    });
+}
