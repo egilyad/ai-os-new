@@ -286,3 +286,14 @@ Subsequent implementation commits on the same PR branch:
 - `7beb093`: asserts all 155 catalog cards expose a method name and an explicit argument mapper; cards using field schemas must also expose a field mapper.
 
 **Important:** these follow-up commits are newer than the verified green head. They require a fresh CI run. The 155-card mapper-presence test is not a claim that every signature or precondition is fully certified. Remaining Phase 2 work is per-card signature/precondition validation; Phase 3 still needs a complete capability classification. The semantic namespace migration (Phase 4) remains intentionally deferred until those contracts are stable.
+
+
+### Approval-preview race and PR test wiring
+
+Further changes after the prior green CI:
+- `bddfd5a`: approval preview now validates the card's argument mapper first and, when no custom service preview exists, shows the exact method and mapped argument array rather than raw text fields.
+- `dffd014`: adds tests that the mapped method arguments are displayed and invalid structured input prevents a preview or execution.
+- `669c5e6`: adds the card UI regression tests and the all-card runtime method-resolution probe to the existing `test:rivallabs` script. The PR stable test command already invokes `test:rivallabs`, so these checks now run in the PR CI rather than merely existing in the repository.
+- The UI locks inputs while a preview is pending, and any later edit invalidates the previous approval. Structured validation failures have a dedicated error type and are shown as validation feedback, not a generic runtime failure.
+
+The above commits are newer than the last verified green CI result. Wait for fresh PR checks and inspect any failures before declaring this batch complete.
