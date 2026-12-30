@@ -231,7 +231,7 @@ export const RIVAL_PHASES: RivalPhaseDef[] = [
             typedDef('zapier','Zapier',S.zapierService,'fire',[{key:'zapId',label:'Existing Zap ID'},{key:'payload',label:'Payload JSON object',multiline:true}],v=>[required(v,'zapId'),jsonObject(required(v,'payload'))]),
             typedDef('temporal','Temporal',S.temporalService,'startRun',[{key:'run',label:'Run definition JSON object',multiline:true}],v=>[temporalRun(required(v,'run'))]),
             def('asset', 'Asset', S.assetService, 'materialize', 'a', A(one)),
-            typedDef('sensor','Sensor',S.sensorService,'poke',[{key:'input',label:'Sensor input JSON object',multiline:true}],v=>[jsonObject(required(v,'input'))]),
+            typedDef('sensor','Sensor',S.sensorService,'poke',[{key:'input',label:'Sensor input JSON object',multiline:true}],v=>[sensorInput(required(v,'input'))]),
             def('voice', 'Voice', S.voiceService, 'startCall', 'ab', A(two)),
             def('support', 'Support', S.supportService, 'botDraft', 'a', A(one)),
             def('verify', 'Verify', S.verifyService, 'verifiedAnswer', 'a', A(one)),
@@ -265,7 +265,7 @@ export const RIVAL_PHASES: RivalPhaseDef[] = [
         services: [
             def('openclaw', 'OpenClaw', S.openClawService, 'importSoul', 'a', A(one)),
             def('dsh', 'DSH', S.dshService, 'spawnSubagent', 'a', A(one)),
-            typedDef('manus','Manus',S.manusService,'runVerified',[{key:'input',label:'Verification request JSON object',multiline:true}],v=>[jsonObject(required(v,'input'))]),
+            typedDef('manus','Manus',S.manusService,'runVerified',[{key:'input',label:'Verification request JSON object',multiline:true}],v=>[manusInput(required(v,'input'))]),
             def('genspark', 'Genspark', S.gensparkService, 'fanout', 'a', A(one)),
         ],
     },
