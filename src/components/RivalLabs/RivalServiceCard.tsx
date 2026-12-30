@@ -33,14 +33,27 @@ export default function RivalServiceCard({ def }: { def: RivalServiceDef }) {
     const [result, setResult] = useState<string | null>(null);
     const [failed, setFailed] = useState(false);
     const [armed, setArmed] = useState(false);
+    const [approvalPreview, setApprovalPreview] = useState<string | null>(null);
     const [validationError, setValidationError] = useState<string | null>(null);
 
     const run = async () => {
         if (def.requiresConfirmation && !armed) {
-            setArmed(true);
+            setBusy(true);
             setFailed(false);
             setValidationError(null);
             setResult(null);
+            try {
+                const preview = def.preview
+                    ? await def.preview(a, b, values)
+                    : { action: def.title, inputs: def.fields ? values : { inputA: a, inputB: b } };
+                setApprovalPreview(stringify(preview));
+                setArmed(true);
+            } catch (e) {
+                console.error(`[RivalLabs:${def.key}:preview]`, e);
+                setFailed(true);
+            } finally {
+                setBusy(false);
+            }
             return;
         }
         setArmed(false);
@@ -93,7 +106,7 @@ export default function RivalServiceCard({ def }: { def: RivalServiceDef }) {
                                     aria-label={field.label}
                                     placeholder={field.placeholder ?? field.label}
                                     value={values[field.key] ?? ''}
-                                    onChange={(e) => setValues((prev) => ({ ...prev, [field.key]: e.target.value }))}
+                                    onChange={(e) => { setArmed(false); setApprovalPreview(null); setValues((prev) => ({ ...prev, [field.key]: e.target.value })); }}
                                     style={fieldStyle}
                                 />
                             )}
@@ -104,22 +117,35 @@ export default function RivalServiceCard({ def }: { def: RivalServiceDef }) {
                 <>
                     {def.args !== 'none' && (
                         <input aria-label={t('rivalLabs.inputA')} placeholder={t('rivalLabs.inputA')} value={a}
-                            onChange={(e) => { setArmed(false); setA(e.target.value); }} style={fieldStyle} />
+                            onChange={(e) => { setArmed(false); setApprovalPreview(null); setA(e.target.value); }} style={fieldStyle} />
                     )}
                     {def.args === 'ab' && (
                         <input aria-label={t('rivalLabs.inputB')} placeholder={t('rivalLabs.inputB')} value={b}
-                            onChange={(e) => { setArmed(false); setB(e.target.value); }} style={fieldStyle} />
+                            onChange={(e) => { setArmed(false); setApprovalPreview(null); setB(e.target.value); }} style={fieldStyle} />
                     )}
                 </>
             )}
             {armed && (
-                <p role="alert" style={{ color: 'var(--warning)', fontSize: '0.78rem' }}>
-                    Review the inputs above. Press Confirm action to perform this tool or external operation.
-                </p>
+                <div role="alert" style={{ border: '1px solid var(--warning)', borderRadius: 6, padding: '0.5rem', marginTop: '0.4rem' }}>
+                    <div style={{ fontWeight: 600, marginBottom: '0.25rem' }}>Review before execution</div>
+                    <pre style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word', fontSize: '0.72rem', maxHeight: 180, overflow: 'auto' }}>
+                        {approvalPreview}
+                    </pre>
+                    <p style={{ color: 'var(--warning)', fontSize: '0.78rem' }}>
+                        Confirm only if the target and operation shown above are correct.
+                    </p>
+                </div>
             )}
-            <Button variant="secondary" size="sm" disabled={busy} onClick={() => void run()}>
-                {busy ? t('rivalLabs.running') : armed ? 'Confirm action' : t('rivalLabs.run')}
-            </Button>
+            <div style={{ display: 'flex', gap: '0.4rem' }}>
+                <Button variant="secondary" size="sm" disabled={busy} onClick={() => void run()}>
+                    {busy ? t('rivalLabs.running') : armed ? 'Confirm action' : t('rivalLabs.run')}
+                </Button>
+                {armed && (
+                    <Button variant="secondary" size="sm" disabled={busy} onClick={() => { setArmed(false); setApprovalPreview(null); }}>
+                        Cancel
+                    </Button>
+                )}
+            </div>
             {validationError && <p role="alert" style={{ color: 'var(--warning)', fontSize: '0.78rem' }}>{validationError}</p>}
             {failed && <p role="alert" style={{ color: 'var(--error)' }}>{t('rivalLabs.error.generic')}</p>}
             {result !== null && (
