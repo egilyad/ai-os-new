@@ -39,6 +39,8 @@ describe('Rival Labs card contracts', () => {
         expect(() => byKey('forumplus').mapFields?.({ topicId:'t', question:'q', options:'one' })).toThrow();
         expect(() => byKey('meter').mapFields?.({ name:'latency', value:'not-a-number' })).toThrow();
         expect(() => byKey('graphviz').mapFields?.({ nodes:'a,b', edges:'[]', mode:'random' })).toThrow();
+        expect(() => byKey('make').mapFields?.({ scenario:'{"x":' })).toThrow();
+        expect(() => byKey('gradio').mapFields?.({ interfaceId:'demo', values:'{"x":1}' })).toThrow();
     });
 
     it('does not classify AppBuilder scaffold as a three-argument mismatch', () => {
