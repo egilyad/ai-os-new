@@ -21,6 +21,9 @@ describe('Phase50 e2e chain (X)', () => {
         const metakb = get<IMetaKbService>('metaKbService');
         await metakb.put('chain-kb1', 'RAG: hybrid search');
         expect(await metakb.query('hybrid search')).toContain('RAG: hybrid search');
+        // A missing term must not produce a positive match.
+        expect(await metakb.query('unmatchedzzzz')).toEqual([]);
+        expect(await metakb.query('')).toEqual([]);
 
         const ros = get<IResearchOsService>('researchOsService');
         const folderId = await ros.createFolder('ChainAI');
@@ -55,5 +58,9 @@ describe('Phase50 e2e chain (X)', () => {
         const round = await delphi.round({ alice: 5, bob: 6, carol: 5.5, dave: 10 });
         expect(typeof round.median).toBe('number');
         expect(round.consensus).toBe(false);
+        // Empty or non-finite observations cannot establish consensus.
+        expect((await delphi.round({})).consensus).toBe(false);
+        expect((await delphi.round({ alice: NaN, bob: Infinity })).consensus).toBe(false);
+        expect((await delphi.round({ alice: 5, bob: 5 })).consensus).toBe(true);
     }, 60000);
 });
