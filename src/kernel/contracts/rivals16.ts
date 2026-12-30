@@ -1,7 +1,7 @@
 import type { ILifecycle } from './lifecycle';
 export interface ISciAgentsService extends ILifecycle { addOntology(term: string, rel: string, to: string): Promise<void>; hypothesize(topic: string): Promise<string>; }
 export interface ISparksService extends ILifecycle { cycle(hypothesis: string): Promise<{ experiment: string; principle: string }>; }
-export interface IAiScientistService extends ILifecycle { queueIdea(idea: string): Promise<string>; runNext(): Promise<{ paper: string; score: number }>; }
+export interface IAiScientistService extends ILifecycle { queueIdea(idea: string): Promise<string>; runNext(): Promise<{ paper: string; score: number | null }>; }
 export interface ILatentService extends ILifecycle { post(agent: string, text: string): Promise<void>; synthesize(): Promise<string>; }
 export interface IEightStageService extends ILifecycle { run(topic: string): Promise<string[]>; }
 export interface ICognitaeService extends ILifecycle { run(task: string): Promise<string>; roles(): Promise<string[]>; }
