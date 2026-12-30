@@ -66,6 +66,7 @@ describe('Rival Labs card contracts', () => {
 
     it('exposes a read-only Campaign broadcast preview', () => {
         expect(byKey('campaign').preview).toEqual(expect.any(Function));
+        expect(byKey('mcpdeep').preview).toEqual(expect.any(Function));
     });
 
     it('does not classify AppBuilder scaffold as a three-argument mismatch', () => {
