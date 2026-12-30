@@ -36,7 +36,7 @@ export class RagService implements IRagService {
             // An unavailable critic is not evidence that the answer is sufficient.
             if (verdict === null) break;
             done = r + 1;
-            if (/^SUFFICIENT(?:\\s|[.!:]|$)/i.test(verdict.trim())) break;
+            if (/^SUFFICIENT(?:\s|[.!:]|$)/i.test(verdict.trim())) break;
             hits = await this.retrieve(`${rewritten} ${verdict.slice(0, 120)}`);
             draft = await this.synthesize(query, hits);
         }
