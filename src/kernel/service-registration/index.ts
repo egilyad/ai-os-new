@@ -117,6 +117,7 @@ import { registerPhase116 } from './phase116-concept-blending';
 import { registerPhase117 } from './phase117-kgd';
 import { registerPhase118 } from './phase118-topic-research';
 import { registerPhase119 } from './phase119-ek';
+import { registerPhase121 } from './phase121-research-agent-tools';
 import type { IContainer } from '../container';
 import type { IEventBus } from '../types/interfaces';
 
