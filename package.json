@@ -72,7 +72,8 @@
     "gen:dev-hub-registry": "node scripts/gen-dev-hub-registry.mjs",
     "check:dev-hub-registry": "node scripts/gen-dev-hub-registry.mjs --check",
     "check:dev-hub-records": "node scripts/check-dev-hub-records.mjs",
-    "test:e2e:dev-hub-mobile": "playwright test --config=e2e/dev-hub-mobile.config.ts"
+    "test:e2e:dev-hub-mobile": "playwright test --config=e2e/dev-hub-mobile.config.ts",
+    "test:device-sidecar": "node --test device-sidecar/policy.test.mjs"
   },
   "lint-staged": {
     "*.{ts,tsx}": [
