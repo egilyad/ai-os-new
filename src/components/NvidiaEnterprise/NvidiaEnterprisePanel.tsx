@@ -28,7 +28,6 @@ import {
     ComplianceCard,
     SLATable,
     RegionCard,
-    FeatureRow,
     StatCard,
 } from './NvidiaEnterpriseComponents';
 import NvidiaKeyTable from './NvidiaKeyTable';
@@ -80,11 +79,6 @@ export default function NvidiaEnterprisePanel() {
     }, []);
 
     usePolling(refresh, 15000);
-
-    const handleToggleFeature = (id: string, enabled: boolean) => {
-        nvidiaEnterpriseService.toggleFeature(id, enabled);
-        refresh();
-    };
 
     const handleConfigChange = (updates: Partial<NvidiaEnterpriseConfig>) => {
         nvidiaEnterpriseService.updateConfig(updates);
@@ -578,7 +572,7 @@ export default function NvidiaEnterprisePanel() {
                     <h3 style={{ margin: '0 0 16px', fontSize: '0.95rem' }}>Enterprise Features</h3>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                         {features.length ? features.map((f) => (
-                            <FeatureRow key={f.id} f={f} onToggle={handleToggleFeature} />
+                            <FeatureRow key={f.id} f={f} />
                         )) : <p role="status">No provider-reported enterprise entitlements are available.</p>}
                     </div>
                 </div>
@@ -594,7 +588,7 @@ export default function NvidiaEnterprisePanel() {
                     }}
                 >
                     <h3 style={{ margin: '0 0 16px', fontSize: '0.95rem' }}>
-                        Cost Analytics — Last 30 Days
+                        Cost Analytics
                     </h3>
                     <div style={{ display: 'grid', gap: 8 }}>
                         {costs.length ? costs.map((c) => {
