@@ -46,8 +46,8 @@ describe('Phase47 e2e chain (U)', () => {
 
         const evo = get<IEvoLabService>('evoLabService');
         const lab = await evo.runLab('wb-price-check');
-        expect(lab.score).toBeGreaterThanOrEqual(0.6);
-        expect(lab.score).toBeLessThanOrEqual(1);
+        expect(lab.score).toBeNull();
+        expect(lab.status).toBe('not-evaluated');
 
         const giga = get<IGigaStudioService>('gigaStudioService');
         const app = await giga.generate('WB cabinet');
