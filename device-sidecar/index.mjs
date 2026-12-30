@@ -29,7 +29,7 @@ function send(res, status, payload, origin) {
     headers['Access-Control-Allow-Private-Network'] = 'true';
   }
   res.writeHead(status, headers);
-  res.end(JSON.stringify(payload));
+  res.end(status === 204 ? undefined : JSON.stringify(payload));
 }
 function authorized(req) {
   const header = req.headers.authorization || '';
