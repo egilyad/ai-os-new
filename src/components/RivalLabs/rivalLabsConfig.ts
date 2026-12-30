@@ -30,6 +30,7 @@ export interface RivalServiceDef {
     mapFields?: (values: Record<string, string>) => unknown[];
     requiresConfirmation?: boolean;
     preview?: (a: string, b: string, values: Record<string, string>) => Promise<unknown>;
+    precondition?: string;
 }
 
 export interface RivalPhaseDef {
@@ -421,6 +422,34 @@ export const RIVAL_PHASES: RivalPhaseDef[] = [
     },
 ];
 
+// Explicit setup requirements surfaced before a card can be run.
+const CARD_PRECONDITIONS: Record<string, string> = {
+    ontology: 'Define the type and create an instance before invoking an ontology action.',
+    workqueue: 'Push a work item into the queue before attempting to claim it.',
+    asset: 'Register or define the asset before materializing it.',
+    n8n: 'Create and publish the workflow in the connected n8n instance first.',
+    zapier: 'Create and publish the Zap in the connected Zapier account first.',
+    prompthub: 'Publish the prompt template before rendering it by name.',
+    dotprompt: 'Create or publish the Dotprompt template before rendering it.',
+    verify: 'Submit an answer before requesting verification.',
+    notebook: 'Create the notebook and add source content before querying it.',
+    bonsai: 'Register the simulation and define its lesson before training.',
+    gym: 'Create the environment before sending step or reset operations.',
+    worldmodel: 'Record observations or history before requesting a prediction.',
+    neuro: 'Seed the predicates and axioms before running a query.',
+    smallville: 'Record observations and memories before requesting reflection.',
+    quantum: 'Provide a non-empty QUBO problem before annealing.',
+    soar: 'Seed facts and rules before starting the reasoning cycle.',
+    aisci: 'Queue an idea before asking the scientist to process the next item.',
+    latent: 'Add entries to the blackboard before synthesis.',
+    helix: 'Add ontology terms before running gap analysis.',
+    syn: 'Store memory entries before triggering the sleep/consolidation step.',
+    qyvaria: 'Add nodes and edges before querying the knowledge graph.',
+    metakb: 'Index documents before querying the meta-knowledge base.',
+    socratic: 'Queue questions before starting a discussion.',
+    computer: 'Create and approve an action ticket before executing a computer action.',
+};
+
 // Actions that can send data externally or invoke tools require a deliberate
 // second click after the visible inputs have been reviewed.
 const CONFIRM_BEFORE_RUN = new Set([
@@ -431,6 +460,7 @@ const CONFIRM_BEFORE_RUN = new Set([
 for (const phase of RIVAL_PHASES) {
     for (const service of phase.services) {
         if (CONFIRM_BEFORE_RUN.has(service.key)) service.requiresConfirmation = true;
+        if (CARD_PRECONDITIONS[service.key]) service.precondition = CARD_PRECONDITIONS[service.key];
     }
 }
 
