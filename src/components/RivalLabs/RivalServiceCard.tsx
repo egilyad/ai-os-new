@@ -33,13 +33,25 @@ export default function RivalServiceCard({ def }: { def: RivalServiceDef }) {
     const [result, setResult] = useState<string | null>(null);
     const [failed, setFailed] = useState(false);
     const [validationError, setValidationError] = useState<string | null>(null);
+    const [approvalPending, setApprovalPending] = useState(false);
+    const [approvalPreview, setApprovalPreview] = useState<string | null>(null);
 
-    const run = async () => {
+    const run = async (confirmed = false) => {
         setBusy(true);
         setFailed(false);
         setValidationError(null);
         setResult(null);
         try {
+            if (def.requiresApproval && !confirmed) {
+                const preview = def.preview
+                    ? await def.preview(a, b, values)
+                    : { action: def.title, inputs: def.fields ? values : { inputA: a, inputB: b } };
+                setApprovalPreview(stringify(preview));
+                setApprovalPending(true);
+                return;
+            }
+            setApprovalPending(false);
+            setApprovalPreview(null);
             if (def.run) {
                 setResult(stringify(await def.run(a, b)));
             } else {
@@ -103,9 +115,27 @@ export default function RivalServiceCard({ def }: { def: RivalServiceDef }) {
                     )}
                 </>
             )}
-            <Button variant="secondary" size="sm" disabled={busy} onClick={() => void run()}>
-                {busy ? t('rivalLabs.running') : t('rivalLabs.run')}
-            </Button>
+            {approvalPending && approvalPreview !== null && (
+                <div role="alert" style={{ border: '1px solid var(--warning)', borderRadius: 6, padding: '0.5rem', marginTop: '0.4rem' }}>
+                    <div style={{ fontWeight: 600, marginBottom: '0.25rem' }}>Review before execution</div>
+                    <pre style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word', fontSize: '0.72rem', maxHeight: 180, overflow: 'auto' }}>
+                        {approvalPreview}
+                    </pre>
+                    <div style={{ display: 'flex', gap: '0.4rem' }}>
+                        <Button variant="secondary" size="sm" disabled={busy} onClick={() => void run(true)}>
+                            {busy ? t('rivalLabs.running') : 'Confirm and run'}
+                        </Button>
+                        <Button variant="secondary" size="sm" disabled={busy} onClick={() => { setApprovalPending(false); setApprovalPreview(null); }}>
+                            Cancel
+                        </Button>
+                    </div>
+                </div>
+            )}
+            {!approvalPending && (
+                <Button variant="secondary" size="sm" disabled={busy} onClick={() => void run()}>
+                    {busy ? t('rivalLabs.running') : t('rivalLabs.run')}
+                </Button>
+            )}
             {validationError && <p role="alert" style={{ color: 'var(--warning)', fontSize: '0.78rem' }}>{validationError}</p>}
             {failed && <p role="alert" style={{ color: 'var(--error)' }}>{t('rivalLabs.error.generic')}</p>}
             {result !== null && (
