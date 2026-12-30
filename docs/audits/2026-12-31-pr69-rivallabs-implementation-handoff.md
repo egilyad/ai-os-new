@@ -315,3 +315,11 @@ This precondition batch and all approval-preview hardening commits are newer tha
 - Covered object/array JSON parsing, optional arguments, numeric conversion, newline splitting, comma splitting, enum checks, and the three-argument contracts.
 - This is stronger than checking only that a mapper exists: it verifies exact argument positions and shapes for the identified mismatch set.
 - Latest code commit for this batch: `c6661fab84b0903ea2c71f9da08d2abdf92facd3`. Fresh CI for the newest head is still pending; do not claim these new assertions have passed until GitHub reports success.
+
+
+### Truthful behavior notes for local demos and conditional adapters
+
+- Added per-card capability notes for known local/demo-only or conditionally configured adapters, including Goose, GPT-Pilot, Pi, Tabby, Warp, Codex, Void, Research-OS, Qyvaria, Fishbowl, Policy Debate, Parliament, Darwin, LiteLLM, GPT-Engineer, Continue, Gemini CLI, and Kilo.
+- The UI surfaces these notes next to setup preconditions, so a card name cannot imply shell execution, model inference, a launched agent, or a remote platform when the implementation only stores local state, formats text, or needs an upstream provider.
+- Added configuration and UI tests for representative notes.
+- This is an explicit subset based on audited behavior, not a blanket capability classification of all 155 cards.
