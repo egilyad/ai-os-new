@@ -86,6 +86,17 @@ describe('Rival Labs card contracts', () => {
         expect(() => byKey('graphviz').mapFields?.({ nodes:'a,b', edges:'[]', mode:'random' })).toThrow();
     });
 
+    it('labels known local demos and conditional adapters honestly', () => {
+        expect(byKey('goose').behaviorNote).toMatch(/does not execute shell commands/);
+        expect(byKey('pilot').behaviorNote).toMatch(/does not start an agent process/);
+        expect(byKey('pi').behaviorNote).toMatch(/does not invoke a registered tool/);
+        expect(byKey('tabby').behaviorNote).toMatch(/no model inference/);
+        expect(byKey('warp').behaviorNote).toMatch(/no shell command is executed/);
+        expect(byKey('codex').behaviorNote).toMatch(/applied=false/);
+        expect(byKey('litelm').behaviorNote).toMatch(/reports unavailable/);
+        expect(byKey('continue').behaviorNote).toMatch(/fallback/);
+    });
+
     it('documents setup preconditions for stateful and simulation cards', () => {
         expect(byKey('ontology').precondition).toMatch(/Define the type/);
         expect(byKey('workqueue').precondition).toMatch(/Push a work item/);
