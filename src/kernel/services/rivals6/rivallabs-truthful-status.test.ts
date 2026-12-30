@@ -34,6 +34,11 @@ describe('MetaKB relevance', () => {
         expect(await svc.query('')).toEqual([]);
         expect(await svc.query('nonexistent-term')).toEqual([]);
     });
+    it('tokenizes non-Latin words without losing Unicode letters', async () => {
+        const { dal } = fakeDal(); const svc = new MetaKbService(dal);
+        await svc.put('unicode', 'A café serves crème brûlée.');
+        expect(await svc.query('café')).toEqual(['A café serves crème brûlée.']);
+    });
     it('ranks documents by the proportion of matched query terms', async () => {
         const { dal } = fakeDal(); const svc = new MetaKbService(dal);
         await svc.put('partial', 'alpha is present');
