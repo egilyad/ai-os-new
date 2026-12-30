@@ -14,6 +14,19 @@ describe('Rival Labs card contracts', () => {
         expect(new Set(cards.map(card => card.key)).size).toBe(155);
     });
 
+    it('provides an explicit argument mapper for every catalog card', () => {
+        for (const card of cards) {
+            expect(card.key.trim().length, `${card.key}: key`).toBeGreaterThan(0);
+            expect(card.method.trim().length, `${card.key}: method`).toBeGreaterThan(0);
+            expect(card.map, `${card.key}: mapper`).toEqual(expect.any(Function));
+            if (card.fields) {
+                expect(card.fields.length, `${card.key}: fields`).toBeGreaterThan(0);
+                expect(card.mapFields, `${card.key}: field mapper`).toEqual(expect.any(Function));
+            }
+            expect(['none', 'a', 'ab']).toContain(card.args);
+        }
+    });
+
     it('uses typed schemas for every audited argument mismatch', () => {
         const mismatches = [
             'swe','aider','scopedmem','flowapi','dialogue','prototype','cxf','entity','gum',
