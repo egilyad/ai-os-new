@@ -63,7 +63,7 @@ describe('code-runner sidecar', () => {
 
     after(() => child?.kill());
 
-    it('health responds', async () => {
+    it('health explicitly reports that execution and sandboxing are disabled', async () => {
         const res = await new Promise((resolve, reject) => {
             http.get({ host: '127.0.0.1', port: PORT, path: '/health' }, (r) => {
                 let raw = '';
@@ -72,45 +72,18 @@ describe('code-runner sidecar', () => {
             }).on('error', reject);
         });
         assert.equal(res.status, 200);
+        assert.equal(res.body.executionEnabled, false);
+        assert.equal(res.body.securitySandbox, false);
     });
 
-    it('runs an allowed command inside the sandbox', async () => {
-        const res = await post({ cmd: 'node', args: ['-e', 'console.log(1+1)'] });
-        assert.equal(res.status, 200);
-        assert.equal(res.body.exitCode, 0);
-        assert.match(res.body.stdout, /2/);
+    it('refuses all execution requests until an OS-level sandbox exists', async () => {
+        const res = await post({ cmd: 'node', args: ['-e', 'console.log("must not run")'] });
+        assert.equal(res.status, 503);
+        assert.equal(res.body.code, 'SANDBOX_REQUIRED');
+        assert.match(res.body.error, /OS-level sandbox/);
     });
 
-    it('rejects disallowed commands', async () => {
-        const res = await post({ cmd: 'bash', args: ['-c', 'echo hi'] });
-        assert.equal(res.status, 400);
-        assert.match(res.body.error, /not allowed/);
-    });
-
-    it('rejects npm/npx even though they are on PATH', async () => {
-        for (const cmd of ['npm', 'npx']) {
-            const res = await post({ cmd, args: ['-v'] });
-            assert.equal(res.status, 400);
-            assert.match(res.body.error, /not allowed/);
-        }
-    });
-
-    it('does not expose server secrets to spawned code', async () => {
-        const res = await post({
-            cmd: 'node',
-            args: ['-e', "process.stdout.write(process.env.SYNC_SECRET ? 'leaked' : 'none')"],
-        });
-        assert.equal(res.status, 200);
-        assert.equal(res.body.stdout, 'none');
-    });
-
-    it('rejects cwd outside the sandbox', async () => {
-        const res = await post({ cmd: 'node', args: ['-e', 'console.log(1)'], cwd: 'C:\\' });
-        assert.equal(res.status, 400);
-        assert.match(res.body.error, /sandbox/);
-    });
-
-    it('rejects cross-origin requests', async () => {
+    it('rejects cross-origin requests before returning the disabled state', async () => {
         const res = await post({ cmd: 'node', args: ['-e', '1'] }, { Origin: 'https://evil.example' });
         assert.equal(res.status, 401);
     });
