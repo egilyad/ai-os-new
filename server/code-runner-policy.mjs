@@ -40,7 +40,7 @@ export function checkCommandPolicy(cmd, args) {
     // Blocklist entries identify executable names, never arbitrary substrings
     // inside source code, paths, or other arguments.
     if (blocked.has(name)) {
-        return `command blocked by policy: \${name}`;
+        return `command blocked by policy: ${name}`;
     }
     if (name === 'tail' && normalizedArgs[0] === '-f') {
         return 'command blocked by policy: tail -f';
@@ -48,7 +48,7 @@ export function checkCommandPolicy(cmd, args) {
     if (normalizedArgs.some((arg) => arg === '-i' || arg === '--interactive')) {
         return 'command blocked by policy: interactive flag';
     }
-    const joined = `\${name} \${normalizedArgs.join(' ')}`;
+    const joined = `${name} ${normalizedArgs.join(' ')}`;
     // Explicit allow regex from env: when set, every command must match it.
     const allow = process.env.CODE_RUNNER_ALLOW_REGEX || '';
     if (allow) {
