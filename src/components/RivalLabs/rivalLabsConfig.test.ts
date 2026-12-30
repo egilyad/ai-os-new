@@ -59,6 +59,7 @@ describe('Rival Labs card contracts', () => {
     it('preserves optional adapter inputs and defaults GraphViz layout mode', () => {
         expect(byKey('flowapi').mapFields?.({ token:'published-token', input:'' })).toEqual(['published-token', undefined]);
         expect(byKey('dotprompt').mapFields?.({ name:'welcome', vars:'' })).toEqual(['welcome', undefined]);
+        expect(byKey('zapier').mapFields?.({ zapId:'zap-1', payload:'' })).toEqual(['zap-1', undefined]);
         expect(byKey('graphviz').mapFields?.({ nodes:'a,b', edges:'[]', mode:'' })).toEqual([['a','b'], [], 'layered']);
     });
 
