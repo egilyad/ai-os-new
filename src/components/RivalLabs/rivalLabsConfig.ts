@@ -10,6 +10,13 @@ import * as S from '../../kernel/instances/services-extras';
 
 export type CardArgs = 'none' | 'a' | 'ab';
 
+export class RivalInputValidationError extends Error {
+    constructor(message: string) {
+        super(message);
+        this.name = 'RivalInputValidationError';
+    }
+}
+
 export interface RivalInputField {
     key: string;
     label: string;
@@ -56,81 +63,81 @@ const two = (a: string, b: string): unknown[] => [a, b];
 const none = (): unknown[] => [];
 const parseJson = (raw: string): unknown => {
     try { return JSON.parse(raw) as unknown; }
-    catch { throw new Error('Expected valid JSON input'); }
+    catch { throw new RivalInputValidationError('Expected valid JSON input'); }
 };
 const jsonObject = (raw: string): Record<string, unknown> => {
     const value = parseJson(raw);
-    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Expected a JSON object');
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new RivalInputValidationError('Expected a JSON object');
     return value as Record<string, unknown>;
 };
 const jsonArray = <T = unknown>(raw: string): T[] => {
     const value = parseJson(raw);
-    if (!Array.isArray(value)) throw new Error('Expected a JSON array');
+    if (!Array.isArray(value)) throw new RivalInputValidationError('Expected a JSON array');
     return value as T[];
 };
 const jsonStringMap = (raw: string): Record<string, string> => {
     const value = jsonObject(raw);
-    if (Object.values(value).some(item => typeof item !== 'string')) throw new Error('Expected all JSON object values to be strings');
+    if (Object.values(value).some(item => typeof item !== 'string')) throw new RivalInputValidationError('Expected all JSON object values to be strings');
     return value as Record<string, string>;
 };
 const required = (values: Record<string, string>, key: string): string => {
     const value = (values[key] ?? '').trim();
-    if (!value) throw new Error(`Required field: ${key}`);
+    if (!value) throw new RivalInputValidationError(`Required field: ${key}`);
     return value;
 };
 const optionalNumber = (values: Record<string, string>, key: string): number | undefined => {
     const raw = (values[key] ?? '').trim();
     if (!raw) return undefined;
     const value = Number(raw);
-    if (!Number.isFinite(value)) throw new Error(`Expected a number for ${key}`);
+    if (!Number.isFinite(value)) throw new RivalInputValidationError(`Expected a number for ${key}`);
     return value;
 };
 const makeScenario = (raw: string): Record<string, unknown> => {
     const input = jsonObject(raw);
-    if (!Array.isArray(input.modules) || input.modules.length === 0) throw new Error('Scenario needs a non-empty modules array');
+    if (!Array.isArray(input.modules) || input.modules.length === 0) throw new RivalInputValidationError('Scenario needs a non-empty modules array');
     if (input.modules.some(module => !module || typeof module !== 'object' || typeof (module as Record<string, unknown>).id !== 'string')) {
-        throw new Error('Each scenario module needs a string id');
+        throw new RivalInputValidationError('Each scenario module needs a string id');
     }
     if (input.initial !== undefined && (!input.initial || typeof input.initial !== 'object' || Array.isArray(input.initial))) {
-        throw new Error('Scenario initial state must be a JSON object');
+        throw new RivalInputValidationError('Scenario initial state must be a JSON object');
     }
     return input;
 };
 const temporalRun = (raw: string): Record<string, unknown> => {
     const input = jsonObject(raw);
-    if (typeof input.name !== 'string' || !input.name.trim()) throw new Error('Run definition needs a name');
-    if (!Array.isArray(input.steps) || input.steps.length === 0) throw new Error('Run definition needs a non-empty steps array');
+    if (typeof input.name !== 'string' || !input.name.trim()) throw new RivalInputValidationError('Run definition needs a name');
+    if (!Array.isArray(input.steps) || input.steps.length === 0) throw new RivalInputValidationError('Run definition needs a non-empty steps array');
     if (input.steps.some(step => !step || typeof step !== 'object' || typeof (step as Record<string, unknown>).name !== 'string')) {
-        throw new Error('Each run step needs a name');
+        throw new RivalInputValidationError('Each run step needs a name');
     }
     return input;
 };
 const manusInput = (raw: string): Record<string, unknown> => {
     const input = jsonObject(raw);
-    if (input.kind !== 'crew' && input.kind !== 'graph') throw new Error('Verification kind must be crew or graph');
-    if (typeof input.refId !== 'string' || !input.refId.trim()) throw new Error('Verification request needs a refId');
-    if (input.rubric !== undefined && typeof input.rubric !== 'string') throw new Error('Rubric must be a string');
-    if (input.maxFixes !== undefined && (typeof input.maxFixes !== 'number' || !Number.isFinite(input.maxFixes))) throw new Error('maxFixes must be numeric');
+    if (input.kind !== 'crew' && input.kind !== 'graph') throw new RivalInputValidationError('Verification kind must be crew or graph');
+    if (typeof input.refId !== 'string' || !input.refId.trim()) throw new RivalInputValidationError('Verification request needs a refId');
+    if (input.rubric !== undefined && typeof input.rubric !== 'string') throw new RivalInputValidationError('Rubric must be a string');
+    if (input.maxFixes !== undefined && (typeof input.maxFixes !== 'number' || !Number.isFinite(input.maxFixes))) throw new RivalInputValidationError('maxFixes must be numeric');
     return input;
 };
 const sensorInput = (raw: string): Record<string, unknown> => {
     const input = jsonObject(raw);
-    if (typeof input.tool !== 'string' || !input.tool.trim()) throw new Error('Sensor input needs a tool name');
-    if (input.args !== undefined && (!input.args || typeof input.args !== 'object' || Array.isArray(input.args))) throw new Error('Sensor args must be a JSON object');
+    if (typeof input.tool !== 'string' || !input.tool.trim()) throw new RivalInputValidationError('Sensor input needs a tool name');
+    if (input.args !== undefined && (!input.args || typeof input.args !== 'object' || Array.isArray(input.args))) throw new RivalInputValidationError('Sensor args must be a JSON object');
     for (const key of ['intervalMs', 'timeoutMs']) {
         const value = input[key];
-        if (value !== undefined && (typeof value !== 'number' || !Number.isFinite(value))) throw new Error(`Sensor ${key} must be numeric`);
+        if (value !== undefined && (typeof value !== 'number' || !Number.isFinite(value))) throw new RivalInputValidationError(`Sensor ${key} must be numeric`);
     }
     return input;
 };
 const a2aParts = (raw: string): Array<Record<string, unknown>> => {
     const parts = jsonArray<Record<string, unknown>>(raw);
-    if (parts.length === 0) throw new Error('A2A task needs at least one part');
+    if (parts.length === 0) throw new RivalInputValidationError('A2A task needs at least one part');
     for (const part of parts) {
-        if (!part || !['text', 'data', 'file'].includes(String(part.kind))) throw new Error('A2A part kind must be text, data, or file');
-        if (part.kind === 'text' && typeof part.text !== 'string') throw new Error('Text A2A parts need text');
-        if (part.kind === 'data' && (!part.data || typeof part.data !== 'object' || Array.isArray(part.data))) throw new Error('Data A2A parts need a data object');
-        if (part.kind === 'file' && typeof part.uri !== 'string') throw new Error('File A2A parts need a URI');
+        if (!part || !['text', 'data', 'file'].includes(String(part.kind))) throw new RivalInputValidationError('A2A part kind must be text, data, or file');
+        if (part.kind === 'text' && typeof part.text !== 'string') throw new RivalInputValidationError('Text A2A parts need text');
+        if (part.kind === 'data' && (!part.data || typeof part.data !== 'object' || Array.isArray(part.data))) throw new RivalInputValidationError('Data A2A parts need a data object');
+        if (part.kind === 'file' && typeof part.uri !== 'string') throw new RivalInputValidationError('File A2A parts need a URI');
     }
     return parts;
 };
@@ -162,7 +169,7 @@ export const RIVAL_PHASES: RivalPhaseDef[] = [
             def('rag', 'RAG', S.ragService, 'answer', 'ab', A((a, b) => [a, b ? Number(b) || 2 : 2])),
             def('runtime', 'Runtime', S.runtimeService, 'startRun', 'a', A(one)),
             typedDef('swe', 'SWE', S.sweService, 'edit', [{key:'path',label:'File path'},{key:'oldText',label:'Existing text',multiline:true},{key:'newText',label:'Replacement text',multiline:true}], v => [required(v,'path'),required(v,'oldText'),required(v,'newText')]),
-            typedDef('aider', 'Aider', S.aiderService, 'applyEdit', [{key:'path',label:'File path'},{key:'format',label:'Format: whole or diff',placeholder:'whole'},{key:'payload',label:'Edit payload',multiline:true}], v => { const format=required(v,'format'); if(format!=='whole'&&format!=='diff') throw new Error('Format must be whole or diff'); return [required(v,'path'),format,required(v,'payload')]; }),
+            typedDef('aider', 'Aider', S.aiderService, 'applyEdit', [{key:'path',label:'File path'},{key:'format',label:'Format: whole or diff',placeholder:'whole'},{key:'payload',label:'Edit payload',multiline:true}], v => { const format=required(v,'format'); if(format!=='whole'&&format!=='diff') throw new RivalInputValidationError('Format must be whole or diff'); return [required(v,'path'),format,required(v,'payload')]; }),
             def('modes', 'Modes', S.modesService, 'switchMode', 'a', A(one)),
             typedDef('scopedmem','ScopedMem',S.scopedMemService,'search',[{key:'scope',label:'Scope'},{key:'ownerId',label:'Owner ID'},{key:'query',label:'Search query'},{key:'limit',label:'Limit (optional)'}],v=>[required(v,'scope'),required(v,'ownerId'),required(v,'query'),optionalNumber(v,'limit')]),
             typedDef('integrations','Integrations',S.integrationsService,'fireTrigger',[{key:'app',label:'Connected app'},{key:'trigger',label:'Trigger'},{key:'payload',label:'Payload JSON (optional)',multiline:true}],v=>[required(v,'app'),required(v,'trigger'),v.payload?.trim()?jsonObject(v.payload):undefined]),
@@ -197,7 +204,7 @@ export const RIVAL_PHASES: RivalPhaseDef[] = [
             def('employee', 'Employee', S.employeeService, 'runOnTrigger', 'ab', A(two)),
             def('codeagent', 'CodeAgent', S.codeAgentService, 'run', 'a', A(one)),
             def('assistant', 'Assistant', S.assistantService, 'chat', 'ab', A(two)),
-            typedDef('gum','Gum',S.gumService,'forEach',[{key:'items',label:'Items (comma-separated)'},{key:'kind',label:'Kind: crew or graph'},{key:'refId',label:'Crew / graph ID'}],v=>{const kind=required(v,'kind');if(kind!=='crew'&&kind!=='graph')throw new Error('Kind must be crew or graph');return[csv(required(v,'items')),kind,required(v,'refId')];}),
+            typedDef('gum','Gum',S.gumService,'forEach',[{key:'items',label:'Items (comma-separated)'},{key:'kind',label:'Kind: crew or graph'},{key:'refId',label:'Crew / graph ID'}],v=>{const kind=required(v,'kind');if(kind!=='crew'&&kind!=='graph')throw new RivalInputValidationError('Kind must be crew or graph');return[csv(required(v,'items')),kind,required(v,'refId')];}),
         ],
     },
     {
@@ -240,7 +247,7 @@ export const RIVAL_PHASES: RivalPhaseDef[] = [
     {
         id: 'm',
         services: [
-            typedDef('forumplus','ForumPlus',S.forumPlusService,'createPoll',[{key:'topicId',label:'Topic ID'},{key:'question',label:'Question'},{key:'options',label:'Poll options (comma-separated)'}],v=>{const options=csv(required(v,'options'));if(options.length<2)throw new Error('Provide at least two poll options');return[required(v,'topicId'),required(v,'question'),options];}),
+            typedDef('forumplus','ForumPlus',S.forumPlusService,'createPoll',[{key:'topicId',label:'Topic ID'},{key:'question',label:'Question'},{key:'options',label:'Poll options (comma-separated)'}],v=>{const options=csv(required(v,'options'));if(options.length<2)throw new RivalInputValidationError('Provide at least two poll options');return[required(v,'topicId'),required(v,'question'),options];}),
             def('decision', 'Decision', S.decisionService, 'propose', 'a', A(one)),
             def('polis', 'Polis', S.polisService, 'consensus', 'a', A(one)),
             def('reflexion', 'Reflexion', S.reflexionService, 'run', 'a', A(one)),
@@ -248,7 +255,7 @@ export const RIVAL_PHASES: RivalPhaseDef[] = [
             def('selfcon', 'SelfConsistency', S.selfConService, 'sample', 'a', A(one)),
             def('soar', 'SOAR', S.soarService, 'cycle', 'none'),
             def('atom', 'Atom', S.atomService, 'deduce', 'a', A(one)),
-            typedDef('meter','Meter',S.meterService,'gauge',[{key:'name',label:'Metric name'},{key:'value',label:'Numeric value'}],v=>{const value=Number(required(v,'value'));if(!Number.isFinite(value))throw new Error('Value must be numeric');return[required(v,'name'),value];}),
+            typedDef('meter','Meter',S.meterService,'gauge',[{key:'name',label:'Metric name'},{key:'value',label:'Numeric value'}],v=>{const value=Number(required(v,'value'));if(!Number.isFinite(value))throw new RivalInputValidationError('Value must be numeric');return[required(v,'name'),value];}),
             def('errinbox', 'ErrorInbox', S.errInboxService, 'capture', 'a', A(one)),
         ],
     },
@@ -284,8 +291,8 @@ export const RIVAL_PHASES: RivalPhaseDef[] = [
             def('bonsai', 'Bonsai', S.bonsaiService, 'train', 'ab', A((a, b) => [a, b ? Number(b) || 100 : 100])),
             def('chainlit', 'Chainlit', S.chainlitService, 'startRun', 'a', A(one)),
             typedDef('gradio','Gradio',S.gradioService,'predict',[{key:'interfaceId',label:'Interface ID'},{key:'values',label:'Values JSON object',multiline:true}],v=>[required(v,'interfaceId'),jsonStringMap(required(v,'values'))]),
-            typedDef('chart','Chart',S.chartService,'spec',[{key:'kind',label:'Chart kind: line, bar, pie, or scatter'},{key:'series',label:'Series JSON array',multiline:true}],v=>{const kind=required(v,'kind');if(!['line','bar','pie','scatter'].includes(kind))throw new Error('Chart kind must be line, bar, pie, or scatter');const series=jsonArray<{label:string;values:number[]}>(required(v,'series'));if(series.some(s=>!s||typeof s.label!=='string'||!Array.isArray(s.values)||s.values.some(n=>typeof n!=='number'||!Number.isFinite(n))))throw new Error('Each series needs a label and numeric values array');return[kind,series];}),
-            typedDef('graphviz','GraphViz',S.graphVizService,'layout',[{key:'nodes',label:'Nodes (comma-separated)'},{key:'edges',label:'Edge pairs JSON array',multiline:true},{key:'mode',label:'Layout mode (optional: layered or force)'}],v=>{const edges=jsonArray<[string,string]>(required(v,'edges'));if(edges.some(e=>!Array.isArray(e)||e.length!==2||e.some(n=>typeof n!=='string')))throw new Error('Each edge must be a two-item string array');const mode=(v.mode??'').trim()||'layered';if(mode!=='layered'&&mode!=='force')throw new Error('Mode must be layered or force');return[csv(required(v,'nodes')),edges,mode];}),
+            typedDef('chart','Chart',S.chartService,'spec',[{key:'kind',label:'Chart kind: line, bar, pie, or scatter'},{key:'series',label:'Series JSON array',multiline:true}],v=>{const kind=required(v,'kind');if(!['line','bar','pie','scatter'].includes(kind))throw new RivalInputValidationError('Chart kind must be line, bar, pie, or scatter');const series=jsonArray<{label:string;values:number[]}>(required(v,'series'));if(series.some(s=>!s||typeof s.label!=='string'||!Array.isArray(s.values)||s.values.some(n=>typeof n!=='number'||!Number.isFinite(n))))throw new RivalInputValidationError('Each series needs a label and numeric values array');return[kind,series];}),
+            typedDef('graphviz','GraphViz',S.graphVizService,'layout',[{key:'nodes',label:'Nodes (comma-separated)'},{key:'edges',label:'Edge pairs JSON array',multiline:true},{key:'mode',label:'Layout mode (optional: layered or force)'}],v=>{const edges=jsonArray<[string,string]>(required(v,'edges'));if(edges.some(e=>!Array.isArray(e)||e.length!==2||e.some(n=>typeof n!=='string')))throw new RivalInputValidationError('Each edge must be a two-item string array');const mode=(v.mode??'').trim()||'layered';if(mode!=='layered'&&mode!=='force')throw new RivalInputValidationError('Mode must be layered or force');return[csv(required(v,'nodes')),edges,mode];}),
             typedDef('malmo','Malmo',S.malmoService,'act',[{key:'missionId',label:'Mission ID'},{key:'agent',label:'Agent'},{key:'move',label:'Move'}],v=>[required(v,'missionId'),required(v,'agent'),required(v,'move')]),
             def('gym', 'Gym', S.gymService, 'step', 'ab', A(two)),
         ],
