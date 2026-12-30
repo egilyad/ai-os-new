@@ -1,11 +1,10 @@
 /**
- * RivalLabs config — one card per RIVAL service (phases G–Z).
+ * Rival Labs workbench — one representative operation per card (phases G–Z).
  *
- * Data-driven UI surface: each entry maps a lazyService + one representative
- * method + an arg mapper over max 2 text inputs. Complex signatures are
- * adapted (csv/lines/pairs splits) so every card stays a single Run button.
- * Full method surface remains available in code; the panel is the demo/probe
- * surface, not a second orchestrator.
+ * Simple operations use compact text inputs; complex signatures use explicit
+ * field schemas, structured JSON validation and typed argument mappers.
+ * Side-effect and tool-execution cards require a deliberate confirmation.
+ * The panel remains a probe/workbench surface, not a second orchestrator.
  */
 import * as S from '../../kernel/instances/services-extras';
 
