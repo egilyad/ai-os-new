@@ -39,6 +39,7 @@ import ModuleInfo from '../ModuleInfo';
 import { CrossPanelLinks } from '../Common/CrossPanelLinks';
 import { NAV_SECTIONS } from '../../route-registry';
 import PromptsTab from './PromptsTab';
+import ResearchGatewaySettings from './ResearchGatewaySettings';
 import { canonicalHealthColor, canonicalHealthLabel } from '../Common/status-vocabulary';
 import type { SettingsTab, RuntimeConfigForm } from './settings-shared';
 import GeneralTab from './GeneralTab';
@@ -435,6 +436,7 @@ const SettingsPanel: React.FC = () => {
                                 Vault…
                             </button>
                         </div>
+                    <ResearchGatewaySettings />
                     </div>
                 );
             case 'platform':

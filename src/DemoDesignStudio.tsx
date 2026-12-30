@@ -83,13 +83,23 @@ export function DemoDesignStudio({ kind, drafts, setDrafts }: {
                 <input aria-label={'Step ' + (index + 1)} value={step.text} onChange={e => update({ steps: draft.steps.map((s, i) => i === index ? { ...s, text: e.target.value } : s) })} />
                 <button type="button" aria-label={'Move step ' + (index + 1) + ' up'} disabled={index === 0} onClick={() => {
                     const steps = [...draft.steps];
-                    [steps[index - 1], steps[index]] = [steps[index], steps[index - 1]];
-                    update({ steps });
+                    const previous = steps[index - 1];
+                    const current = steps[index];
+                    if (previous && current) {
+                        steps[index - 1] = current;
+                        steps[index] = previous;
+                        update({ steps });
+                    }
                 }}>↑</button>
                 <button type="button" aria-label={'Move step ' + (index + 1) + ' down'} disabled={index === draft.steps.length - 1} onClick={() => {
                     const steps = [...draft.steps];
-                    [steps[index + 1], steps[index]] = [steps[index], steps[index + 1]];
-                    update({ steps });
+                    const current = steps[index];
+                    const next = steps[index + 1];
+                    if (current && next) {
+                        steps[index] = next;
+                        steps[index + 1] = current;
+                        update({ steps });
+                    }
                 }}>↓</button>
                 <button type="button" onClick={() => update({ steps: draft.steps.filter((_, i) => i !== index) })}>Remove</button>
             </div>)}
