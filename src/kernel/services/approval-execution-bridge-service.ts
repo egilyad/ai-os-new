@@ -66,7 +66,7 @@ export class ApprovalExecutionBridge implements ILifecycle {
         // заявки для привязки (agent+tool+task). Прокидываем его здесь —
         // на момент resolve id уже известен (в toolInput его быть не могло).
         // Остальные tools получают args без изменений.
-        if (req.toolName === 'computer.use' && req.id !== undefined) {
+        if ((req.toolName === 'computer.use' || req.toolName === 'device.use') && req.id !== undefined) {
             args.approvedRequestId = req.id;
         }
         try {

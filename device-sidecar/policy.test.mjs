@@ -17,17 +17,13 @@ test('accepts Android package ids and rejects shell-like input', () => {
 });
 
 test('only allows pressing a current, enabled accessibility ref', () => {
-  assert.deepEqual(validateDeviceAction({ action: 'press', sessionId, ref: '@e3' }, sessionId, nodes), {
-    action: 'press', ref: '@e3',
-  });
+  assert.deepEqual(validateDeviceAction({ action: 'press', sessionId, ref: '@e3' }, sessionId, nodes), { action: 'press', ref: '@e3' });
   assert.throws(() => validateDeviceAction({ action: 'press', sessionId, ref: '@e99' }, sessionId, nodes), /stale/);
   assert.throws(() => validateDeviceAction({ action: 'press', sessionId, ref: '@e4' }, sessionId, nodes), /Disabled/);
 });
 
 test('allows filling only non-sensitive text fields', () => {
-  assert.deepEqual(validateDeviceAction({ action: 'fill', sessionId, ref: '@e1', text: 'hello' }, sessionId, nodes), {
-    action: 'fill', ref: '@e1', text: 'hello',
-  });
+  assert.deepEqual(validateDeviceAction({ action: 'fill', sessionId, ref: '@e1', text: 'hello' }, sessionId, nodes), { action: 'fill', ref: '@e1', text: 'hello' });
   assert.throws(() => validateDeviceAction({ action: 'fill', sessionId, ref: '@e2', text: 'secret' }, sessionId, nodes), /non-sensitive/);
   assert.throws(() => validateDeviceAction({ action: 'fill', sessionId, ref: '@e3', text: 'hello' }, sessionId, nodes), /non-sensitive/);
   assert.throws(() => validateDeviceAction({ action: 'fill', sessionId, ref: '@e1', text: 'x'.repeat(1001) }, sessionId, nodes), /1000/);
@@ -35,8 +31,6 @@ test('allows filling only non-sensitive text fields', () => {
 
 test('binds actions to the active session and rejects unlisted operations', () => {
   assert.throws(() => validateDeviceAction({ action: 'back', sessionId: 'other' }, sessionId, nodes), /binding mismatch/);
-  assert.deepEqual(validateDeviceAction({ action: 'scroll', sessionId, direction: 'down' }, sessionId, nodes), {
-    action: 'scroll', direction: 'down',
-  });
+  assert.deepEqual(validateDeviceAction({ action: 'scroll', sessionId, direction: 'down' }, sessionId, nodes), { action: 'scroll', direction: 'down' });
   assert.throws(() => validateDeviceAction({ action: 'shell', sessionId }, sessionId, nodes), /allowlisted/);
 });
