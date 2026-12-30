@@ -21,7 +21,7 @@ describe('phase120-agent-device', () => {
             get: <T,>(name: string) => container.get(name) as T,
             asDeps: <T,>(value: unknown) => value as T,
         };
-        registerPhase120(helpers, {} as never);
+        registerPhase120(helpers as never, {} as never);
         expect(factories.has('deviceUseService')).toBe(true);
         container.get('deviceUseService');
         const tool = added.find(item => item.name === 'device.use');
@@ -32,7 +32,12 @@ describe('phase120-agent-device', () => {
 
     it('degrades gracefully without a tool runner', () => {
         const { container, added } = makeContainer(false);
-        registerPhase120({ register: (name, factory) => container.registerFactory(name, factory as never) }, {} as never);
+        const helpers = {
+            register: (name: string, factory: (c: never) => unknown) => container.registerFactory(name, factory),
+            get: <T,>(name: string) => container.get(name) as T,
+            asDeps: <T,>(value: unknown) => value as T,
+        };
+        registerPhase120(helpers as never, {} as never);
         container.get('deviceUseService');
         expect(added).toHaveLength(0);
     });
