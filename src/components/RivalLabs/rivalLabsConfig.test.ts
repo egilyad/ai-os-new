@@ -47,6 +47,27 @@ describe('Rival Labs card contracts', () => {
         }
     });
 
+    it('preserves optional inputs and defaults GraphViz layout mode', () => {
+        expect(byKey('flowapi').mapFields?.({ token:'published-token', input:'' })).toEqual(['published-token', undefined]);
+        expect(byKey('dotprompt').mapFields?.({ name:'welcome', vars:'' })).toEqual(['welcome', undefined]);
+        expect(byKey('zapier').mapFields?.({ zapId:'zap-1', payload:'' })).toEqual(['zap-1', undefined]);
+        expect(byKey('graphviz').mapFields?.({ nodes:'a,b', edges:'[]', mode:'' })).toEqual([['a','b'], [], 'layered']);
+    });
+
+    it('validates workflow, sensor, verification and A2A payload shapes', () => {
+        expect(() => byKey('make').mapFields?.({ scenario:'{"modules":[]}' })).toThrow();
+        expect(() => byKey('temporal').mapFields?.({ run:'{"name":"demo","steps":[]}' })).toThrow();
+        expect(() => byKey('sensor').mapFields?.({ input:'{"args":{}}' })).toThrow();
+        expect(() => byKey('manus').mapFields?.({ input:'{"kind":"crew"}' })).toThrow();
+        expect(() => byKey('a2a').mapFields?.({ agentId:'agent', parts:'[{"kind":"text"}]' })).toThrow();
+        expect(() => byKey('make').mapFields?.({ scenario:'{"modules":[{"id":"m1"}]}' })).not.toThrow();
+        expect(() => byKey('manus').mapFields?.({ input:'{"kind":"crew","refId":"crew-1"}' })).not.toThrow();
+    });
+
+    it('exposes a read-only Campaign broadcast preview', () => {
+        expect(byKey('campaign').preview).toEqual(expect.any(Function));
+    });
+
     it('does not classify AppBuilder scaffold as a three-argument mismatch', () => {
         const card = byKey('appbuilder');
         expect(card.method).toBe('scaffold');
