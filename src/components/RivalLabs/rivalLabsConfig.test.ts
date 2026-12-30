@@ -54,6 +54,15 @@ describe('Rival Labs card contracts', () => {
         expect(() => byKey('graphviz').mapFields?.({ nodes:'a,b', edges:'[]', mode:'random' })).toThrow();
     });
 
+    it('documents setup preconditions for stateful and simulation cards', () => {
+        expect(byKey('ontology').precondition).toMatch(/Define the type/);
+        expect(byKey('workqueue').precondition).toMatch(/Push a work item/);
+        expect(byKey('n8n').precondition).toMatch(/Create and publish/);
+        expect(byKey('bonsai').precondition).toMatch(/Register the simulation/);
+        expect(byKey('worldmodel').precondition).toMatch(/Record observations/);
+        expect(byKey('computer').precondition).toMatch(/approved action ticket/);
+    });
+
     it('marks external and tool-execution actions for an explicit confirmation click', () => {
         for (const key of ['campaign','integrations','bedrock','assistant','agentforce','employee','codeagent','gum','swe','aider','computer5','computer','codeexec','n8n','make','zapier','temporal','reflexion','sensor','manus','a2a','livebridge','mcpdeep','dynwf','gpe']) {
             expect(byKey(key).requiresConfirmation, key).toBe(true);
