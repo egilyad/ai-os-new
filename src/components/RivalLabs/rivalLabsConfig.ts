@@ -317,7 +317,16 @@ export const RIVAL_PHASES: RivalPhaseDef[] = [
             typedDef('computer','Computer+',S.computerService,'act',[{key:'ticketId',label:'Approved action ticket ID'},{key:'action',label:'Action'},{key:'args',label:'Action parameters JSON (optional)',multiline:true}],v=>[required(v,'ticketId'),required(v,'action'),v.args?.trim()?jsonObject(v.args):undefined]),
             def('files', 'FilesApi', S.filesApiService, 'list', 'none'),
             def('cache', 'CacheControl', S.cacheControlService, 'stats', 'none'),
-            def('project', 'Project', S.projectManagerService, 'createProject', 'a', A(one)),
+            typedDef('project', 'Project', S.projectManagerService, 'create', [
+                { key: 'name', label: 'Project name' },
+                { key: 'description', label: 'Description' },
+                { key: 'type', label: 'Project type (website, python, node, react, data, automation)' },
+            ], v => {
+                const type = required(v, 'type');
+                const allowed = ['website', 'python', 'node', 'react', 'data', 'automation'];
+                if (!allowed.includes(type)) throw new RivalInputValidationError(`Project type must be one of: ${allowed.join(', ')}`);
+                return [{ name: required(v, 'name'), description: required(v, 'description'), type }];
+            }),
             def('dynwf', 'DynamicWorkflow', S.dynamicWorkflowService, 'run', 'a', A((a) => [lines(a)])),
             def(
                 'routine',
