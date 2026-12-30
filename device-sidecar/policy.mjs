@@ -12,7 +12,7 @@ export function validateDeviceAction(body, sessionId, lastNodes) {
     throw Object.assign(new Error('Session binding mismatch'), { status: 400 });
   }
   if (body.action === 'press' || body.action === 'fill') {
-    if (typeof body.ref !== 'string' || !/^@e\\d{1,6}$/.test(body.ref)) {
+    if (typeof body.ref !== 'string' || !/^@e\d{1,6}$/.test(body.ref)) {
       throw Object.assign(new Error('A current accessibility ref is required.'), { status: 400 });
     }
     const node = lastNodes.find(item => item.ref === body.ref);
