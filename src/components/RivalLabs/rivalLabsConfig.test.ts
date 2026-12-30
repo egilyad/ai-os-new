@@ -103,7 +103,11 @@ describe('Rival Labs card contracts', () => {
         expect(byKey('n8n').precondition).toMatch(/Create and publish/);
         expect(byKey('bonsai').precondition).toMatch(/Register the simulation/);
         expect(byKey('worldmodel').precondition).toMatch(/Record observations/);
-        expect(byKey('computer').precondition).toMatch(/approved action ticket/);
+        expect(byKey('computer').precondition).toMatch(/approve an action ticket/);
+        expect(byKey('project').method).toBe('create');
+        expect(byKey('project').mapFields?.({ name: 'Demo', description: 'Test project', type: 'react' }))
+            .toEqual([{ name: 'Demo', description: 'Test project', type: 'react' }]);
+        expect(() => byKey('project').mapFields?.({ name: 'Demo', description: 'Test project', type: 'unknown' })).toThrow();
     });
 
     it('marks external and tool-execution actions for an explicit confirmation click', () => {
