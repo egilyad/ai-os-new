@@ -11,6 +11,12 @@ import * as S from '../../kernel/instances/services-extras';
 
 export type CardArgs = 'none' | 'a' | 'ab';
 
+export interface RivalInputField {
+    key: string;
+    label: string;
+    multiline?: boolean;
+    placeholder?: string;
+}
 export interface RivalServiceDef {
     key: string;
     title: string;
@@ -19,6 +25,8 @@ export interface RivalServiceDef {
     args: CardArgs;
     map: (a: string, b: string) => unknown[];
     run?: (a: string, b: string) => Promise<unknown>;
+    fields?: RivalInputField[];
+    mapFields?: (values: Record<string, string>) => unknown[];
 }
 
 export interface RivalPhaseDef {
@@ -45,6 +53,39 @@ const pairsRecord = (s: string): Record<string, number> => {
 const one = (a: string): unknown[] => [a];
 const two = (a: string, b: string): unknown[] => [a, b];
 const none = (): unknown[] => [];
+const jsonObject = (raw: string): Record<string, unknown> => {
+    const value: unknown = JSON.parse(raw);
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Expected a JSON object');
+    return value as Record<string, unknown>;
+};
+const jsonArray = <T = unknown>(raw: string): T[] => {
+    const value: unknown = JSON.parse(raw);
+    if (!Array.isArray(value)) throw new Error('Expected a JSON array');
+    return value as T[];
+};
+const jsonStringMap = (raw: string): Record<string, string> => {
+    const value = jsonObject(raw);
+    if (Object.values(value).some(item => typeof item !== 'string')) throw new Error('Expected all JSON object values to be strings');
+    return value as Record<string, string>;
+};
+const required = (values: Record<string, string>, key: string): string => {
+    const value = (values[key] ?? '').trim();
+    if (!value) throw new Error(`Required field: ${key}`);
+    return value;
+};
+const optionalNumber = (values: Record<string, string>, key: string): number | undefined => {
+    const raw = (values[key] ?? '').trim();
+    if (!raw) return undefined;
+    const value = Number(raw);
+    if (!Number.isFinite(value)) throw new Error(`Expected a number for ${key}`);
+    return value;
+};
+function typedDef(
+    key: string, title: string, svc: unknown, method: string,
+    fields: RivalInputField[], mapFields: (values: Record<string, string>) => unknown[],
+): RivalServiceDef {
+    return { ...def(key, title, svc, method, 'none'), fields, mapFields };
+}
 
 function def(
     key: string,
@@ -66,11 +107,11 @@ export const RIVAL_PHASES: RivalPhaseDef[] = [
             def('loader', 'Loader', S.loaderService, 'loadText', 'ab', A(two)),
             def('rag', 'RAG', S.ragService, 'answer', 'ab', A((a, b) => [a, b ? Number(b) || 2 : 2])),
             def('runtime', 'Runtime', S.runtimeService, 'startRun', 'a', A(one)),
-            def('swe', 'SWE', S.sweService, 'edit', 'ab', A(two)),
-            def('aider', 'Aider', S.aiderService, 'applyEdit', 'ab', A(two)),
+            typedDef('swe', 'SWE', S.sweService, 'edit', [{key:'path',label:'File path'},{key:'oldText',label:'Existing text',multiline:true},{key:'newText',label:'Replacement text',multiline:true}], v => [required(v,'path'),required(v,'oldText'),required(v,'newText')]),
+            typedDef('aider', 'Aider', S.aiderService, 'applyEdit', [{key:'path',label:'File path'},{key:'format',label:'Format: whole or diff',placeholder:'whole'},{key:'payload',label:'Edit payload',multiline:true}], v => { const format=required(v,'format'); if(format!=='whole'&&format!=='diff') throw new Error('Format must be whole or diff'); return [required(v,'path'),format,required(v,'payload')]; }),
             def('modes', 'Modes', S.modesService, 'switchMode', 'a', A(one)),
-            def('scopedmem', 'ScopedMem', S.scopedMemService, 'search', 'ab', A(two)),
-            def('integrations', 'Integrations', S.integrationsService, 'fireTrigger', 'ab', A(two)),
+            typedDef('scopedmem','ScopedMem',S.scopedMemService,'search',[{key:'scope',label:'Scope'},{key:'ownerId',label:'Owner ID'},{key:'query',label:'Search query'},{key:'limit',label:'Limit (optional)'}],v=>[required(v,'scope'),required(v,'ownerId'),required(v,'query'),optionalNumber(v,'limit')]),
+            typedDef('integrations','Integrations',S.integrationsService,'fireTrigger',[{key:'app',label:'Connected app'},{key:'trigger',label:'Trigger'},{key:'payload',label:'Payload JSON (optional)',multiline:true}],v=>[required(v,'app'),required(v,'trigger'),v.payload?.trim()?jsonObject(v.payload):undefined]),
             def('character', 'Character', S.characterService, 'routeFromClient', 'ab', A(two)),
         ],
     },
@@ -80,13 +121,13 @@ export const RIVAL_PHASES: RivalPhaseDef[] = [
             def('reasoning', 'Reasoning', S.reasoningService, 'think', 'a', A(one)),
             def('sessionstate', 'SessionState', S.sessionStateService, 'runLoop', 'a', A(one)),
             def('dataset', 'Dataset', S.datasetService, 'query', 'ab', A(two)),
-            def('flowapi', 'FlowApi', S.flowApiService, 'invoke', 'ab', A(two)),
+            typedDef('flowapi','FlowApi',S.flowApiService,'invoke',[{key:'token',label:'Published flow token'},{key:'input',label:'Input JSON object',multiline:true}],v=>[required(v,'token'),jsonObject(required(v,'input'))]),
             def('docstore', 'DocStore', S.docStoreService, 'ask', 'ab', A(two)),
             def('typedagent', 'TypedAgent', S.typedAgentService, 'runAgent', 'ab', A(two)),
             def('codeplan', 'CodePlan', S.codePlanService, 'planAndRun', 'a', A(one)),
-            def('dialogue', 'Dialogue', S.dialogueService, 'handleMessage', 'ab', A(two)),
+            typedDef('dialogue','Dialogue',S.dialogueService,'handleMessage',[{key:'botId',label:'Bot ID'},{key:'sessionId',label:'Session ID'},{key:'text',label:'Message',multiline:true}],v=>[required(v,'botId'),required(v,'sessionId'),required(v,'text')]),
             def('botrouter', 'BotRouter', S.botRouterService, 'route', 'ab', A((a, b) => [csv(a), b || 'default'])),
-            def('prototype', 'Prototype', S.prototypeService, 'exportTranscript', 'ab', A(two)),
+            typedDef('prototype','Prototype',S.prototypeService,'exportTranscript',[{key:'title',label:'Transcript title'},{key:'lines',label:'Transcript lines (one per line)',multiline:true}],v=>[required(v,'title'),lines(required(v,'lines'))]),
         ],
     },
     {
@@ -94,15 +135,15 @@ export const RIVAL_PHASES: RivalPhaseDef[] = [
         services: [
             def('copilot', 'Copilot', S.copilotService, 'handleMessage', 'ab', A(two)),
             def('bedrock', 'Bedrock', S.bedrockService, 'callAction', 'ab', A(two)),
-            def('cxf', 'CXF', S.cxfService, 'handleMessage', 'ab', A(two)),
+            typedDef('cxf','CXF',S.cxfService,'handleMessage',[{key:'flowId',label:'Flow ID'},{key:'sessionId',label:'Session ID'},{key:'text',label:'Message'},{key:'params',label:'Parameters JSON (optional)',multiline:true}],v=>[required(v,'flowId'),required(v,'sessionId'),required(v,'text'),v.params?.trim()?jsonObject(v.params):undefined]),
             def('agentforce', 'Agentforce', S.agentforceService, 'run', 'ab', A(two)),
-            def('entity', 'Entity', S.entityService, 'extractList', 'ab', A(two)),
+            typedDef('entity','Entity',S.entityService,'extractList',[{key:'text',label:'Text',multiline:true},{key:'values',label:'Allowed values (comma-separated)'}],v=>[required(v,'text'),csv(required(v,'values'))]),
             def('kore', 'Kore', S.koreService, 'sendMessage', 'ab', A(two)),
             def('campaign', 'Campaign', S.campaignService, 'broadcast', 'a', A(one)),
             def('employee', 'Employee', S.employeeService, 'runOnTrigger', 'ab', A(two)),
             def('codeagent', 'CodeAgent', S.codeAgentService, 'run', 'a', A(one)),
             def('assistant', 'Assistant', S.assistantService, 'chat', 'ab', A(two)),
-            def('gum', 'Gum', S.gumService, 'forEach', 'ab', A(two)),
+            typedDef('gum','Gum',S.gumService,'forEach',[{key:'items',label:'Items (comma-separated)'},{key:'kind',label:'Kind: crew or graph'},{key:'refId',label:'Crew / graph ID'}],v=>{const kind=required(v,'kind');if(kind!=='crew'&&kind!=='graph')throw new Error('Kind must be crew or graph');return[csv(required(v,'items')),kind,required(v,'refId')];}),
         ],
     },
     {
@@ -110,7 +151,7 @@ export const RIVAL_PHASES: RivalPhaseDef[] = [
         services: [
             def('appbuilder', 'AppBuilder', S.appBuilderService, 'scaffold', 'a', A(one)),
             def('ide', 'IDE', S.ideService, 'askCodebase', 'a', A(one)),
-            def('prompthub', 'PromptHub', S.promptHubService, 'render', 'ab', A(two)),
+            typedDef('prompthub','PromptHub',S.promptHubService,'render',[{key:'name',label:'Published prompt name'},{key:'vars',label:'Variables JSON object',multiline:true},{key:'version',label:'Version (optional)'}],v=>[required(v,'name'),v.vars?.trim()?jsonStringMap(v.vars):undefined,optionalNumber(v,'version')]),
             def('ontology', 'Ontology', S.ontologyService, 'runAction', 'ab', A(two)),
             def('acl', 'ACL', S.aclService, 'searchScoped', 'ab', A(two)),
             def('workqueue', 'WorkQueue', S.workQueueService, 'claim', 'a', A(one)),
@@ -123,12 +164,12 @@ export const RIVAL_PHASES: RivalPhaseDef[] = [
     {
         id: 'k',
         services: [
-            def('n8n', 'N8N', S.n8nService, 'run', 'ab', A(two)),
-            def('make', 'Make', S.makeService, 'runScenario', 'a', A(one)),
-            def('zapier', 'Zapier', S.zapierService, 'fire', 'ab', A(two)),
-            def('temporal', 'Temporal', S.temporalService, 'startRun', 'a', A(one)),
+            typedDef('n8n','N8N',S.n8nService,'run',[{key:'workflowId',label:'Existing workflow ID'},{key:'input',label:'Workflow input JSON (optional)',multiline:true}],v=>[required(v,'workflowId'),v.input?.trim()?jsonObject(v.input):undefined]),
+            typedDef('make','Make',S.makeService,'runScenario',[{key:'scenario',label:'Scenario JSON object',multiline:true}],v=>[jsonObject(required(v,'scenario'))]),
+            typedDef('zapier','Zapier',S.zapierService,'fire',[{key:'zapId',label:'Existing Zap ID'},{key:'payload',label:'Payload JSON object',multiline:true}],v=>[required(v,'zapId'),jsonObject(required(v,'payload'))]),
+            typedDef('temporal','Temporal',S.temporalService,'startRun',[{key:'run',label:'Run definition JSON object',multiline:true}],v=>[jsonObject(required(v,'run'))]),
             def('asset', 'Asset', S.assetService, 'materialize', 'a', A(one)),
-            def('sensor', 'Sensor', S.sensorService, 'poke', 'a', A(one)),
+            typedDef('sensor','Sensor',S.sensorService,'poke',[{key:'input',label:'Sensor input JSON object',multiline:true}],v=>[jsonObject(required(v,'input'))]),
             def('voice', 'Voice', S.voiceService, 'startCall', 'ab', A(two)),
             def('support', 'Support', S.supportService, 'botDraft', 'a', A(one)),
             def('verify', 'Verify', S.verifyService, 'verifiedAnswer', 'a', A(one)),
@@ -145,7 +186,7 @@ export const RIVAL_PHASES: RivalPhaseDef[] = [
     {
         id: 'm',
         services: [
-            def('forumplus', 'ForumPlus', S.forumPlusService, 'createPoll', 'ab', A(two)),
+            typedDef('forumplus','ForumPlus',S.forumPlusService,'createPoll',[{key:'topicId',label:'Topic ID'},{key:'question',label:'Question'},{key:'options',label:'Poll options (comma-separated)'}],v=>{const options=csv(required(v,'options'));if(options.length<2)throw new Error('Provide at least two poll options');return[required(v,'topicId'),required(v,'question'),options];}),
             def('decision', 'Decision', S.decisionService, 'propose', 'a', A(one)),
             def('polis', 'Polis', S.polisService, 'consensus', 'a', A(one)),
             def('reflexion', 'Reflexion', S.reflexionService, 'run', 'a', A(one)),
@@ -153,7 +194,7 @@ export const RIVAL_PHASES: RivalPhaseDef[] = [
             def('selfcon', 'SelfConsistency', S.selfConService, 'sample', 'a', A(one)),
             def('soar', 'SOAR', S.soarService, 'cycle', 'none'),
             def('atom', 'Atom', S.atomService, 'deduce', 'a', A(one)),
-            def('meter', 'Meter', S.meterService, 'gauge', 'ab', A(two)),
+            typedDef('meter','Meter',S.meterService,'gauge',[{key:'name',label:'Metric name'},{key:'value',label:'Numeric value'}],v=>{const value=Number(required(v,'value'));if(!Number.isFinite(value))throw new Error('Value must be numeric');return[required(v,'name'),value];}),
             def('errinbox', 'ErrorInbox', S.errInboxService, 'capture', 'a', A(one)),
         ],
     },
@@ -162,16 +203,16 @@ export const RIVAL_PHASES: RivalPhaseDef[] = [
         services: [
             def('openclaw', 'OpenClaw', S.openClawService, 'importSoul', 'a', A(one)),
             def('dsh', 'DSH', S.dshService, 'spawnSubagent', 'a', A(one)),
-            def('manus', 'Manus', S.manusService, 'runVerified', 'a', A(one)),
+            typedDef('manus','Manus',S.manusService,'runVerified',[{key:'input',label:'Verification request JSON object',multiline:true}],v=>[jsonObject(required(v,'input'))]),
             def('genspark', 'Genspark', S.gensparkService, 'fanout', 'a', A(one)),
         ],
     },
     {
         id: 'p',
         services: [
-            def('a2a', 'A2A-Spec', S.a2aSpecService, 'submitTask', 'ab', A(two)),
+            typedDef('a2a','A2A-Spec',S.a2aSpecService,'submitTask',[{key:'agentId',label:'Agent ID'},{key:'parts',label:'A2A parts JSON array',multiline:true}],v=>[required(v,'agentId'),jsonArray(required(v,'parts'))]),
             def('cachereg', 'CacheRegistry', S.cacheRegistryService, 'create', 'ab', A(two)),
-            def('dotprompt', 'Dotprompt', S.dotpromptService, 'render', 'ab', A(two)),
+            typedDef('dotprompt','Dotprompt',S.dotpromptService,'render',[{key:'name',label:'Defined prompt name'},{key:'vars',label:'Variables JSON object',multiline:true}],v=>[required(v,'name'),jsonStringMap(required(v,'vars'))]),
             def('notebook', 'Notebook', S.notebookService, 'askNotebook', 'ab', A(two)),
             def('livebridge', 'LiveBridge', S.liveBridgeService, 'bargeIn', 'ab', A(two)),
             def('assist', 'Assist', S.assistService, 'smartReplies', 'a', A(one)),
@@ -188,10 +229,10 @@ export const RIVAL_PHASES: RivalPhaseDef[] = [
             def('mesa', 'Mesa', S.mesaService, 'step', 'ab', A((a, b) => [a, b ? Number(b) || 10 : 10])),
             def('bonsai', 'Bonsai', S.bonsaiService, 'train', 'ab', A((a, b) => [a, b ? Number(b) || 100 : 100])),
             def('chainlit', 'Chainlit', S.chainlitService, 'startRun', 'a', A(one)),
-            def('gradio', 'Gradio', S.gradioService, 'predict', 'ab', A(two)),
-            def('chart', 'Chart', S.chartService, 'spec', 'ab', A(two)),
-            def('graphviz', 'GraphViz', S.graphVizService, 'layout', 'ab', A((a, b) => [csv(a), csv(b)])),
-            def('malmo', 'Malmo', S.malmoService, 'act', 'ab', A(two)),
+            typedDef('gradio','Gradio',S.gradioService,'predict',[{key:'interfaceId',label:'Interface ID'},{key:'values',label:'Values JSON object',multiline:true}],v=>[required(v,'interfaceId'),jsonStringMap(required(v,'values'))]),
+            typedDef('chart','Chart',S.chartService,'spec',[{key:'kind',label:'Chart kind: line, bar, pie, or scatter'},{key:'series',label:'Series JSON array',multiline:true}],v=>{const kind=required(v,'kind');if(!['line','bar','pie','scatter'].includes(kind))throw new Error('Chart kind must be line, bar, pie, or scatter');const series=jsonArray<{label:string;values:number[]}>(required(v,'series'));if(series.some(s=>!s||typeof s.label!=='string'||!Array.isArray(s.values)||s.values.some(n=>typeof n!=='number'||!Number.isFinite(n))))throw new Error('Each series needs a label and numeric values array');return[kind,series];}),
+            typedDef('graphviz','GraphViz',S.graphVizService,'layout',[{key:'nodes',label:'Nodes (comma-separated)'},{key:'edges',label:'Edge pairs JSON array',multiline:true},{key:'mode',label:'Layout mode'}],v=>{const edges=jsonArray<[string,string]>(required(v,'edges'));if(edges.some(e=>!Array.isArray(e)||e.length!==2||e.some(n=>typeof n!=='string')))throw new Error('Each edge must be a two-item string array');const mode=required(v,'mode');if(mode!=='layered'&&mode!=='force')throw new Error('Mode must be layered or force');return[csv(required(v,'nodes')),edges,mode];}),
+            typedDef('malmo','Malmo',S.malmoService,'act',[{key:'missionId',label:'Mission ID'},{key:'agent',label:'Agent'},{key:'move',label:'Move'}],v=>[required(v,'missionId'),required(v,'agent'),required(v,'move')]),
             def('gym', 'Gym', S.gymService, 'step', 'ab', A(two)),
         ],
     },
