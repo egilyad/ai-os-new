@@ -19,8 +19,12 @@ npm install
 Create a random bearer token (at least 32 characters) and keep it in a local environment variable. Do not commit it:
 
 ```powershell
-$env:DEVICE_SIDECAR_TOKEN = [Convert]::ToBase64String((1..48 | ForEach-Object { Get-Random -Maximum 256 }))
-$env:DEVICE_SIDECAR_ALLOWED_ORIGINS = "http://localhost:5173"
+$bytes = New-Object byte[] 48
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+$env:DEVICE_SIDECAR_TOKEN = [Convert]::ToBase64String($bytes)
+$rng.Dispose()
+$env:DEVICE_SIDECAR_ALLOWED_ORIGINS = "http://localhost:5173,https://egilyad.github.io"
 npm start
 ```
 
