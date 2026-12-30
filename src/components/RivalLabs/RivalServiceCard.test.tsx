@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import RivalServiceCard from './RivalServiceCard';
+import { RivalInputValidationError } from './rivalLabsConfig';
 
 vi.mock('../../i18n/useTranslation', () => ({
     useTranslation: () => ({ t: (key: string) => key }),
@@ -49,6 +50,19 @@ describe('RivalServiceCard confirmation preview', () => {
         fireEvent.change(input, { target: { value: 'target-2' } });
         expect(screen.queryByRole('button', { name: 'Confirm action' })).toBeNull();
         expect(run).not.toHaveBeenCalled();
+    });
+
+
+    it('renders typed input validation errors instead of a generic failure', async () => {
+        const def = {
+            key: 'typed', title: 'Typed action', svc: {}, method: 'run', args: 'none' as const,
+            map: () => [], fields: [{ key: 'payload', label: 'Payload' }],
+            mapFields: () => { throw new RivalInputValidationError('Scenario needs a non-empty modules array'); },
+        };
+        render(<RivalServiceCard def={def} />);
+        fireEvent.click(screen.getByRole('button', { name: 'rivalLabs.run' }));
+        expect(await screen.findByText('Scenario needs a non-empty modules array')).toBeDefined();
+        expect(screen.queryByText('rivalLabs.error.generic')).toBeNull();
     });
 
     it('cancels a pending action without executing it', async () => {
