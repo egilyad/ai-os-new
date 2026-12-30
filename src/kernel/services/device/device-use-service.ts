@@ -89,8 +89,7 @@ export class DeviceUseService {
     }
 
     private approvalPayload(input: DeviceUseInput): Omit<DeviceUseInput, 'approvedRequestId'> {
-        const { approvedRequestId: _ignored, ...payload } = input;
-        return Object.fromEntries(Object.entries(payload).filter(([, value]) => value !== undefined)) as Omit<DeviceUseInput, 'approvedRequestId'>;
+        return Object.fromEntries(Object.entries(input).filter(([key, value]) => key !== 'approvedRequestId' && value !== undefined)) as Omit<DeviceUseInput, 'approvedRequestId'>;
     }
 
     private validate(input: DeviceUseInput): void {
