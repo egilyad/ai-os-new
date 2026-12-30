@@ -16,7 +16,12 @@ function makeContainer(withRunner = true) {
 describe('phase120-agent-device', () => {
     it('registers the local device service and governed tool', () => {
         const { container, added, factories } = makeContainer();
-        registerPhase120({ register: (name, factory) => container.registerFactory(name, factory as never) }, {} as never);
+        const helpers = {
+            register: (name: string, factory: (c: never) => unknown) => container.registerFactory(name, factory),
+            get: <T,>(name: string) => container.get(name) as T,
+            asDeps: <T,>(value: unknown) => value as T,
+        };
+        registerPhase120(helpers, {} as never);
         expect(factories.has('deviceUseService')).toBe(true);
         container.get('deviceUseService');
         const tool = added.find(item => item.name === 'device.use');
