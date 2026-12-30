@@ -10,12 +10,8 @@ import * as S from '../../kernel/instances/services-extras';
 
 export type CardArgs = 'none' | 'a' | 'ab';
 
-export class RivalInputValidationError extends Error {
-    constructor(message: string) {
-        super(message);
-        this.name = 'RivalInputValidationError';
-    }
-}
+import { RivalInputValidationError } from './rivalInputValidationError';
+export { RivalInputValidationError } from './rivalInputValidationError';
 
 export interface RivalInputField {
     key: string;
