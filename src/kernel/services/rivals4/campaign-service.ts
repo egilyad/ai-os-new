@@ -56,6 +56,17 @@ export class CampaignService implements ICampaignService {
         await this.dal.kv.set(`campaigns/${campaignId}`, doc);
     }
 
+    async preview(campaignId: string): Promise<{ id: string; name: string; message: string; audienceCount: number; recipientLimit: number }> {
+        const doc = await this.require(campaignId);
+        return {
+            id: doc.id,
+            name: doc.name,
+            message: doc.message,
+            audienceCount: doc.audience.length,
+            recipientLimit: Math.min(doc.audience.length, 1000),
+        };
+    }
+
     async broadcast(campaignId: string): Promise<{ delivered: number }> {
         const doc = await this.require(campaignId);
         let delivered = 0;
