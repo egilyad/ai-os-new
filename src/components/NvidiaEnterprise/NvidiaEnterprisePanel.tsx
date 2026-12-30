@@ -518,7 +518,7 @@ export default function NvidiaEnterprisePanel() {
                     }}
                 >
                     <h3 style={{ margin: '0 0 16px', fontSize: '0.95rem' }}>
-                        SLA History (7 days)
+                        SLA History (measured provider telemetry)
                     </h3>
                     {slaRecords.length > 0 ? (
                         <SLATable records={slaRecords} />
