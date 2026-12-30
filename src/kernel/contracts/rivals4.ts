@@ -49,6 +49,7 @@ export interface IKoreService extends ILifecycle {
 export interface ICampaignService extends ILifecycle {
     createCampaign(name: string, message: string, audience?: string[]): Promise<string>;
     addAudience(campaignId: string, userId: string): Promise<void>;
+    preview(campaignId: string): Promise<{ id: string; name: string; message: string; audienceCount: number; recipientLimit: number }>;
     broadcast(campaignId: string): Promise<{ delivered: number }>;
     stats(campaignId: string): Promise<Record<string, number>>;
 }
