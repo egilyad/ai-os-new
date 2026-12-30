@@ -40,6 +40,13 @@ describe('InterpreterService live handoff', () => {
         expect(calls).toEqual([['python', 'print(1)']]);
         expect(out).toContain('ticket-7');
     });
+    it('does not mark a queued handoff as completed', async () => {
+        const events: unknown[] = [];
+        const svc = new InterpreterService({ emit: (_event: string, payload: unknown) => events.push(payload) } as never,
+            undefined, fakeCodeExec({ result: async () => 'queued — no external executor attached' }));
+        expect(await svc.exec('print(1)', 'python')).toContain('queued');
+        expect(events).toEqual([expect.objectContaining({ ok: false })]);
+    });
     it('reports result lookup exceptions as failed, not queued success', async () => {
         const events: unknown[] = [];
         const svc = new InterpreterService({ emit: (_event: string, payload: unknown) => events.push(payload) } as never,
