@@ -246,3 +246,21 @@ The combined commit-status endpoint returned no legacy status entries during thi
 - [ ] Update this document with completed evidence and any deviations.
 
 **Handoff status:** audit inventory and implementation plan prepared. The remaining per-card runtime/DI/behavior checks are explicit acceptance work in Phase 2 and Phase 5; do not describe the 155-card catalog as runtime-certified before those gates pass. No application source code was changed as part of this audit handoff.
+
+
+## 12. Implementation progress — final correctness batch
+
+The implementation is being stacked on the current PR #69 head, not on the earlier audit snapshot.
+
+Additional work on branch `fix/pr69-rivallabs-final-batch`:
+- Interpreter success events now require an explicit CodeExec `done:` result. Queued handoffs, rejected executor results, unavailable CodeExec and exceptions remain non-success.
+- Mini-SWE no longer reports `passed: true` merely because Codex says a diff was applied; no test runner is wired into this adapter.
+- RAG's SUFFICIENT matcher and MetaKB's Unicode tokenization regexes were corrected to use the intended regular-expression escapes.
+- Campaign now exposes a read-only preview containing campaign ID/name/message, audience size and the maximum recipient cap before the existing confirmation gate can broadcast.
+- Existing 24 typed-card mappings were strengthened with structured validation for Make modules, Temporal steps, Sensor input, Manus verification requests and A2A parts. Optional FlowAPI/Dotprompt/Zapier inputs and GraphViz default mode are preserved.
+- Added focused tests for interpreter queued/rejected outcomes, Mini-SWE applied-but-unverified diffs, campaign preview, Unicode MetaKB matching, optional/structured card inputs, and confirmation/cancellation UI.
+- Added a full-runtime DI test that resolves the configured method property for all 155 card proxies without invoking methods. This is a test gate, not a claimed passing result.
+
+**Validation caveat:** GitHub has not yet produced a full CI run for this new branch. No local test run is claimed. Do not merge until the latest PR has fresh successful CI, including the full runtime/DI test and the full unit-test matrix.
+
+The earlier stacked PR #70 was based on a superseded PR #69 head and diverged after PR #69 advanced. Its changes are being ported onto this current-base branch to avoid conflict-prone merging; do not merge PR #70.
