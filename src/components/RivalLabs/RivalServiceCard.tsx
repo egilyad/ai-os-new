@@ -32,9 +32,18 @@ export default function RivalServiceCard({ def }: { def: RivalServiceDef }) {
     const [busy, setBusy] = useState(false);
     const [result, setResult] = useState<string | null>(null);
     const [failed, setFailed] = useState(false);
+    const [armed, setArmed] = useState(false);
     const [validationError, setValidationError] = useState<string | null>(null);
 
     const run = async () => {
+        if (def.requiresConfirmation && !armed) {
+            setArmed(true);
+            setFailed(false);
+            setValidationError(null);
+            setResult(null);
+            return;
+        }
+        setArmed(false);
         setBusy(true);
         setFailed(false);
         setValidationError(null);
@@ -75,7 +84,7 @@ export default function RivalServiceCard({ def }: { def: RivalServiceDef }) {
                                     aria-label={field.label}
                                     placeholder={field.placeholder ?? field.label}
                                     value={values[field.key] ?? ''}
-                                    onChange={(e) => setValues((prev) => ({ ...prev, [field.key]: e.target.value }))}
+                                    onChange={(e) => { setArmed(false); setValues((prev) => ({ ...prev, [field.key]: e.target.value })); }}
                                     rows={3}
                                     style={{ ...fieldStyle, resize: 'vertical' }}
                                 />
@@ -95,16 +104,21 @@ export default function RivalServiceCard({ def }: { def: RivalServiceDef }) {
                 <>
                     {def.args !== 'none' && (
                         <input aria-label={t('rivalLabs.inputA')} placeholder={t('rivalLabs.inputA')} value={a}
-                            onChange={(e) => setA(e.target.value)} style={fieldStyle} />
+                            onChange={(e) => { setArmed(false); setA(e.target.value); }} style={fieldStyle} />
                     )}
                     {def.args === 'ab' && (
                         <input aria-label={t('rivalLabs.inputB')} placeholder={t('rivalLabs.inputB')} value={b}
-                            onChange={(e) => setB(e.target.value)} style={fieldStyle} />
+                            onChange={(e) => { setArmed(false); setB(e.target.value); }} style={fieldStyle} />
                     )}
                 </>
             )}
+            {armed && (
+                <p role="alert" style={{ color: 'var(--warning)', fontSize: '0.78rem' }}>
+                    Review the inputs above. Press Confirm action to perform this tool or external operation.
+                </p>
+            )}
             <Button variant="secondary" size="sm" disabled={busy} onClick={() => void run()}>
-                {busy ? t('rivalLabs.running') : t('rivalLabs.run')}
+                {busy ? t('rivalLabs.running') : armed ? 'Confirm action' : t('rivalLabs.run')}
             </Button>
             {validationError && <p role="alert" style={{ color: 'var(--warning)', fontSize: '0.78rem' }}>{validationError}</p>}
             {failed && <p role="alert" style={{ color: 'var(--error)' }}>{t('rivalLabs.error.generic')}</p>}
