@@ -63,6 +63,11 @@ const jsonArray = <T = unknown>(raw: string): T[] => {
     if (!Array.isArray(value)) throw new Error('Expected a JSON array');
     return value as T[];
 };
+const jsonStringMap = (raw: string): Record<string, string> => {
+    const value = jsonObject(raw);
+    if (Object.values(value).some(item => typeof item !== 'string')) throw new Error('Expected all JSON object values to be strings');
+    return value as Record<string, string>;
+};
 const required = (values: Record<string, string>, key: string): string => {
     const value = (values[key] ?? '').trim();
     if (!value) throw new Error(`Required field: ${key}`);
@@ -146,7 +151,7 @@ export const RIVAL_PHASES: RivalPhaseDef[] = [
         services: [
             def('appbuilder', 'AppBuilder', S.appBuilderService, 'scaffold', 'a', A(one)),
             def('ide', 'IDE', S.ideService, 'askCodebase', 'a', A(one)),
-            typedDef('prompthub','PromptHub',S.promptHubService,'render',[{key:'name',label:'Published prompt name'},{key:'vars',label:'Variables JSON object',multiline:true},{key:'version',label:'Version (optional)'}],v=>[required(v,'name'),v.vars?.trim()?jsonObject(v.vars):undefined,optionalNumber(v,'version')]),
+            typedDef('prompthub','PromptHub',S.promptHubService,'render',[{key:'name',label:'Published prompt name'},{key:'vars',label:'Variables JSON object',multiline:true},{key:'version',label:'Version (optional)'}],v=>[required(v,'name'),v.vars?.trim()?jsonStringMap(v.vars):undefined,optionalNumber(v,'version')]),
             def('ontology', 'Ontology', S.ontologyService, 'runAction', 'ab', A(two)),
             def('acl', 'ACL', S.aclService, 'searchScoped', 'ab', A(two)),
             def('workqueue', 'WorkQueue', S.workQueueService, 'claim', 'a', A(one)),
@@ -207,7 +212,7 @@ export const RIVAL_PHASES: RivalPhaseDef[] = [
         services: [
             typedDef('a2a','A2A-Spec',S.a2aSpecService,'submitTask',[{key:'agentId',label:'Agent ID'},{key:'parts',label:'A2A parts JSON array',multiline:true}],v=>[required(v,'agentId'),jsonArray(required(v,'parts'))]),
             def('cachereg', 'CacheRegistry', S.cacheRegistryService, 'create', 'ab', A(two)),
-            typedDef('dotprompt','Dotprompt',S.dotpromptService,'render',[{key:'name',label:'Defined prompt name'},{key:'vars',label:'Variables JSON object',multiline:true}],v=>[required(v,'name'),jsonObject(required(v,'vars'))]),
+            typedDef('dotprompt','Dotprompt',S.dotpromptService,'render',[{key:'name',label:'Defined prompt name'},{key:'vars',label:'Variables JSON object',multiline:true}],v=>[required(v,'name'),jsonStringMap(required(v,'vars'))]),
             def('notebook', 'Notebook', S.notebookService, 'askNotebook', 'ab', A(two)),
             def('livebridge', 'LiveBridge', S.liveBridgeService, 'bargeIn', 'ab', A(two)),
             def('assist', 'Assist', S.assistService, 'smartReplies', 'a', A(one)),
@@ -224,9 +229,9 @@ export const RIVAL_PHASES: RivalPhaseDef[] = [
             def('mesa', 'Mesa', S.mesaService, 'step', 'ab', A((a, b) => [a, b ? Number(b) || 10 : 10])),
             def('bonsai', 'Bonsai', S.bonsaiService, 'train', 'ab', A((a, b) => [a, b ? Number(b) || 100 : 100])),
             def('chainlit', 'Chainlit', S.chainlitService, 'startRun', 'a', A(one)),
-            typedDef('gradio','Gradio',S.gradioService,'predict',[{key:'interfaceId',label:'Interface ID'},{key:'values',label:'Values JSON object',multiline:true}],v=>[required(v,'interfaceId'),jsonObject(required(v,'values'))]),
-            def('chart', 'Chart', S.chartService, 'spec', 'ab', A(two)),
-            typedDef('graphviz','GraphViz',S.graphVizService,'layout',[{key:'nodes',label:'Nodes (comma-separated)'},{key:'edges',label:'Edge pairs JSON array',multiline:true},{key:'mode',label:'Layout mode'}],v=>{const edges=jsonArray<[string,string]>(required(v,'edges'));if(edges.some(e=>!Array.isArray(e)||e.length!==2))throw new Error('Each edge must be a two-item array');return[csv(required(v,'nodes')),edges,required(v,'mode')];}),
+            typedDef('gradio','Gradio',S.gradioService,'predict',[{key:'interfaceId',label:'Interface ID'},{key:'values',label:'Values JSON object',multiline:true}],v=>[required(v,'interfaceId'),jsonStringMap(required(v,'values'))]),
+            typedDef('chart','Chart',S.chartService,'spec',[{key:'kind',label:'Chart kind: line, bar, pie, or scatter'},{key:'series',label:'Series JSON array',multiline:true}],v=>{const kind=required(v,'kind');if(!['line','bar','pie','scatter'].includes(kind))throw new Error('Chart kind must be line, bar, pie, or scatter');const series=jsonArray<{label:string;values:number[]}>(required(v,'series'));if(series.some(s=>!s||typeof s.label!=='string'||!Array.isArray(s.values)||s.values.some(n=>typeof n!=='number'||!Number.isFinite(n))))throw new Error('Each series needs a label and numeric values array');return[kind,series];}),
+            typedDef('graphviz','GraphViz',S.graphVizService,'layout',[{key:'nodes',label:'Nodes (comma-separated)'},{key:'edges',label:'Edge pairs JSON array',multiline:true},{key:'mode',label:'Layout mode'}],v=>{const edges=jsonArray<[string,string]>(required(v,'edges'));if(edges.some(e=>!Array.isArray(e)||e.length!==2||e.some(n=>typeof n!=='string')))throw new Error('Each edge must be a two-item string array');const mode=required(v,'mode');if(mode!=='layered'&&mode!=='force')throw new Error('Mode must be layered or force');return[csv(required(v,'nodes')),edges,mode];}),
             typedDef('malmo','Malmo',S.malmoService,'act',[{key:'missionId',label:'Mission ID'},{key:'agent',label:'Agent'},{key:'move',label:'Move'}],v=>[required(v,'missionId'),required(v,'agent'),required(v,'move')]),
             def('gym', 'Gym', S.gymService, 'step', 'ab', A(two)),
         ],
