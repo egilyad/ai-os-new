@@ -14,6 +14,24 @@ describe('code-runner policy', () => {
         assert.equal(checkCommandPolicy('npm', ['test']), null);
     });
 
+    it('matches blocklist entries against executable names, not argument substrings', () => {
+        assert.match(checkCommandPolicy('vim', ['file.txt']) ?? '', /blocked by policy/);
+        assert.equal(checkCommandPolicy('node', ['-e', 'const editor = "vim";']), null);
+        assert.equal(checkCommandPolicy('node', ['-e', 'console.log("tail -f")']), null);
+    });
+
+    it('matches deployment blocklist entries as exact command names', () => {
+        const previous = process.env.CODE_RUNNER_BLOCKLIST;
+        process.env.CODE_RUNNER_BLOCKLIST = 'custom-runner, editor ';
+        try {
+            assert.match(checkCommandPolicy('custom-runner', []) ?? '', /blocked by policy/);
+            assert.equal(checkCommandPolicy('node', ['-e', 'custom-runner']), null);
+        } finally {
+            if (previous === undefined) delete process.env.CODE_RUNNER_BLOCKLIST;
+            else process.env.CODE_RUNNER_BLOCKLIST = previous;
+        }
+    });
+
     it('honours CODE_RUNNER_ALLOW_REGEX when configured', () => {
         process.env.CODE_RUNNER_ALLOW_REGEX = '^node ';
         assert.equal(checkCommandPolicy('node', ['-e', '1']), null);
