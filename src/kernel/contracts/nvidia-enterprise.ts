@@ -20,7 +20,7 @@ export interface SLARecord {
 export interface RegionStatus {
     region: string;
     name: string;
-    available: boolean;
+    available: boolean | null;
     latency?: number;
     models: string[];
 }
@@ -29,7 +29,7 @@ export interface EnterpriseFeature {
     id: string;
     name: string;
     description: string;
-    enabled: boolean;
+    enabled: boolean | null;
     category: 'security' | 'compliance' | 'performance' | 'management' | 'unknown';
 }
 
@@ -57,7 +57,6 @@ export interface INvidiaEnterpriseService {
     getSLAHistory(): SLARecord[];
     getRegions(): RegionStatus[];
     getFeatures(): EnterpriseFeature[];
-    toggleFeature(id: string, enabled: boolean): void;
     getEstimatedCosts(): { model: string; costPer1k: number; usage: number; total: number }[];
     getConnectionStatus(): NgcConnectionStatus;
     connectNgc(apiKey: string, org?: string): Promise<NgcConnectionStatus>;
