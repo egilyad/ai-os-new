@@ -74,7 +74,7 @@
     "check:dev-hub-records": "node scripts/check-dev-hub-records.mjs",
     "test:e2e:dev-hub-mobile": "playwright test --config=e2e/dev-hub-mobile.config.ts",
     "test:device-sidecar": "node --test device-sidecar/policy.test.mjs",
-    "test:rivallabs": "vitest run src/components/RivalLabs/rivalLabsConfig.test.ts src/kernel/services/rivals2/rag-service.test.ts src/kernel/services/rivals4/campaign-service.test.ts src/kernel/services/rivals6/rivallabs-truthful-status.test.ts src/kernel/services/rivals20/live-backends.test.ts src/kernel/service-registration/phase52-chain.test.ts --pool=forks --no-coverage"
+    "test:rivallabs": "vitest run src/components/RivalLabs/RivalServiceCard.test.tsx src/kernel/service-registration/rivallabs-runtime-resolution.test.ts src/components/RivalLabs/rivalLabsConfig.test.ts src/kernel/services/rivals2/rag-service.test.ts src/kernel/services/rivals4/campaign-service.test.ts src/kernel/services/rivals6/rivallabs-truthful-status.test.ts src/kernel/services/rivals20/live-backends.test.ts src/kernel/service-registration/phase52-chain.test.ts --pool=forks --no-coverage"
   },
   "lint-staged": {
     "*.{ts,tsx}": [
