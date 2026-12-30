@@ -21,17 +21,14 @@ export interface NvidiaEnterpriseDeps {
 
 export class NvidiaEnterpriseService implements INvidiaEnterpriseService {
     private config: NvidiaEnterpriseConfig;
-    private features: EnterpriseFeature[] = [];
     private connectionStatus: NgcConnectionStatus = { connected: false };
     private cachedNgcOrg: {
         compliance?: ComplianceStatus[];
         features?: EnterpriseFeature[];
         regions?: RegionStatus[];
     } = {};
-    private deps: NvidiaEnterpriseDeps;
-
-    constructor(deps?: NvidiaEnterpriseDeps) {
-        this.deps = deps ?? {};
+    constructor(_deps?: NvidiaEnterpriseDeps) {
+        void _deps;
         const raw = BucketStorageAdapter.UI.getSync<NvidiaEnterpriseConfig>(STORAGE_KEY);
         this.config = raw ?? {
             defaultRegion: '',
@@ -122,8 +119,13 @@ export class NvidiaEnterpriseService implements INvidiaEnterpriseService {
                         id: `ngc-${e.name ?? i}`,
                         name: String(e.name ?? `Entitlement ${i}`),
                         description: String(e.description ?? 'NGC enterprise entitlement'),
-                        enabled: e.status === 'active' || e.status === 'enabled',
-                        category: 'security' as const,
+                        enabled:
+                            e.status === 'active' || e.status === 'enabled'
+                                ? true
+                                : e.status === 'inactive' || e.status === 'disabled'
+                                  ? false
+                                  : null,
+                        category: 'unknown' as const,
                     }),
                 );
             }
@@ -136,7 +138,12 @@ export class NvidiaEnterpriseService implements INvidiaEnterpriseService {
                     (r: Record<string, unknown>, i: number) => ({
                         region: String(r.name ?? r.id ?? `region-${i}`),
                         name: String(r.displayName ?? r.name ?? `Region ${i}`),
-                        available: r.status === 'active' || r.status === 'available',
+                        available:
+                            r.status === 'active' || r.status === 'available'
+                                ? true
+                                : r.status === 'inactive' || r.status === 'unavailable'
+                                  ? false
+                                  : null,
                         ...(typeof r.latencyMs === 'number' ? { latency: r.latencyMs } : {}),
                         models: Array.isArray(r.models) ? r.models.map(String) : [],
                     }),
@@ -154,30 +161,8 @@ export class NvidiaEnterpriseService implements INvidiaEnterpriseService {
     }
 
     getSLAHistory(): SLARecord[] {
-        const tracker = this.deps.providerTracker;
-        const nvidiaMetrics = tracker?.getMetrics('nvidia', '');
-        if (nvidiaMetrics && nvidiaMetrics.totalRequests > 0) {
-            const today = new Date().toISOString().slice(0, 10);
-            return [
-                {
-                    period: today,
-                    uptime:
-                        nvidiaMetrics.errors > 0
-                            ? 100 - (nvidiaMetrics.errors / nvidiaMetrics.totalRequests) * 100
-                            : 99.99,
-                    p50Latency: nvidiaMetrics.avgLatency,
-                    p95Latency: nvidiaMetrics.avgLatency * 2,
-                    p99Latency: nvidiaMetrics.avgLatency * 3,
-                    totalRequests: nvidiaMetrics.totalRequests,
-                    errorRate:
-                        nvidiaMetrics.totalRequests > 0
-                            ? (nvidiaMetrics.errors / nvidiaMetrics.totalRequests) * 100
-                            : 0,
-                },
-            ];
-        }
-        // No provider telemetry means there is no measured SLA history.
-        // Never fabricate uptime, latency, request volume, or error rates.
+        // ProviderTracker exposes aggregate request counts and mean latency only.
+        // Those values cannot substantiate uptime or p50/p95/p99 SLA measurements.
         return [];
     }
 
@@ -193,14 +178,6 @@ export class NvidiaEnterpriseService implements INvidiaEnterpriseService {
             return this.cachedNgcOrg.features.map((f) => ({ ...f }));
         }
         return [];
-    }
-
-    toggleFeature(id: string, enabled: boolean): void {
-        const f = this.features.find((x) => x.id === id);
-        if (f) {
-            f.enabled = enabled;
-            BucketStorageAdapter.UI.setSync(STORAGE_KEY, { ...this.config });
-        }
     }
 
     getEstimatedCosts(): { model: string; costPer1k: number; usage: number; total: number }[] {
