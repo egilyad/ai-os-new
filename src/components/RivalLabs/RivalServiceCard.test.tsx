@@ -100,6 +100,15 @@ describe('RivalServiceCard confirmation preview', () => {
         expect(screen.queryByText('rivalLabs.error.generic')).toBeNull();
     });
 
+    it('shows a setup precondition before the action controls', () => {
+        const def = {
+            key: 'setup', title: 'Stateful action', svc: {}, method: 'run', args: 'none' as const,
+            map: () => [], precondition: 'Create the resource before running this action.',
+        };
+        render(<RivalServiceCard def={def} />);
+        expect(screen.getByText('Before running: Create the resource before running this action.')).toBeDefined();
+    });
+
     it('cancels a pending action without executing it', async () => {
         const run = vi.fn().mockResolvedValue('sent');
         const def = {
