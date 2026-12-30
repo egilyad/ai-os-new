@@ -27,6 +27,8 @@ export interface RivalServiceDef {
     run?: (a: string, b: string) => Promise<unknown>;
     fields?: RivalInputField[];
     mapFields?: (values: Record<string, string>) => unknown[];
+    requiresApproval?: boolean;
+    preview?: (a: string, b: string, values: Record<string, string>) => Promise<unknown>;
 }
 
 export interface RivalPhaseDef {
@@ -371,3 +373,26 @@ export const RIVAL_PHASES: RivalPhaseDef[] = [
         ],
     },
 ];
+
+
+const APPROVAL_REQUIRED_KEYS = new Set([
+    'integrations', 'bedrock', 'agentforce', 'campaign', 'employee', 'assistant', 'gum',
+    'computer5', 'computer', 'codeexec', 'n8n', 'make', 'zapier', 'temporal', 'sensor',
+    'voice', 'reflexion', 'manus', 'a2a', 'livebridge', 'mcpdeep', 'dynwf', 'gpe',
+]);
+
+for (const phase of RIVAL_PHASES) {
+    for (const card of phase.services) {
+        if (APPROVAL_REQUIRED_KEYS.has(card.key)) card.requiresApproval = true;
+    }
+}
+
+const campaignCard = RIVAL_PHASES.flatMap(phase => phase.services).find(card => card.key === 'campaign');
+if (campaignCard) {
+    campaignCard.preview = async (campaignId) => {
+        const campaign = S.campaignService as unknown as {
+            preview(id: string): Promise<{ id: string; name: string; message: string; audienceCount: number; recipientLimit: number }>;
+        };
+        return campaign.preview(campaignId);
+    };
+}
