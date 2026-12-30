@@ -27,6 +27,30 @@ describe('RivalServiceCard confirmation preview', () => {
         await waitFor(() => expect(run).toHaveBeenCalledWith('campaign-1'));
     });
 
+
+    it('locks inputs while preview is loading and invalidates approval after edits', async () => {
+        const run = vi.fn().mockResolvedValue('sent');
+        let resolvePreview!: (value: unknown) => void;
+        const preview = vi.fn(() => new Promise<unknown>(resolve => { resolvePreview = resolve; }));
+        const def = {
+            key: 'external', title: 'External action', svc: {}, method: 'send', args: 'a' as const,
+            map: (a: string) => [a], requiresConfirmation: true, preview,
+            run: async (a: string) => run(a),
+        };
+        render(<RivalServiceCard def={def} />);
+        const input = screen.getByPlaceholderText('rivalLabs.inputA') as HTMLInputElement;
+        fireEvent.change(input, { target: { value: 'target-1' } });
+        fireEvent.click(screen.getByRole('button', { name: 'rivalLabs.run' }));
+        await waitFor(() => expect(preview).toHaveBeenCalled());
+        expect(input.disabled).toBe(true);
+        resolvePreview({ target: 'target-1' });
+        expect(await screen.findByText(/target-1/)).toBeDefined();
+        expect(input.disabled).toBe(false);
+        fireEvent.change(input, { target: { value: 'target-2' } });
+        expect(screen.queryByRole('button', { name: 'Confirm action' })).toBeNull();
+        expect(run).not.toHaveBeenCalled();
+    });
+
     it('cancels a pending action without executing it', async () => {
         const run = vi.fn().mockResolvedValue('sent');
         const def = {
