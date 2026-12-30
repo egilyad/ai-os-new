@@ -68,13 +68,15 @@ export default function RivalServiceCard({ def }: { def: RivalServiceDef }) {
         setValidationError(null);
         setResult(null);
         try {
+            // Validate and map structured inputs before resolving a lazy service.
+            // This keeps user-input errors visible even when the runtime is unavailable.
+            const args = def.mapFields ? def.mapFields(values) : def.map(a, b);
             if (def.run) {
                 setResult(stringify(await def.run(a, b)));
             } else {
                 const target = def.svc as unknown as Record<string, (...args: never[]) => Promise<unknown>>;
                 const fn = target[def.method];
                 if (!fn) throw new Error(`Unknown RivalLabs method: ${def.method}`);
-                const args = def.mapFields ? def.mapFields(values) : def.map(a, b);
                 setResult(stringify(await fn(...(args as never[]))));
             }
         } catch (e) {
