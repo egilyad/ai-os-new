@@ -272,3 +272,17 @@ The earlier stacked PR #70 was based on a superseded PR #69 head and diverged af
 - The all-card runtime DI probe was moved to `src/kernel/service-registration/rivallabs-runtime-resolution.test.ts`, which is an integration test location and keeps the heavy runtime boot out of the stable test subset.
 - The temporary stacked PRs #70 and #71 are closed/superseded. Their useful changes were fast-forwarded onto PR #69's branch; the active implementation is again consolidated in PR #69.
 - Current PR #69 head: `638258505cb6172ff0214a0be01aa6ec786d2e6e`. Fresh GitHub checks are running. No merge or deployment has occurred.
+
+
+## 13. Follow-up after green PR CI — approval and input-contract hardening
+
+Verified PR #69 head `99fb475526c4f425e44c515ffe916e3e1ab6c864`: all seven associated GitHub Actions workflows completed successfully; PR remained open, up to date with `main`, and mergeable. This is the green result for that exact head only.
+
+Subsequent implementation commits on the same PR branch:
+- `02f40f2`: disables editable card inputs while an approval preview is pending, preventing the preview/execute time-of-check/time-of-use race.
+- `2fc1420`: regression test verifies the input is locked during preview and that editing after preview invalidates the pending confirmation.
+- `809c9a1` and `56646a5`: introduces a typed `RivalInputValidationError` and displays schema-validation errors inline rather than misreporting them as runtime failures.
+- `8602015`: tests inline display of structured validation errors.
+- `7beb093`: asserts all 155 catalog cards expose a method name and an explicit argument mapper; cards using field schemas must also expose a field mapper.
+
+**Important:** these follow-up commits are newer than the verified green head. They require a fresh CI run. The 155-card mapper-presence test is not a claim that every signature or precondition is fully certified. Remaining Phase 2 work is per-card signature/precondition validation; Phase 3 still needs a complete capability classification. The semantic namespace migration (Phase 4) remains intentionally deferred until those contracts are stable.
