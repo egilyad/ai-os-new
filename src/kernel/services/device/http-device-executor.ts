@@ -5,6 +5,15 @@ const DEFAULT_URL = 'http://127.0.0.1:3210';
 const REQUEST_TIMEOUT_MS = 12_000;
 
 export class HttpDeviceExecutor implements IDeviceExecutor {
+    private readonly controllers = new Set<AbortController>();
+    private destroyed = false;
+
+    destroy(): void {
+        this.destroyed = true;
+        for (const controller of this.controllers) controller.abort();
+        this.controllers.clear();
+    }
+
     private config(): { url: string; token: string } {
         let url = DEFAULT_URL;
         let token = '';
@@ -25,8 +34,10 @@ export class HttpDeviceExecutor implements IDeviceExecutor {
     }
 
     private async request<T>(path: string, init: RequestInit = {}): Promise<T> {
+        if (this.destroyed) throw new Error('device.use: executor has been destroyed');
         const config = this.config();
         const controller = new AbortController();
+        this.controllers.add(controller);
         const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
         try {
             const response = await fetch(config.url + path, {
@@ -43,6 +54,7 @@ export class HttpDeviceExecutor implements IDeviceExecutor {
             return body as T;
         } finally {
             clearTimeout(timer);
+            this.controllers.delete(controller);
         }
     }
 
