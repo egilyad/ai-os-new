@@ -100,6 +100,15 @@ describe('RivalServiceCard confirmation preview', () => {
         expect(screen.queryByText('rivalLabs.error.generic')).toBeNull();
     });
 
+    it('shows a capability note for simulated and fallback behavior', () => {
+        const def = {
+            key: 'demo', title: 'Demo adapter', svc: {}, method: 'run', args: 'none' as const,
+            map: () => [], behaviorNote: 'This adapter stores local demo state only.',
+        };
+        render(<RivalServiceCard def={def} />);
+        expect(screen.getByText('Capability note: This adapter stores local demo state only.')).toBeDefined();
+    });
+
     it('shows a setup precondition before the action controls', () => {
         const def = {
             key: 'setup', title: 'Stateful action', svc: {}, method: 'run', args: 'none' as const,
