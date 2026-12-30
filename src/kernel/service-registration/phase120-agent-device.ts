@@ -4,6 +4,7 @@ import type { IContainer } from '../container';
 import type { IToolRunnerService } from '../contracts/parity';
 import { DeviceUseService } from '../services/device/device-use-service';
 import { HttpDeviceExecutor } from '../services/device/http-device-executor';
+import type { DeviceUseInput } from '../services/device/device-use-service';
 
 function str(value: unknown): string {
     return typeof value === 'string' ? value : '';
@@ -42,7 +43,7 @@ export const registerPhase120: Phase = ({ register }) => {
                     },
                     run: async args => {
                         const result = await service.run({
-                            action: str(args['action']) as never,
+                            action: str(args['action']) as DeviceUseInput['action'],
                             approvedRequestId: typeof args['approvedRequestId'] === 'number' ? args['approvedRequestId'] : undefined,
                             app: str(args['app']) || undefined,
                             deviceId: str(args['deviceId']) || undefined,
