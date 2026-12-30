@@ -41,6 +41,12 @@ describe('Rival Labs card contracts', () => {
         expect(() => byKey('graphviz').mapFields?.({ nodes:'a,b', edges:'[]', mode:'random' })).toThrow();
     });
 
+    it('marks external and tool-execution actions for an explicit confirmation click', () => {
+        for (const key of ['campaign','integrations','bedrock','assistant','gum','computer5','computer','reflexion','sensor','mcpdeep']) {
+            expect(byKey(key).requiresConfirmation, key).toBe(true);
+        }
+    });
+
     it('does not classify AppBuilder scaffold as a three-argument mismatch', () => {
         const card = byKey('appbuilder');
         expect(card.method).toBe('scaffold');
