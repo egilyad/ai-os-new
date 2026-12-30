@@ -53,13 +53,20 @@ const pairsRecord = (s: string): Record<string, number> => {
 const one = (a: string): unknown[] => [a];
 const two = (a: string, b: string): unknown[] => [a, b];
 const none = (): unknown[] => [];
+const parseJson = (raw: string): unknown => {
+    try {
+        return JSON.parse(raw) as unknown;
+    } catch {
+        throw new Error('Expected valid JSON input');
+    }
+};
 const jsonObject = (raw: string): Record<string, unknown> => {
-    const value: unknown = JSON.parse(raw);
+    const value = parseJson(raw);
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Expected a JSON object');
     return value as Record<string, unknown>;
 };
 const jsonArray = <T = unknown>(raw: string): T[] => {
-    const value: unknown = JSON.parse(raw);
+    const value = parseJson(raw);
     if (!Array.isArray(value)) throw new Error('Expected a JSON array');
     return value as T[];
 };
