@@ -24,9 +24,10 @@ export class PortkeyService implements IPortkeyService {
     async fallbacks(model: string){ return (await this.dal.kv.get<string[]>(`portkey-fb/${model}`)) ?? []; }
 }
 export class LiteLlmService implements ILiteLlmService {
-    constructor(private events?: IEventBus) {}
     async init(){} async destroy(){}
-    async proxy(model: string, prompt: string){ const res = `[LiteLLM ${model}] ${prompt.slice(0,100)}`; try{ this.events?.emit(EVENTS.LITELLM_PROXY, { model }); }catch{ /* best-effort */ } return res; }
+    async proxy(_model: string, _prompt: string): Promise<string> {
+        throw new Error('LiteLLM proxy is not configured: no upstream client or endpoint is available.');
+    }
 }
 export class LangfuseService implements ILangfuseService {
     constructor(
