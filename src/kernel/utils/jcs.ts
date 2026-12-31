@@ -43,6 +43,9 @@ function serialize(value: unknown, ancestors: Set<object>): string {
 
     try {
         if (Array.isArray(value)) {
+            if (Object.getPrototypeOf(value) !== Array.prototype) {
+                throw new TypeError('JCS arrays must use the standard array prototype');
+            }
             const ownKeys = Reflect.ownKeys(value);
             if (ownKeys.some((key) => typeof key === 'symbol'
                 || (key !== 'length' && !/^(0|[1-9][0-9]*)$/.test(key)))) {
@@ -53,7 +56,11 @@ function serialize(value: unknown, ancestors: Set<object>): string {
                 if (!Object.prototype.hasOwnProperty.call(value, index)) {
                     throw new TypeError('JCS arrays must not contain sparse elements');
                 }
-                items.push(serialize(value[index], ancestors));
+                const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
+                if (!descriptor || !descriptor.enumerable || !('value' in descriptor)) {
+                    throw new TypeError('JCS arrays must contain enumerable data elements only');
+                }
+                items.push(serialize(descriptor.value, ancestors));
             }
             return '[' + items.join(',') + ']';
         }
@@ -62,12 +69,13 @@ function serialize(value: unknown, ancestors: Set<object>): string {
         if (prototype !== Object.prototype && prototype !== null) {
             throw new TypeError('JCS objects must be plain objects');
         }
-        if (Object.getOwnPropertySymbols(value).length > 0) {
+        const ownKeys = Reflect.ownKeys(value);
+        if (ownKeys.some((key) => typeof key === 'symbol')) {
             throw new TypeError('JCS objects must not contain symbol keys');
         }
 
         const record = value as Record<string, unknown>;
-        const keys = Object.keys(record).sort();
+        const keys = (ownKeys as string[]).sort();
         const entries = keys.map((key) => {
             assertWellFormedUnicode(key);
             const descriptor = Object.getOwnPropertyDescriptor(record, key);
