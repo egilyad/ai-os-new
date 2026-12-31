@@ -156,3 +156,11 @@ This is a process-ownership and bootstrap test, **not production runtime attesta
 ### Next implementation boundary
 
 Before this becomes a production supervisor, add a separately allowlisted trusted adapter/shim executable, a constrained launch manifest (canonical path, signer/hash policy, version, environment, working directory and inherited handles), a dedicated authenticated duplex bootstrap channel, process-tree/lifecycle ownership, and negative tests for spoofed handshakes, executable substitution, early exit, PID reuse, replay, and Host Authority restart. Only after that should an OpenCode adapter be introduced. No v2 grant or executor route should be enabled until the full identity-to-approval-to-consumption chain is proven.
+
+
+### Verification checkpoint (2026-12-31)
+
+- GitHub Actions run `52941210486` executed the Windows Host Authority build and DPAPI/SQLite self-tests against commit `bd3bbd8de19b72e094f2a2ef0366eb4125184e2f`; both steps completed successfully. This run included the supervisor process bootstrap, process ownership, session registration, and stop/revocation tests.
+- The same run passed Browser Sidecar Unit Tests and Security Audit. Skill checks run `52941213901` passed.
+- Other jobs in that CI run were cancelled while the branch continued receiving commits.
+- The current branch head adds a final environment-hardening change that clears the inherited child environment before applying the explicit OS/.NET allowlist. No workflow run is currently associated with the latest head, so that final delta and the full CI matrix still require a fresh verification run.
