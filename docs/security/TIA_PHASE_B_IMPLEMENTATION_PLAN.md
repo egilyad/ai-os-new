@@ -63,6 +63,7 @@ Implement the trusted identity and grant-authority foundation for TIA v2. A gran
 
 - Added `TrustedIdentityResolver` in the Windows Host Authority. It accepts a Windows `SecurityIdentifier` obtained from an authenticated OS principal, derives opaque subject/tenant/device identifiers with domain-separated HMAC-SHA256, and binds actor/runtime/run/invocation/session values from a host session registration.
 - The resolver rejects malformed identifiers, non-positive session generations, expired registrations, and registrations longer than ten minutes. Its derivation key is cleared on disposal.
+- HostSecurityStore now creates a dedicated 256-bit DPAPI CurrentUser-protected identity derivation key (`identity-key-v2.dpapi`) with purpose-specific entropy, separate from the legacy v1 grant-signing key. The identity key survives restart independently; self-tests assert the keys differ and that the derived subject ID remains stable across Host Authority restart.
 - Added Windows Host Authority self-tests for stable derivation, per-user separation, registration expiry, malformed SID, unsafe runtime ID, and stale generation.
 - Added `HostSessionRegistry`, a process-local host-owned registration store keyed by the opaque subject ID and session ID. It rejects cross-principal lookup, stale generations, duplicate registration and revoked sessions; runtime/actor/run/invocation values are returned only from the host registration.
 - Added self-tests for session registration, per-principal isolation, generation mismatch, duplicate registration and revocation.
