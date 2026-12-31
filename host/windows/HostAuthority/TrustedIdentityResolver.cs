@@ -70,6 +70,15 @@ internal sealed class TrustedIdentityResolver : IDisposable
         return Resolve(sid, registration, now);
     }
 
+    internal string GetSubjectId(SecurityIdentifier authenticatedPrincipal)
+    {
+        ArgumentNullException.ThrowIfNull(authenticatedPrincipal);
+        var sid = authenticatedPrincipal.Value;
+        if (string.IsNullOrWhiteSpace(sid))
+            throw new InvalidDataException("Authenticated Windows principal has no SID.");
+        return DeriveId("subject", sid);
+    }
+
     private static void ValidateRegistration(HostSessionRegistration registration, DateTimeOffset now)
     {
         RequireSafeId(registration.AgentId, nameof(registration.AgentId));
