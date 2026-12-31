@@ -41,7 +41,7 @@ internal sealed class PipeHost
                 Console.Error.WriteLine("Rejected local IPC request: frame timeout");
             }
             catch (Exception exception) when (
-                exception is IOException or JsonException or InvalidDataException or ArgumentException or SqliteException or InvalidOperationException or CryptographicException)
+                exception is IOException or JsonException or InvalidDataException or ArgumentException or SqliteException or InvalidOperationException or CryptographicException or UnauthorizedAccessException or System.Security.SecurityException)
             {
                 // Malformed or disconnected clients never receive an approval.
                 Console.Error.WriteLine($"Rejected local IPC request: {exception.GetType().Name}");
