@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using Microsoft.Data.Sqlite;
+using System.Security.Principal;
 
 namespace SuperAgents.HostAuthority;
 
@@ -165,6 +166,28 @@ internal static class HostSecuritySelfTest
                     "S-1-5-21-100-200-300-1001",
                     registration with { RuntimeId = "renderer supplied runtime" }, now),
                 "Unsafe runtime identity must be rejected.");
+
+            var registry = new HostSessionRegistry(resolver);
+            var principal = new SecurityIdentifier("S-1-5-21-100-200-300-1001");
+            var differentPrincipal = new SecurityIdentifier("S-1-5-21-100-200-300-1002");
+            registry.Register(principal, registration, now);
+            var registered = registry.Resolve(principal, "session-1", 3, now);
+            Assert(registered.ActorId == "agent-1" && registered.RuntimeId == "runtime-1",
+                "Resolved actor and runtime identity must come from the host registration.");
+            Expect<InvalidDataException>(
+                () => registry.Resolve(differentPrincipal, "session-1", 3, now),
+                "A different authenticated principal must not resolve another user's session.");
+            Expect<InvalidDataException>(
+                () => registry.Resolve(principal, "session-1", 2, now),
+                "A stale session generation must not resolve.");
+            Expect<InvalidOperationException>(
+                () => registry.Register(principal, registration, now),
+                "A duplicate session registration must not overwrite the host registry.");
+            Assert(registry.Revoke(principal, "session-1"),
+                "The authenticated principal must be able to revoke its own session.");
+            Expect<InvalidDataException>(
+                () => registry.Resolve(principal, "session-1", 3, now),
+                "A revoked session must no longer resolve.");
         }
         finally
         {
