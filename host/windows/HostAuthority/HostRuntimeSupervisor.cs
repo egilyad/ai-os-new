@@ -184,8 +184,15 @@ internal sealed class HostRuntimeSupervisor : IAsyncDisposable, IDisposable
         int sessionGeneration,
         DateTimeOffset now)
     {
+        ArgumentNullException.ThrowIfNull(authenticatedPrincipal);
         if (!_sessions.TryGetValue(sessionId, out var owned))
             throw new InvalidDataException("Runtime process is not owned by this Host Authority instance.");
+
+        // Authenticate the caller before touching the owned process handle.
+        // A different local principal must not be able to trigger cleanup of
+        // another principal's runtime session.
+        if (!owned.Principal.Equals(authenticatedPrincipal))
+            throw new UnauthorizedAccessException("Runtime session belongs to a different Windows principal.");
 
         var runtimeExitedOrChanged = false;
         try
@@ -206,9 +213,6 @@ internal sealed class HostRuntimeSupervisor : IAsyncDisposable, IDisposable
                 exitedSession.Process.Dispose();
             throw new InvalidDataException("Runtime process exited or its image identity changed.");
         }
-
-        if (!owned.Principal.Equals(authenticatedPrincipal))
-            throw new UnauthorizedAccessException("Runtime session belongs to a different Windows principal.");
 
         return _registry.Resolve(authenticatedPrincipal, sessionId, sessionGeneration, now);
     }
