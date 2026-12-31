@@ -128,7 +128,7 @@ internal static class HostSecuritySelfTest
         var key = Enumerable.Range(0, 32).Select(value => (byte)value).ToArray();
         try
         {
-            var resolver = new TrustedIdentityResolver(key);
+            using var resolver = new TrustedIdentityResolver(key);
             var now = DateTimeOffset.FromUnixTimeMilliseconds(1_800_000_000_000);
             var registration = new HostSessionRegistration(
                 "agent-1", "runtime-1", "run-1", "invocation-1",
