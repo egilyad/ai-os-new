@@ -29,8 +29,13 @@ describe('RFC 8785 JCS canonicalization', () => {
         expect(() => canonicalizeJson(sparse)).toThrow();
         expect(() => canonicalizeJson(Number.NaN)).toThrow();
         expect(() => canonicalizeJson(Number.POSITIVE_INFINITY)).toThrow();
-        expect(() => canonicalizeJson(9007199254740992)).toThrow();
         expect(() => canonicalizeJson({ value: 1n })).toThrow();
+    });
+
+    it('serializes finite IEEE 754 numbers outside the safe-integer range per RFC 8785', () => {
+        expect(canonicalizeJson(9007199254740992)).toBe('9007199254740992');
+        expect(canonicalizeJson(295147905179352830000)).toBe('295147905179352830000');
+        expect(canonicalizeJson(1e21)).toBe('1e+21');
     });
 
     it('rejects cycles, accessors, hidden properties, and malformed Unicode', () => {
@@ -50,7 +55,7 @@ describe('RFC 8785 JCS canonicalization', () => {
         });
         expect(() => canonicalizeJson(hidden)).toThrow(/data properties/);
 
-        expect(() => canonicalizeJson('\ud800')).toThrow(/Unicode/);
+        expect(() => canonicalizeJson('\\ud800')).toThrow(/Unicode/);
     });
 
     it('rejects array accessors and non-enumerable array elements', () => {
