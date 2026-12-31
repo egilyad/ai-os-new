@@ -1,0 +1,64 @@
+# Trusted Execution Protocol v2 — Phase B implementation plan
+
+Status: approved for implementation; branch `feat/tia-phase-b-trusted-identity-grant-authority`.
+Base: Phase A merge commit `ac3c8d1c80faaff1efd5111606e6e8288710fae8`.
+
+## Objective
+
+Implement the trusted identity and grant-authority foundation for TIA v2. A grant must be issued only by a host-owned authority after it resolves the caller from trusted sources and validates the exact execution binding. Renderer-provided identity, approval flags, digests, or resolver labels are claims, never proof.
+
+## Verified starting point
+
+- Phase A provides RFC 8785 JCS + SHA-256 primitives and transport-neutral v2 contracts.
+- `host/windows/HostAuthority/` already contains a Windows-only native prototype with a current-user named pipe, DPAPI-protected HMAC key, native approval prompt, SQLite ledger, and a v1 browser.navigate envelope issuer.
+- The v1 prototype is not the TIA v2 authority: it has a different envelope schema and HMAC proof format, supports only browser.navigate, and the Python Sidecar verifier is not wired to mutation routes.
+- The architecture decision rejects signing keys in React/Vite, IndexedDB, the Sync Server, or the browser Sidecar. The Host Authority must remain a separate process.
+
+## Phase B scope
+
+### B1 — Trusted identity resolution
+
+- Define the host-authenticated principal and the provenance of every field in `TrustedCallerContext`.
+- Derive the local subject from the Windows security principal (SID), not a renderer-supplied user ID.
+- Define a stable local tenant boundary and host-owned device identity.
+- Resolve actor, runtime, run, invocation, and session identities through explicit host-validated registrations/bindings. Reject missing, stale, substituted, or renderer-only identity claims.
+- Preserve the distinction between the authenticated OS principal and the agent/runtime identity it is operating.
+
+### B2 — Grant authority
+
+- Implement the v2 grant signing representation exactly once, with domain separation and the Phase A JCS canonicalization rules.
+- Keep the signing key inside the separate Host Authority process and protect it with OS-backed storage.
+- Include the complete caller, capability, resource, operation, payload, audience, validity window, nonce, key ID, and protocol version in the signed binding.
+- Use Ed25519 for independently verifiable v2 grants when the selected host/runtime crypto API is verified; HMAC-SHA256 remains compatibility-only for the existing local v1 prototype.
+- Never reuse or silently reinterpret the v1 browser envelope as a v2 grant.
+
+### B3 — Durable grant lifecycle
+
+- Persist key metadata, grant issuance, expiry, revocation, and one-use state in host-owned durable storage.
+- Make approval consumption and grant issuance atomic or use a crash-safe state machine that cannot issue twice.
+- Fail closed on unavailable storage, key mismatch, identity mismatch, expiry, replay, stale session generation, and uncertain state.
+- Add shared signing/canonicalization vectors and negative/concurrency/restart tests.
+
+## Explicit non-goals for Phase B
+
+- Do not wire the v2 authority into Browser, MCP, Plugin, Computer Use, or Sidecar mutation routes yet.
+- Do not enable the legacy `/execute` endpoint.
+- Do not move signing material into the renderer, Sync Server, Sidecar, localStorage, Dexie, Vite variables, or repository files.
+- Do not create a second user-facing approval subsystem; preserve AGEMS and the existing native Host Authority confirmation boundary.
+- Do not add PostgreSQL, Redis, or a new remote backend.
+- Do not claim end-to-end execution enforcement until a later integration phase proves the complete path.
+
+## Required verification before Phase B completion
+
+- Caller identity fields are host-derived or host-validated; forged renderer fields are rejected.
+- Actor/runtime/session substitutions and stale generations are rejected.
+- Signature verification rejects altered grants, wrong audience, unknown key IDs, expired/not-yet-valid grants, and unsupported algorithms.
+- Concurrent issuance/consumption has one winner.
+- Key and grant state survive Host Authority restart; unavailable/corrupt state fails closed.
+- The v2 signer and verifier consume the same Phase A JCS golden vectors.
+- Existing v1 Host Authority and Browser Sidecar behavior remains unchanged.
+- Windows Host Authority build/self-tests and repository CI pass.
+
+## Current implementation checkpoint
+
+The existing Windows Host Authority is a useful host boundary and persistence baseline, but its current HMAC v1 issuer does not satisfy the v2 grant contract. Phase B must extend it additively and preserve the v1 path until a separately approved migration phase.
