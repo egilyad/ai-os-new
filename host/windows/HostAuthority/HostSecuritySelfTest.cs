@@ -23,6 +23,7 @@ internal static class HostSecuritySelfTest
         try
         {
             TestTrustedIdentityResolver();
+            TestHostRuntimeSupervisor();
             using (var first = HostSecurityStore.OpenAtDirectory(directory))
             {
                 originalKey = first.SigningKey.ToArray();
@@ -153,6 +154,43 @@ internal static class HostSecuritySelfTest
             {
                 // Do not mask the actual self-test failure.
             }
+        }
+    }
+
+    private static void TestHostRuntimeSupervisor()
+    {
+        var key = RandomNumberGenerator.GetBytes(32);
+        try
+        {
+            using var resolver = new TrustedIdentityResolver(key);
+            var registry = new HostSessionRegistry(resolver);
+            using var identity = WindowsIdentity.GetCurrent(TokenAccessLevels.Query);
+            var principal = identity.User
+                ?? throw new InvalidOperationException("Self-test process has no Windows SID.");
+
+            using var supervisor = new HostRuntimeSupervisor(registry);
+            var now = DateTimeOffset.UtcNow;
+            var session = supervisor.StartSelfTestRuntimeAsync(
+                principal, now, CancellationToken.None).GetAwaiter().GetResult();
+
+            var resolved = supervisor.Resolve(
+                principal, session.SessionId, session.SessionGeneration, DateTimeOffset.UtcNow);
+            Assert(resolved.RuntimeId == session.RuntimeId,
+                "Supervisor must resolve the runtime identity registered after bootstrap.");
+            Assert(resolved.ActorId == "host-supervisor-self-test",
+                "Supervisor actor identity must come from its host-owned registration.");
+            Assert(session.ProcessId > 0 && session.ImageSha256.Length == 64,
+                "Supervisor must retain the launched process identity and image digest.");
+
+            supervisor.StopAsync(session.SessionId).GetAwaiter().GetResult();
+            Expect<InvalidDataException>(
+                () => supervisor.Resolve(
+                    principal, session.SessionId, session.SessionGeneration, DateTimeOffset.UtcNow),
+                "A stopped runtime process must no longer resolve.");
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(key);
         }
     }
 
