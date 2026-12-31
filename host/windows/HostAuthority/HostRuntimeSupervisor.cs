@@ -51,6 +51,7 @@ internal sealed class HostRuntimeSupervisor : IAsyncDisposable, IDisposable
 
         // The self-test child does not inherit arbitrary application secrets.
         // Keep only the small OS/.NET host environment needed to start this same binary.
+        startInfo.Environment.Clear();
         foreach (var variable in new[]
         {
             "SystemRoot", "WINDIR", "PATH", "DOTNET_ROOT", "DOTNET_ROOT_X64",
