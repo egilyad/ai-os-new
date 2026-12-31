@@ -10,7 +10,7 @@ namespace SuperAgents.HostAuthority;
 /// OS pipe impersonation token; never pass a SID read from an IPC JSON frame.
 /// Runtime/session fields must come from a host-validated registration.
 /// </summary>
-internal sealed class TrustedIdentityResolver
+internal sealed class TrustedIdentityResolver : IDisposable
 {
     private static readonly Regex SafeRuntimeId = new(
         "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$", RegexOptions.CultureInvariant);
@@ -89,6 +89,8 @@ internal sealed class TrustedIdentityResolver
         if (string.IsNullOrWhiteSpace(value) || !SafeRuntimeId.IsMatch(value))
             throw new InvalidDataException($"Host-validated {field} is malformed.");
     }
+
+    public void Dispose() => CryptographicOperations.ZeroMemory(_identityKey);
 
     private string DeriveId(string purpose, string value)
     {
