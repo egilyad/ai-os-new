@@ -19,6 +19,7 @@ internal static class HostSecuritySelfTest
         byte[] originalKey = Array.Empty<byte>();
         try
         {
+            TestTrustedIdentityResolver();
             using (var first = HostSecurityStore.OpenAtDirectory(directory))
             {
                 originalKey = first.SigningKey.ToArray();
@@ -119,6 +120,55 @@ internal static class HostSecuritySelfTest
             {
                 // Do not mask the actual self-test failure.
             }
+        }
+    }
+
+    private static void TestTrustedIdentityResolver()
+    {
+        var key = Enumerable.Range(0, 32).Select(value => (byte)value).ToArray();
+        try
+        {
+            var resolver = new TrustedIdentityResolver(key);
+            var now = DateTimeOffset.FromUnixTimeMilliseconds(1_800_000_000_000);
+            var registration = new HostSessionRegistration(
+                "agent-1", "runtime-1", "run-1", "invocation-1",
+                "session-1", 3, now.AddMinutes(5));
+            var first = resolver.ResolveForTest("S-1-5-21-100-200-300-1001", registration, now);
+            var repeated = resolver.ResolveForTest("S-1-5-21-100-200-300-1001", registration, now);
+            var otherUser = resolver.ResolveForTest("S-1-5-21-100-200-300-1002", registration, now);
+
+            Assert(first.SubjectId == repeated.SubjectId, "Same authenticated SID must derive a stable subject ID.");
+            Assert(first.TenantId == repeated.TenantId, "Same authenticated SID must derive a stable tenant ID.");
+            Assert(first.DeviceId == repeated.DeviceId, "Same host key must derive a stable device ID.");
+            Assert(first.SubjectId != otherUser.SubjectId, "Different authenticated SIDs must not share a subject ID.");
+            Assert(first.ActorId == registration.AgentId, "Actor identity must come from host session registration.");
+            Assert(first.SessionGeneration == 3, "Session generation must come from host session registration.");
+            Assert(first.ExpiresAt == registration.ExpiresAt.ToUnixTimeMilliseconds(),
+                "Caller context expiry must be bounded by host session registration.");
+
+            Expect<InvalidDataException>(
+                () => resolver.ResolveForTest(
+                    "S-1-5-21-100-200-300-1001",
+                    registration with { SessionGeneration = 0 }, now),
+                "A non-positive session generation must be rejected.");
+            Expect<InvalidDataException>(
+                () => resolver.ResolveForTest(
+                    "S-1-5-21-100-200-300-1001",
+                    registration with { ExpiresAt = now }, now),
+                "An expired host session registration must be rejected.");
+            Expect<InvalidDataException>(
+                () => resolver.ResolveForTest(
+                    "not-a-sid", registration, now),
+                "A malformed authenticated SID must be rejected.");
+            Expect<InvalidDataException>(
+                () => resolver.ResolveForTest(
+                    "S-1-5-21-100-200-300-1001",
+                    registration with { RuntimeId = "renderer supplied runtime" }, now),
+                "Unsafe runtime identity must be rejected.");
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(key);
         }
     }
 
