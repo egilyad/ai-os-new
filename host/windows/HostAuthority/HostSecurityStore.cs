@@ -6,15 +6,28 @@ namespace SuperAgents.HostAuthority;
 
 internal sealed class HostSecurityStore : IDisposable
 {
-    private static readonly byte[] Entropy = Encoding.UTF8.GetBytes(
+    private static readonly byte[] SigningKeyEntropy = Encoding.UTF8.GetBytes(
         "SuperAgents.HostAuthority.SigningKey.v1");
+    private static readonly byte[] IdentityKeyEntropy = Encoding.UTF8.GetBytes(
+        "SuperAgents.HostAuthority.IdentityKey.v2");
     private readonly byte[] _signingKey;
+    private readonly byte[] _identityKey;
 
-    private HostSecurityStore(string dataDirectory, byte[] signingKey)
+    private HostSecurityStore(string dataDirectory, byte[] signingKey, byte[] identityKey)
     {
         DataDirectory = dataDirectory;
         _signingKey = signingKey;
-        Ledger = new ApprovalLedger(Path.Combine(dataDirectory, "host-authority.sqlite3"));
+        _identityKey = identityKey;
+        try
+        {
+            Ledger = new ApprovalLedger(Path.Combine(dataDirectory, "host-authority.sqlite3"));
+        }
+        catch
+        {
+            CryptographicOperations.ZeroMemory(_signingKey);
+            CryptographicOperations.ZeroMemory(_identityKey);
+            throw;
+        }
     }
 
     public string DataDirectory { get; }
@@ -34,31 +47,36 @@ internal sealed class HostSecurityStore : IDisposable
             throw new PlatformNotSupportedException("Host Authority requires Windows DPAPI.");
 
         Directory.CreateDirectory(directory);
-        var key = LoadOrCreateKey(Path.Combine(directory, "signing-key.dpapi"));
+        var signingKey = LoadOrCreateKey(Path.Combine(directory, "signing-key.dpapi"), SigningKeyEntropy);
+        byte[]? identityKey = null;
         try
         {
-            return new HostSecurityStore(directory, key);
+            identityKey = LoadOrCreateKey(Path.Combine(directory, "identity-key-v2.dpapi"), IdentityKeyEntropy);
+            return new HostSecurityStore(directory, signingKey, identityKey);
         }
         catch
         {
-            CryptographicOperations.ZeroMemory(key);
+            CryptographicOperations.ZeroMemory(signingKey);
+            if (identityKey is not null)
+                CryptographicOperations.ZeroMemory(identityKey);
             throw;
         }
     }
 
     internal ReadOnlySpan<byte> SigningKey => _signingKey;
+    internal ReadOnlySpan<byte> IdentityKey => _identityKey;
 
-    private static byte[] LoadOrCreateKey(string keyPath)
+    private static byte[] LoadOrCreateKey(string keyPath, byte[] entropy)
     {
         if (File.Exists(keyPath))
-            return UnprotectKey(ReadProtectedKeyFile(keyPath));
+            return UnprotectKey(ReadProtectedKeyFile(keyPath), entropy);
 
         var plaintext = RandomNumberGenerator.GetBytes(32);
         byte[] protectedBytes;
         try
         {
             protectedBytes = ProtectedData.Protect(
-                plaintext, Entropy, DataProtectionScope.CurrentUser);
+                plaintext, entropy, DataProtectionScope.CurrentUser);
         }
         catch
         {
@@ -84,7 +102,7 @@ internal sealed class HostSecurityStore : IDisposable
             }
             catch (IOException) when (File.Exists(keyPath))
             {
-                return UnprotectKey(File.ReadAllBytes(keyPath));
+                return UnprotectKey(File.ReadAllBytes(keyPath), entropy);
             }
         }
         finally
@@ -111,12 +129,12 @@ internal sealed class HostSecurityStore : IDisposable
         return File.ReadAllBytes(keyPath);
     }
 
-    private static byte[] UnprotectKey(byte[] protectedBytes)
+    private static byte[] UnprotectKey(byte[] protectedBytes, byte[] entropy)
     {
         try
         {
             var key = ProtectedData.Unprotect(
-                protectedBytes, Entropy, DataProtectionScope.CurrentUser);
+                protectedBytes, entropy, DataProtectionScope.CurrentUser);
             if (key.Length != 32)
             {
                 CryptographicOperations.ZeroMemory(key);
@@ -139,6 +157,7 @@ internal sealed class HostSecurityStore : IDisposable
         finally
         {
             CryptographicOperations.ZeroMemory(_signingKey);
+            CryptographicOperations.ZeroMemory(_identityKey);
         }
     }
 }
