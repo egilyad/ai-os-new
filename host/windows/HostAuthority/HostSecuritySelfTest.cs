@@ -18,13 +18,18 @@ internal static class HostSecuritySelfTest
         Directory.CreateDirectory(directory);
 
         byte[] originalKey = Array.Empty<byte>();
+        byte[] originalIdentityKey = Array.Empty<byte>();
         try
         {
             TestTrustedIdentityResolver();
             using (var first = HostSecurityStore.OpenAtDirectory(directory))
             {
                 originalKey = first.SigningKey.ToArray();
-                Assert(originalKey.Length == 32, "DPAPI key must be 256 bits.");
+                originalIdentityKey = first.IdentityKey.ToArray();
+                Assert(originalKey.Length == 32, "DPAPI signing key must be 256 bits.");
+                Assert(originalIdentityKey.Length == 32, "DPAPI identity key must be 256 bits.");
+                Assert(!CryptographicOperations.FixedTimeEquals(originalKey, originalIdentityKey),
+                    "Identity derivation and grant signing must use independent random keys.");
 
                 var vectorKey = Enumerable.Range(0, 32).Select(value => (byte)value).ToArray();
                 var vector = ExecutionEnvelopeSigner.Create(
@@ -99,6 +104,9 @@ internal static class HostSecuritySelfTest
                 Assert(
                     CryptographicOperations.FixedTimeEquals(originalKey, restarted.SigningKey),
                     "DPAPI-protected signing key must survive Host Authority restart.");
+                Assert(
+                    CryptographicOperations.FixedTimeEquals(originalIdentityKey, restarted.IdentityKey),
+                    "DPAPI-protected identity key must survive Host Authority restart.");
                 Assert(restarted.Ledger.HasIssuedGrant("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"),
                     "Issued grant record must survive Host Authority restart.");
             }
@@ -109,6 +117,8 @@ internal static class HostSecuritySelfTest
         {
             if (originalKey.Length > 0)
                 CryptographicOperations.ZeroMemory(originalKey);
+            if (originalIdentityKey.Length > 0)
+                CryptographicOperations.ZeroMemory(originalIdentityKey);
             try
             {
                 Directory.Delete(directory, recursive: true);
