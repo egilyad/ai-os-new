@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { canonicalizeJson, sha256CanonicalJson } from './jcs';
 
@@ -9,8 +10,10 @@ interface GoldenVector {
     sha256: string;
 }
 
+// Vitest may expose import.meta.url through a non-file Vite URL. Resolve the
+// fixture from the repository root instead of passing that URL to Node fs.
 const vectors = JSON.parse(
-    readFileSync(new URL('./jcs-golden-vectors.json', import.meta.url), 'utf8'),
+    readFileSync(resolve(process.cwd(), 'src/kernel/utils/jcs-golden-vectors.json'), 'utf8'),
 ) as GoldenVector[];
 
 describe('RFC 8785 JCS canonicalization', () => {
