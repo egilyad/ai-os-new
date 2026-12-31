@@ -165,8 +165,7 @@ internal sealed class HostRuntimeSupervisor : IAsyncDisposable, IDisposable
                     process.Kill(entireProcessTree: true);
                 await process.WaitForExitAsync(CancellationToken.None);
             }
-            catch (Exception exception) when (
-                exception is InvalidOperationException or ObjectDisposedException)
+            catch (InvalidOperationException)
             {
                 // The child may have exited and its event handler may have
                 // disposed the Process handle between the state check and Kill.
@@ -194,9 +193,9 @@ internal sealed class HostRuntimeSupervisor : IAsyncDisposable, IDisposable
             runtimeExitedOrChanged = owned.Process.HasExited ||
                 !PathEquals(owned.ImagePath, GetImagePath(owned.Process));
         }
-        catch (Exception exception) when (
-            exception is InvalidOperationException or ObjectDisposedException)
+        catch (InvalidOperationException)
         {
+            // ObjectDisposedException also derives from InvalidOperationException.
             runtimeExitedOrChanged = true;
         }
 
@@ -233,8 +232,7 @@ internal sealed class HostRuntimeSupervisor : IAsyncDisposable, IDisposable
                 owned.Process.Kill(entireProcessTree: true);
             await owned.Process.WaitForExitAsync();
         }
-        catch (Exception exception) when (
-            exception is InvalidOperationException or ObjectDisposedException)
+        catch (InvalidOperationException)
         {
             // The process may have exited concurrently and its event handler
             // may already have disposed the Process handle.
