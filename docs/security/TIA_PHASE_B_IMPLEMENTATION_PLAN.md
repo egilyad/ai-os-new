@@ -72,3 +72,29 @@ Implement the trusted identity and grant-authority foundation for TIA v2. A gran
 - Remaining B1 integration: provide a trusted runtime adapter that populates the process-local registry and resolve the incoming session selector against that registration before any v2 issuance. The legacy v1 approval path remains a compatibility path and is not yet converted into TIA v2.
 
 The existing Windows Host Authority is a useful host boundary and persistence baseline, but its current HMAC v1 issuer does not satisfy the v2 grant contract. Phase B must extend it additively and preserve the v1 path until a separately approved migration phase.
+
+## B1 runtime-attestation boundary review (2026-12-31)
+
+A repository review compared the Phase B prototype with the existing Windows Host Authority protocol baseline and the browser execution integration audit.
+
+### Verified facts
+
+- The Host Authority protocol design says the process is expected to be started by a local SuperAgents OS development/runtime launcher, but the reviewed repository paths do not provide a launcher/supervisor that starts an agent runtime and owns its process lifetime.
+- The existing Node Sync Server is documented as an untrusted relay only. Its bearer secret, Origin checks, and renderer session are not a trusted runtime identity source.
+- The browser execution audit explicitly records that the current Assistant/AGEMS approval path is in the renderer and that no authenticated host resolver principal or complete host bridge exists.
+- Windows named-pipe impersonation proves the connecting Windows SID. PipeOptions.CurrentUserOnly and the SID comparison do not distinguish a trusted SuperAgents runtime from an arbitrary process running as the same Windows user.
+- HostSessionRegistry is currently a process-local data structure. Its Register method is not connected to a process supervisor or runtime attestation mechanism. Its presence must not be described as proof that a runtime was authenticated.
+
+### Decision — fail closed
+
+Do not add an IPC session.register or /grant endpoint that accepts agentId, runtimeId, runId, invocationId, PID, executable path, or similar claims from a renderer/relay. Such an endpoint would only convert untrusted claims into host-stored claims.
+
+A real registration authority requires a host-owned launcher/supervisor that creates or adopts a runtime process, retains the process handle, records its PID plus creation-time identity, validates its executable/runtime adapter and lifecycle, and is the only code path allowed to mint a registration. Any later request must be bound to that still-live process identity and the authenticated pipe client. PID alone is insufficient because it can be reused; a renderer-supplied path or runtime label is insufficient because it is a claim.
+
+The current repository has no proven launcher/supervisor boundary to connect to. Implementing one would be a separate architectural slice involving runtime process ownership and lifecycle, not a safe small addition to the current pipe protocol. Keep B1 explicitly incomplete until that boundary is designed and implemented.
+
+### B1 status after review
+
+- Implemented foundation: Windows SID capture from named-pipe impersonation; same-user comparison; DPAPI-persisted independent identity derivation key; opaque local subject derivation; host-session registry mechanics and unit tests.
+- Not implemented: trusted runtime process attestation; host-owned runtime launch/supervision; production registration source; binding the existing approval request to a registry-resolved TrustedCallerContext.
+- Security consequence: the existing v1 approval request still carries renderer-originated agent/run/session claims. They remain untrusted metadata. No TIA v2 grants may be issued from those claims, and no execution route is authorized by this Phase B branch.
