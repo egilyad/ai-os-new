@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.IO.Pipes;
 using System.Security.Cryptography;
+using System.Security.Principal;
 using System.Text.Json;
 using Microsoft.Data.Sqlite;
 
@@ -40,7 +41,7 @@ internal sealed class PipeHost
                 Console.Error.WriteLine("Rejected local IPC request: frame timeout");
             }
             catch (Exception exception) when (
-                exception is IOException or JsonException or InvalidDataException or ArgumentException or SqliteException or InvalidOperationException or CryptographicException)
+                exception is IOException or JsonException or InvalidDataException or ArgumentException or SqliteException or InvalidOperationException or CryptographicException or UnauthorizedAccessException or System.Security.SecurityException)
             {
                 // Malformed or disconnected clients never receive an approval.
                 Console.Error.WriteLine($"Rejected local IPC request: {exception.GetType().Name}");
@@ -48,8 +49,9 @@ internal sealed class PipeHost
         }
     }
 
-    private async Task HandleConnectionAsync(Stream pipe, CancellationToken cancellationToken)
+    private async Task HandleConnectionAsync(NamedPipeServerStream pipe, CancellationToken cancellationToken)
     {
+        RequireAuthenticatedSameUser(pipe);
         using var frameTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         frameTimeout.CancelAfter(TimeSpan.FromSeconds(10));
         var requestBytes = await ReadFrameAsync(pipe, frameTimeout.Token);
@@ -166,6 +168,34 @@ internal sealed class PipeHost
             grantStatus = "issued",
             envelope
         }), cancellationToken);
+    }
+
+
+    private static void RequireAuthenticatedSameUser(NamedPipeServerStream pipe)
+    {
+        SecurityIdentifier? clientSid = null;
+        pipe.RunAsClient(() =>
+        {
+            using var clientIdentity = WindowsIdentity.GetCurrent(TokenAccessLevels.Query);
+            clientSid = clientIdentity.User
+                ?? throw new UnauthorizedAccessException("Named-pipe client has no authenticated Windows SID.");
+        });
+
+        using var hostIdentity = WindowsIdentity.GetCurrent(TokenAccessLevels.Query);
+        var hostSid = hostIdentity.User
+            ?? throw new UnauthorizedAccessException("Host Authority process has no Windows SID.");
+
+        if (clientSid is null)
+            throw new UnauthorizedAccessException("Named-pipe client has no authenticated Windows SID.");
+        EnsureSamePrincipal(clientSid, hostSid);
+    }
+
+    internal static void EnsureSamePrincipal(SecurityIdentifier clientSid, SecurityIdentifier hostSid)
+    {
+        ArgumentNullException.ThrowIfNull(clientSid);
+        ArgumentNullException.ThrowIfNull(hostSid);
+        if (!clientSid.Equals(hostSid))
+            throw new UnauthorizedAccessException("Named-pipe client principal does not match the Host Authority user.");
     }
 
     private static async Task<byte[]> ReadFrameAsync(Stream stream, CancellationToken cancellationToken)

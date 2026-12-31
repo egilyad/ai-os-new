@@ -55,7 +55,11 @@ export interface ExecutionGrantV2 {
     subjectId: string;
     tenantId: string;
     actorId: string;
+    actorType: TrustedActorType;
     deviceId: string;
+    runtimeId: string;
+    runId: string;
+    invocationId: string;
     sessionId: string;
     sessionGeneration: number;
     issuedAt: number;
@@ -63,7 +67,7 @@ export interface ExecutionGrantV2 {
     nonce: string;
     keyId: string;
     algorithm: ExecutionGrantAlgorithm;
-    /** Base64url-encoded signature over the canonical unsigned grant envelope. */
+    /** Base64url-encoded signature over the domain-separated canonical unsigned grant envelope. */
     signature: string;
 }
 

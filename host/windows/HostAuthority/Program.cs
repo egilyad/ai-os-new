@@ -14,6 +14,9 @@ internal static class Program
             return 2;
         }
 
+        if (args.Contains("--runtime-supervisor-self-test-shim", StringComparer.Ordinal))
+            return HostRuntimeSupervisor.RunSelfTestShim();
+
         if (args.Contains("--self-test", StringComparer.Ordinal))
         {
             HostSecuritySelfTest.Run();
