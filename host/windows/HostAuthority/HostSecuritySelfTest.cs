@@ -167,6 +167,14 @@ internal static class HostSecuritySelfTest
                     registration with { RuntimeId = "renderer supplied runtime" }, now),
                 "Unsafe runtime identity must be rejected.");
 
+            var hostPrincipal = new SecurityIdentifier("S-1-5-21-100-200-300-1001");
+            PipeHost.EnsureSamePrincipal(hostPrincipal, hostPrincipal);
+            Expect<UnauthorizedAccessException>(
+                () => PipeHost.EnsureSamePrincipal(
+                    hostPrincipal,
+                    new SecurityIdentifier("S-1-5-21-100-200-300-1002")),
+                "A named-pipe client running as a different Windows principal must be rejected.");
+
             var registry = new HostSessionRegistry(resolver);
             var principal = new SecurityIdentifier("S-1-5-21-100-200-300-1001");
             var differentPrincipal = new SecurityIdentifier("S-1-5-21-100-200-300-1002");
