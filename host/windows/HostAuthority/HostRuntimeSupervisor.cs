@@ -125,23 +125,34 @@ internal sealed class HostRuntimeSupervisor : IAsyncDisposable, IDisposable
             if (!_sessions.TryAdd(sessionId, owned))
                 throw new InvalidOperationException("Runtime session identifier collision.");
 
-            process.Exited += (_, _) =>
+            process.Exited += (_, _) => RevokeExitedSession(authenticatedPrincipal, sessionId);
+
+            // Exited can be raised before the event subscription is installed.
+            // Recheck after subscribing so an already-dead child cannot leave a
+            // live-looking registration behind.
+            if (process.HasExited || !_sessions.ContainsKey(sessionId))
             {
-                _registry.Revoke(authenticatedPrincipal, sessionId);
-                if (_sessions.TryRemove(sessionId, out var exitedSession))
-                    exitedSession.Process.Dispose();
-            };
-
-            if (!_sessions.ContainsKey(sessionId))
+                RevokeExitedSession(authenticatedPrincipal, sessionId);
                 throw new InvalidOperationException("Runtime exited immediately after registration.");
+            }
 
-            var context = _registry.Resolve(
+            var context = Resolve(
                 authenticatedPrincipal, registration.SessionId, registration.SessionGeneration, now);
+
+            // Close the remaining startup window: verify ownership and liveness
+            // again after resolving the registered identity and before returning it.
+            if (process.HasExited || !_sessions.ContainsKey(sessionId))
+            {
+                RevokeExitedSession(authenticatedPrincipal, sessionId);
+                throw new InvalidOperationException("Runtime exited during session activation.");
+            }
+
+            var processId = process.Id;
             return new RuntimeSessionHandle(
                 context.SessionId,
                 context.SessionGeneration,
                 context.RuntimeId,
-                process.Id,
+                processId,
                 hostImageHash);
         }
         catch
@@ -154,9 +165,11 @@ internal sealed class HostRuntimeSupervisor : IAsyncDisposable, IDisposable
                     process.Kill(entireProcessTree: true);
                 await process.WaitForExitAsync(CancellationToken.None);
             }
-            catch (InvalidOperationException)
+            catch (Exception exception) when (
+                exception is InvalidOperationException or ObjectDisposedException)
             {
-                // The child may have exited between the state check and Kill.
+                // The child may have exited and its event handler may have
+                // disposed the Process handle between the state check and Kill.
             }
             finally
             {
@@ -181,7 +194,8 @@ internal sealed class HostRuntimeSupervisor : IAsyncDisposable, IDisposable
             runtimeExitedOrChanged = owned.Process.HasExited ||
                 !PathEquals(owned.ImagePath, GetImagePath(owned.Process));
         }
-        catch (InvalidOperationException)
+        catch (Exception exception) when (
+            exception is InvalidOperationException or ObjectDisposedException)
         {
             runtimeExitedOrChanged = true;
         }
@@ -200,6 +214,13 @@ internal sealed class HostRuntimeSupervisor : IAsyncDisposable, IDisposable
         return _registry.Resolve(authenticatedPrincipal, sessionId, sessionGeneration, now);
     }
 
+    private void RevokeExitedSession(SecurityIdentifier authenticatedPrincipal, string sessionId)
+    {
+        _registry.Revoke(authenticatedPrincipal, sessionId);
+        if (_sessions.TryRemove(sessionId, out var exitedSession))
+            exitedSession.Process.Dispose();
+    }
+
     public async Task StopAsync(string sessionId)
     {
         if (!_sessions.TryRemove(sessionId, out var owned))
@@ -212,9 +233,11 @@ internal sealed class HostRuntimeSupervisor : IAsyncDisposable, IDisposable
                 owned.Process.Kill(entireProcessTree: true);
             await owned.Process.WaitForExitAsync();
         }
-        catch (InvalidOperationException)
+        catch (Exception exception) when (
+            exception is InvalidOperationException or ObjectDisposedException)
         {
-            // The process may have exited concurrently.
+            // The process may have exited concurrently and its event handler
+            // may already have disposed the Process handle.
         }
         finally
         {
