@@ -12,7 +12,7 @@ namespace SuperAgents.HostAuthority;
 /// deliberately restricted to the Host Authority executable itself; it is not
 /// a general-purpose launcher or an OpenCode adapter.
 /// </summary>
-internal sealed class HostRuntimeSupervisor : IAsyncDisposable
+internal sealed class HostRuntimeSupervisor : IAsyncDisposable, IDisposable
 {
     private const string ShimArgument = "--runtime-supervisor-self-test-shim";
     private const string AdapterId = "host-authority-self-test";
@@ -205,6 +205,8 @@ internal sealed class HostRuntimeSupervisor : IAsyncDisposable
             await StopAsync(sessionId);
     }
 
+    public void Dispose() => DisposeAsync().AsTask().GetAwaiter().GetResult();
+
     /// <summary>
     /// Child entry point used only by the Host Authority self-test. The parent
     /// passes the challenge through redirected standard input, never argv/env.
@@ -242,6 +244,7 @@ internal sealed class HostRuntimeSupervisor : IAsyncDisposable
             });
             Console.Out.WriteLine(response);
             Console.Out.Flush();
+            _ = Console.In.ReadLine(); // Keep the supervised process alive until its host closes the pipe.
             return 0;
         }
         catch
