@@ -19,11 +19,20 @@ test.describe('AI-OS Data Chat', () => {
     test('chat send via mocked provider persists history', async ({ page }) => {
         const providerRequests: string[] = [];
         const providerResponses: string[] = [];
+        const providerBodies: string[] = [];
         page.on('request', (request) => {
             if (request.url().includes('/proxy/gemini/')) providerRequests.push(request.method() + ' ' + request.url());
         });
         page.on('response', (response) => {
-            if (response.url().includes('/proxy/gemini/')) providerResponses.push(response.status() + ' ' + response.url());
+            if (!response.url().includes('/proxy/gemini/')) return;
+            providerResponses.push(response.status() + ' ' + response.url());
+            if (response.url().includes(':streamGenerateContent')) {
+                // Only the synthetic, locally mocked response is recorded.
+                void response.text().then(
+                    (body) => providerBodies.push(body.slice(0, 2000)),
+                    (error) => providerBodies.push('body read failed: ' + String(error)),
+                );
+            }
         });
         page.on('pageerror', (error) => console.error('[data-chat pageerror]', error.message));
         page.on('console', (message) => {
@@ -66,7 +75,7 @@ test.describe('AI-OS Data Chat', () => {
         // (SSE-PATH-42 via streaming, JSON-PATH-42 via plain JSON).
         // 240s: slow runners cold-start Vite preview + first chat round-trip.
         await expect(page.getByText(/-PATH-42/).first()).toBeVisible({ timeout: 45000 }).catch((error) => {
-            throw new Error(error.message + '\nGemini requests: ' + (providerRequests.join(' | ') || 'none') + '\nGemini responses: ' + (providerResponses.join(' | ') || 'none'));
+            throw new Error(error.message + '\nGemini requests: ' + (providerRequests.join(' | ') || 'none') + '\nGemini responses: ' + (providerResponses.join(' | ') || 'none') + '\nMock stream bodies: ' + (providerBodies.join(' | ') || 'not completed'));
         });
 
         await page.reload();
