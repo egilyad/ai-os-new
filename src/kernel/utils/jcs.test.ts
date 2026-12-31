@@ -30,15 +30,43 @@ describe('RFC 8785 JCS canonicalization', () => {
         expect(() => canonicalizeJson({ value: 1n })).toThrow();
     });
 
-    it('rejects cycles, accessors, and malformed Unicode', () => {
+    it('rejects cycles, accessors, hidden properties, and malformed Unicode', () => {
         const circular: Record<string, unknown> = {};
         circular.self = circular;
         expect(() => canonicalizeJson(circular)).toThrow(/circular/);
+
         const accessor = Object.defineProperty({}, 'value', {
             enumerable: true,
             get: () => 1,
         });
         expect(() => canonicalizeJson(accessor)).toThrow(/data properties/);
+
+        const hidden = Object.defineProperty({}, 'secret', {
+            enumerable: false,
+            value: 'not serialized',
+        });
+        expect(() => canonicalizeJson(hidden)).toThrow(/data properties/);
+
         expect(() => canonicalizeJson('\ud800')).toThrow(/Unicode/);
+    });
+
+    it('rejects array accessors and non-enumerable array elements', () => {
+        const accessor: unknown[] = [];
+        Object.defineProperty(accessor, '0', {
+            configurable: true,
+            enumerable: true,
+            get: () => 1,
+        });
+        accessor.length = 1;
+        expect(() => canonicalizeJson(accessor)).toThrow(/data elements/);
+
+        const hidden: unknown[] = [];
+        Object.defineProperty(hidden, '0', {
+            configurable: true,
+            enumerable: false,
+            value: 1,
+        });
+        hidden.length = 1;
+        expect(() => canonicalizeJson(hidden)).toThrow(/data elements/);
     });
 });
