@@ -58,8 +58,15 @@ internal sealed class TrustedIdentityResolver
         HostSessionRegistration registration,
         DateTimeOffset now)
     {
-        if (!SecurityIdentifier.TryParse(authenticatedSid, out var sid))
-            throw new InvalidDataException("Authenticated Windows principal SID is malformed.");
+        SecurityIdentifier sid;
+        try
+        {
+            sid = new SecurityIdentifier(authenticatedSid);
+        }
+        catch (ArgumentException exception)
+        {
+            throw new InvalidDataException("Authenticated Windows principal SID is malformed.", exception);
+        }
         return Resolve(sid, registration, now);
     }
 
