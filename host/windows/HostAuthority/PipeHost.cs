@@ -185,7 +185,16 @@ internal sealed class PipeHost
         var hostSid = hostIdentity.User
             ?? throw new UnauthorizedAccessException("Host Authority process has no Windows SID.");
 
-        if (clientSid is null || !clientSid.Equals(hostSid))
+        if (clientSid is null)
+            throw new UnauthorizedAccessException("Named-pipe client has no authenticated Windows SID.");
+        EnsureSamePrincipal(clientSid, hostSid);
+    }
+
+    internal static void EnsureSamePrincipal(SecurityIdentifier clientSid, SecurityIdentifier hostSid)
+    {
+        ArgumentNullException.ThrowIfNull(clientSid);
+        ArgumentNullException.ThrowIfNull(hostSid);
+        if (!clientSid.Equals(hostSid))
             throw new UnauthorizedAccessException("Named-pipe client principal does not match the Host Authority user.");
     }
 
