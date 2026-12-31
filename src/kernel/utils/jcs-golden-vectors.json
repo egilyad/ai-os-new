@@ -1,0 +1,7 @@
+[
+  {"name":"object-key-order","input":{"z":1,"a":2},"canonical":"{\"a\":2,\"z\":1}","sha256":"c2985c5ba6f7d2a55e768f92490ca09388e95bc4cccb9fdf11b15f4d42f93e73"},
+  {"name":"integer-like-keys-use-lexical-order","input":{"2":"two","10":"ten"},"canonical":"{\"10\":\"ten\",\"2\":\"two\"}","sha256":"b71e124675fc80e7314688bffdb68e83515851fb51474125db9a0c4c8aca3808"},
+  {"name":"unicode-utf16-key-order","input":{"":"private","😀":"face"},"canonical":"{\"😀\":\"face\",\"\":\"private\"}","sha256":"8903aedd3b9242cf2ff97f37decbcd8ba0740f46c8d045aca751d1e96baad3ff"},
+  {"name":"ecmascript-number-serialization","input":[0,0,0.000001,1e+21,333333333.3333333],"canonical":"[0,0,0.000001,1e+21,333333333.3333333]","sha256":"516730bf200d9ff1283389ae1e21418e3f6ef82bcec95bd374ab3da0fe44e539"},
+  {"name":"string-escaping","input":{"quote":"\"","line":"\n","slash":"/","control":"\u0001"},"canonical":"{\"control\":\"\\u0001\",\"line\":\"\\n\",\"quote\":\"\\\"\",\"slash\":\"/\"}","sha256":"057bbf4c9a85f28bc32e7ce9f44f2790f1509055988fd2f14282040b2b67e6af"}
+]

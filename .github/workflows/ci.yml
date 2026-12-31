@@ -768,7 +768,7 @@ jobs:
               run: python3 -m venv .venv
 
             - name: Install minimal sidecar test dependencies
-              run: .venv/bin/python -m pip install "fastapi==0.143.0"
+              run: .venv/bin/python -m pip install "fastapi==0.143.0" "rfc8785>=0.1.4,<1"
 
             - name: Compile sidecar modules
               working-directory: docker/browser-use-sidecar
