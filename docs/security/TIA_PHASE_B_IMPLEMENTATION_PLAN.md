@@ -61,4 +61,9 @@ Implement the trusted identity and grant-authority foundation for TIA v2. A gran
 
 ## Current implementation checkpoint
 
+- Added `TrustedIdentityResolver` in the Windows Host Authority. It accepts a Windows `SecurityIdentifier` obtained from an authenticated OS principal, derives opaque subject/tenant/device identifiers with domain-separated HMAC-SHA256, and binds actor/runtime/run/invocation/session values from a host session registration.
+- The resolver rejects malformed identifiers, non-positive session generations, expired registrations, and registrations longer than ten minutes. Its derivation key is cleared on disposal.
+- Added Windows Host Authority self-tests for stable derivation, per-user separation, registration expiry, malformed SID, unsafe runtime ID, and stale generation.
+- The resolver is deliberately not yet wired to the legacy v1 pipe request parser: the v1 request currently carries renderer-originated identity claims. Wiring before a host-owned runtime/session registration source exists would create false trust. A later B1 substep must capture the named-pipe client's impersonated Windows SID and resolve session registrations from a host-owned registry before any v2 grant issuance.
+
 The existing Windows Host Authority is a useful host boundary and persistence baseline, but its current HMAC v1 issuer does not satisfy the v2 grant contract. Phase B must extend it additively and preserve the v1 path until a separately approved migration phase.
