@@ -21,7 +21,9 @@ describe('RFC 8785 JCS canonicalization', () => {
 
     it('rejects values that JSON serialization would silently omit or coerce', () => {
         expect(() => canonicalizeJson({ value: undefined })).toThrow();
-        expect(() => canonicalizeJson([, 1])).toThrow();
+        const sparse = new Array(2);
+        sparse[1] = 1;
+        expect(() => canonicalizeJson(sparse)).toThrow();
         expect(() => canonicalizeJson(Number.NaN)).toThrow();
         expect(() => canonicalizeJson(Number.POSITIVE_INFINITY)).toThrow();
         expect(() => canonicalizeJson(9007199254740992)).toThrow();
