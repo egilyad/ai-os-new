@@ -66,6 +66,8 @@ Implement the trusted identity and grant-authority foundation for TIA v2. A gran
 - Added Windows Host Authority self-tests for stable derivation, per-user separation, registration expiry, malformed SID, unsafe runtime ID, and stale generation.
 - Added `HostSessionRegistry`, a process-local host-owned registration store keyed by the opaque subject ID and session ID. It rejects cross-principal lookup, stale generations, duplicate registration and revoked sessions; runtime/actor/run/invocation values are returned only from the host registration.
 - Added self-tests for session registration, per-principal isolation, generation mismatch, duplicate registration and revocation.
-- Remaining B1 integration: capture the named-pipe client's impersonated Windows SID and provide a trusted runtime adapter that populates the registry. The legacy v1 IPC parser still accepts renderer claims for its compatibility path and must not be treated as a TIA v2 identity source.
+- Updated the named-pipe connection handler to capture the client SID inside `NamedPipeServerStream.RunAsClient` and reject a client whose authenticated SID differs from the Host Authority process SID. The v1 request payload schema and signed envelope remain unchanged.
+- Added self-tests for same-principal acceptance and cross-principal rejection.
+- Remaining B1 integration: provide a trusted runtime adapter that populates the process-local registry and resolve the incoming session selector against that registration before any v2 issuance. The legacy v1 approval path remains a compatibility path and is not yet converted into TIA v2.
 
 The existing Windows Host Authority is a useful host boundary and persistence baseline, but its current HMAC v1 issuer does not satisfy the v2 grant contract. Phase B must extend it additively and preserve the v1 path until a separately approved migration phase.
