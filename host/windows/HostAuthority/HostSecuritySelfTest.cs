@@ -177,6 +177,16 @@ internal static class HostSecuritySelfTest
                 principal, session.SessionId, session.SessionGeneration, DateTimeOffset.UtcNow);
             Assert(resolved.RuntimeId == session.RuntimeId,
                 "Supervisor must resolve the runtime identity registered after bootstrap.");
+
+            var unrelatedPrincipal = new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null);
+            Expect<UnauthorizedAccessException>(
+                () => supervisor.Resolve(
+                    unrelatedPrincipal, session.SessionId, session.SessionGeneration, DateTimeOffset.UtcNow),
+                "A different Windows principal must not inspect or revoke another principal's runtime session.");
+            var stillOwned = supervisor.Resolve(
+                principal, session.SessionId, session.SessionGeneration, DateTimeOffset.UtcNow);
+            Assert(stillOwned.RuntimeId == session.RuntimeId,
+                "A rejected cross-principal lookup must leave the legitimate runtime session intact.");
             Assert(resolved.ActorId == "host-supervisor-self-test",
                 "Supervisor actor identity must come from its host-owned registration.");
             Assert(session.ProcessId > 0 && session.ImageSha256.Length == 64,
