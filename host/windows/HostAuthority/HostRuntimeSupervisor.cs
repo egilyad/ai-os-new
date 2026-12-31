@@ -36,6 +36,7 @@ internal sealed class HostRuntimeSupervisor : IAsyncDisposable, IDisposable
         var entryAssemblyPath = Assembly.GetEntryAssembly()?.Location;
         if (string.IsNullOrWhiteSpace(entryAssemblyPath) || !File.Exists(entryAssemblyPath))
             throw new InvalidOperationException("Host Authority entry assembly path is unavailable.");
+        var entryAssemblyHash = HashFile(entryAssemblyPath);
 
         var startInfo = new ProcessStartInfo
         {
@@ -93,7 +94,7 @@ internal sealed class HostRuntimeSupervisor : IAsyncDisposable, IDisposable
                 throw new InvalidDataException("Runtime shim returned an empty bootstrap response.");
 
             using var response = JsonDocument.Parse(responseLine);
-            ValidateHandshakeResponse(response.RootElement, nonce, process.Id, hostImageHash);
+            ValidateHandshakeResponse(response.RootElement, nonce, process.Id, hostImageHash, entryAssemblyHash);
 
             var childImagePath = GetImagePath(process);
             if (!PathEquals(hostImagePath, childImagePath) ||
@@ -113,7 +114,8 @@ internal sealed class HostRuntimeSupervisor : IAsyncDisposable, IDisposable
             process.Exited += (_, _) =>
             {
                 _registry.Revoke(authenticatedPrincipal, sessionId);
-                _sessions.TryRemove(sessionId, out _);
+                if (_sessions.TryRemove(sessionId, out var exitedSession))
+                    exitedSession.Process.Dispose();
             };
 
             if (process.HasExited)
@@ -167,7 +169,8 @@ internal sealed class HostRuntimeSupervisor : IAsyncDisposable, IDisposable
             !PathEquals(owned.ImagePath, GetImagePath(owned.Process)))
         {
             _registry.Revoke(authenticatedPrincipal, sessionId);
-            _sessions.TryRemove(sessionId, out _);
+            if (_sessions.TryRemove(sessionId, out var exitedSession))
+                exitedSession.Process.Dispose();
             throw new InvalidDataException("Runtime process exited or its image identity changed.");
         }
 
@@ -233,6 +236,8 @@ internal sealed class HostRuntimeSupervisor : IAsyncDisposable, IDisposable
                 return 22;
 
             var imagePath = GetCurrentImagePath();
+            var assemblyPath = Assembly.GetEntryAssembly()?.Location
+                ?? throw new InvalidOperationException("Runtime shim assembly path is unavailable.");
             var response = JsonSerializer.Serialize(new
             {
                 protocolVersion = 1,
@@ -240,7 +245,8 @@ internal sealed class HostRuntimeSupervisor : IAsyncDisposable, IDisposable
                 adapterId = AdapterId,
                 nonce,
                 processId = Environment.ProcessId,
-                imageSha256 = HashFile(imagePath)
+                imageSha256 = HashFile(imagePath),
+                assemblySha256 = HashFile(assemblyPath)
             });
             Console.Out.WriteLine(response);
             Console.Out.Flush();
@@ -257,10 +263,11 @@ internal sealed class HostRuntimeSupervisor : IAsyncDisposable, IDisposable
         JsonElement response,
         string expectedNonce,
         int expectedProcessId,
-        string expectedImageHash)
+        string expectedImageHash,
+        string expectedAssemblyHash)
     {
         RequireExactProperties(
-            response, "protocolVersion", "type", "adapterId", "nonce", "processId", "imageSha256");
+            response, "protocolVersion", "type", "adapterId", "nonce", "processId", "imageSha256", "assemblySha256");
 
         if (response.GetProperty("protocolVersion").GetInt32() != 1 ||
             response.GetProperty("type").GetString() != "supervisor.bootstrap.response" ||
@@ -294,8 +301,12 @@ internal sealed class HostRuntimeSupervisor : IAsyncDisposable, IDisposable
         if (!string.Equals(
             response.GetProperty("imageSha256").GetString(),
             expectedImageHash,
-            StringComparison.Ordinal))
-            throw new UnauthorizedAccessException("Runtime bootstrap image hash did not match Host Authority.");
+            StringComparison.Ordinal) ||
+            !string.Equals(
+                response.GetProperty("assemblySha256").GetString(),
+                expectedAssemblyHash,
+                StringComparison.Ordinal))
+            throw new UnauthorizedAccessException("Runtime bootstrap image or assembly hash did not match Host Authority.");
     }
 
     private static void RequireExactProperties(JsonElement element, params string[] expected)
