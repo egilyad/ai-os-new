@@ -19,6 +19,7 @@ internal static class HostSecuritySelfTest
 
         byte[] originalKey = Array.Empty<byte>();
         byte[] originalIdentityKey = Array.Empty<byte>();
+        string? originalSubjectId = null;
         try
         {
             TestTrustedIdentityResolver();
@@ -30,6 +31,16 @@ internal static class HostSecuritySelfTest
                 Assert(originalIdentityKey.Length == 32, "DPAPI identity key must be 256 bits.");
                 Assert(!CryptographicOperations.FixedTimeEquals(originalKey, originalIdentityKey),
                     "Identity derivation and grant signing must use independent random keys.");
+
+                using (var identityResolver = new TrustedIdentityResolver(first.IdentityKey))
+                {
+                    var identityNow = DateTimeOffset.UtcNow;
+                    var registration = new HostSessionRegistration(
+                        "agent-persistence", "runtime-persistence", "run-persistence",
+                        "invocation-persistence", "session-persistence", 1, identityNow.AddMinutes(5));
+                    originalSubjectId = identityResolver.ResolveForTest(
+                        "S-1-5-21-100-200-300-1001", registration, identityNow).SubjectId;
+                }
 
                 var vectorKey = Enumerable.Range(0, 32).Select(value => (byte)value).ToArray();
                 var vector = ExecutionEnvelopeSigner.Create(
@@ -107,6 +118,17 @@ internal static class HostSecuritySelfTest
                 Assert(
                     CryptographicOperations.FixedTimeEquals(originalIdentityKey, restarted.IdentityKey),
                     "DPAPI-protected identity key must survive Host Authority restart.");
+                using (var identityResolver = new TrustedIdentityResolver(restarted.IdentityKey))
+                {
+                    var identityNow = DateTimeOffset.UtcNow;
+                    var registration = new HostSessionRegistration(
+                        "agent-persistence", "runtime-persistence", "run-persistence",
+                        "invocation-persistence", "session-persistence", 1, identityNow.AddMinutes(5));
+                    var restartedSubjectId = identityResolver.ResolveForTest(
+                        "S-1-5-21-100-200-300-1001", registration, identityNow).SubjectId;
+                    Assert(originalSubjectId == restartedSubjectId,
+                        "Host subject identity must remain stable after Host Authority restart.");
+                }
                 Assert(restarted.Ledger.HasIssuedGrant("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"),
                     "Issued grant record must survive Host Authority restart.");
             }
