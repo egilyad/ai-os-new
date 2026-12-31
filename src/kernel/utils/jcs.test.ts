@@ -55,7 +55,7 @@ describe('RFC 8785 JCS canonicalization', () => {
         });
         expect(() => canonicalizeJson(hidden)).toThrow(/data properties/);
 
-        expect(() => canonicalizeJson('\\ud800')).toThrow(/Unicode/);
+        expect(() => canonicalizeJson('\ud800')).toThrow(/Unicode/);
     });
 
     it('rejects array accessors and non-enumerable array elements', () => {
