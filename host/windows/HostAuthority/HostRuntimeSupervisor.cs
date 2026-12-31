@@ -118,12 +118,8 @@ internal sealed class HostRuntimeSupervisor : IAsyncDisposable, IDisposable
                     exitedSession.Process.Dispose();
             };
 
-            if (process.HasExited)
-            {
-                _registry.Revoke(authenticatedPrincipal, sessionId);
-                _sessions.TryRemove(sessionId, out _);
+            if (!_sessions.ContainsKey(sessionId))
                 throw new InvalidOperationException("Runtime exited immediately after registration.");
-            }
 
             var context = _registry.Resolve(
                 authenticatedPrincipal, registration.SessionId, registration.SessionGeneration, now);
@@ -165,8 +161,18 @@ internal sealed class HostRuntimeSupervisor : IAsyncDisposable, IDisposable
         if (!_sessions.TryGetValue(sessionId, out var owned))
             throw new InvalidDataException("Runtime process is not owned by this Host Authority instance.");
 
-        if (owned.Process.HasExited ||
-            !PathEquals(owned.ImagePath, GetImagePath(owned.Process)))
+        var runtimeExitedOrChanged = false;
+        try
+        {
+            runtimeExitedOrChanged = owned.Process.HasExited ||
+                !PathEquals(owned.ImagePath, GetImagePath(owned.Process));
+        }
+        catch (InvalidOperationException)
+        {
+            runtimeExitedOrChanged = true;
+        }
+
+        if (runtimeExitedOrChanged)
         {
             _registry.Revoke(authenticatedPrincipal, sessionId);
             if (_sessions.TryRemove(sessionId, out var exitedSession))
