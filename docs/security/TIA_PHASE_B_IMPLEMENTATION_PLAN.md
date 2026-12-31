@@ -98,3 +98,36 @@ The current repository has no proven launcher/supervisor boundary to connect to.
 - Implemented foundation: Windows SID capture from named-pipe impersonation; same-user comparison; DPAPI-persisted independent identity derivation key; opaque local subject derivation; host-session registry mechanics and unit tests.
 - Not implemented: trusted runtime process attestation; host-owned runtime launch/supervision; production registration source; binding the existing approval request to a registry-resolved TrustedCallerContext.
 - Security consequence: the existing v1 approval request still carries renderer-originated agent/run/session claims. They remain untrusted metadata. No TIA v2 grants may be issued from those claims, and no execution route is authorized by this Phase B branch.
+## Host Runtime Supervisor — architecture proposal (2026-12-31)
+
+### Existing runtime topology that affects the design
+
+- The Host Authority protocol baseline explicitly expects a local development/runtime launcher to start Host Authority, but its implementation checklist still lists that launcher as future work.
+- The repository's current external-agent topology is inverted: OpenCode connects into SuperAgents OS through the tasks MCP / task API path; SuperAgents OS does not currently launch OpenCode Desktop or own its process lifetime.
+- The existing `server/adapters.mjs` process adapter is a short-lived, opt-in, allowlisted Node command runner with a timeout and bounded output. It is not a long-lived runtime supervisor and must not be repurposed as one.
+- The current Host Authority pipe authenticates the Windows user, not a specific same-user process.
+
+### Proposed trust boundary
+
+Host Authority should own the runtime supervisor and its process table. A future trusted runtime adapter/launcher shim should be the only component permitted to register a runtime session. For the first OpenCode vertical slice, the supervisor should launch the trusted shim; the shim should launch or attach to the OpenCode process and mediate the authenticated control/MCP channel. Direct, independently launched OpenCode connections remain untrusted and cannot mint TIA sessions.
+
+The supervisor-to-shim bootstrap must use an OS-protected, one-time channel (for example, an explicitly inherited anonymous-pipe handle restricted to the intended child process), not a command-line secret, renderer JSON, Sync Server bearer token, or environment variable treated as proof. The handshake must be bound to the process handle/lifetime held by the supervisor, a fresh challenge, the expected adapter identity/version, and a session generation. PID alone is not an identity because it can be reused. The shim must not be able to register arbitrary child PIDs supplied by the renderer.
+
+Host Authority should create the `HostSessionRegistration` internally only after the bootstrap handshake succeeds. The registration should retain a supervisor-owned process identity/liveness reference, not just strings. Every authority operation must re-check that the process is still alive and that the registration generation is current. Process exit, shim crash, adapter restart, user logoff, or Host Authority restart invalidates the registration; recovery requires a new supervised launch and handshake.
+
+### Important distinction
+
+The authenticated principal should identify the Windows user; the trusted runtime identity should identify the supervised adapter instance; the agent identity should identify the logical agent assigned by Host Authority. These are three different claims and must remain separate in the contracts and audit trail. The OpenCode child process is not automatically trusted merely because a trusted shim launched it: requests must traverse the shim-owned authenticated channel, and the supervisor must retain and validate the child process relationship. This design does not claim to attest arbitrary independently launched third-party processes.
+
+### Implementation slices (proposal; not yet implemented)
+
+1. **Supervisor bootstrap:** Host Authority process lifecycle, single-instance startup, health handshake, and safe shutdown. Preserve the existing named-pipe v1 protocol.
+2. **Process ownership:** allowlisted adapter manifest, absolute executable path, expected signer/hash policy, restricted environment/cwd, retained process handles, process creation-time identity, bounded lifecycle and termination.
+3. **Trusted shim channel:** one-time inherited-handle bootstrap, challenge/response, protocol version negotiation, session generation, replay rejection, and channel teardown.
+4. **OpenCode adapter:** launch/attach through the shim and route the supported MCP/task channel through it; do not accept direct renderer or Sync Server registration.
+5. **TIA binding:** create HostSessionRegistration only from the supervisor's verified process record; resolve each request against the live registration before any v2 grant issuance.
+6. **Negative tests:** forged PID/path/runtime IDs, inherited-handle substitution, replayed bootstrap, stale generation, process exit/restart, same-user rogue pipe client, shim/child mismatch, supervisor crash, and concurrent registration.
+
+### Scope decision
+
+This is an architecture proposal, not an assertion that a launcher, shim, or process supervisor exists today. Do not add a partial `session.register` endpoint or issue v2 grants before slices 1–5 establish the complete trust chain. Keep B1 open; do not merge Phase B as complete.
