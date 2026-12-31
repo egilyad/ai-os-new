@@ -149,7 +149,7 @@ This is a process-ownership and bootstrap test, **not production runtime attesta
 
 - The shim is the Host Authority executable itself; there is no external adapter manifest, signer policy, or independent trusted-runtime allowlist yet.
 - The image/assembly hashes prove that the test child is running the same files as the parent at the time checked. They are not a substitute for a signed installation/update trust chain.
-- The current test uses redirected standard streams supplied by `Process.Start`; it does not yet implement a dedicated inherited-handle allowlist, production IPC framing, runtime capability negotiation, or a restricted production environment/cwd policy.
+- The current test uses redirected standard streams supplied by `Process.Start` and a small OS/.NET environment allowlist; it does not yet implement a dedicated inherited-handle allowlist, production IPC framing, runtime capability negotiation, or a per-adapter production environment/cwd policy.
 - There is no OpenCode process launch, OpenCode child/adapter mediation, MCP/task channel ownership, renderer registration endpoint, v2 grant issuance, or mutation-route enforcement.
 - A same-user process cannot register itself through this slice. Direct OpenCode connections remain untrusted for TIA v2 identity.
 
