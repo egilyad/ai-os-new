@@ -16,3 +16,5 @@ browser-use==0.13.11
 # BROWSER_USE_LLM_PROVIDER=gemini + Google AI Studio key = full-agent на Google.
 google-genai==1.75.0
 litellm==1.105.0
+# RFC 8785 canonical JSON for Trusted Execution Protocol v2.
+rfc8785>=0.1.4,<1
