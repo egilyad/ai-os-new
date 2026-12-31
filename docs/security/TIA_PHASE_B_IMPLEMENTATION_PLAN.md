@@ -131,3 +131,28 @@ The authenticated principal should identify the Windows user; the trusted runtim
 ### Scope decision
 
 This is an architecture proposal, not an assertion that a launcher, shim, or process supervisor exists today. Do not add a partial `session.register` endpoint or issue v2 grants before slices 1–5 establish the complete trust chain. Keep B1 open; do not merge Phase B as complete.
+
+## Host Runtime Supervisor — first executable slice (2026-12-31)
+
+A deliberately narrow Windows self-test slice now exists in `HostRuntimeSupervisor`:
+
+- Host Authority starts only its own executable as a dedicated self-test shim. This is not a generic executable launcher and cannot launch OpenCode.
+- The bootstrap challenge is sent over the child's redirected standard-input pipe; the challenge is not placed in command-line arguments or environment variables.
+- The child response is checked for the exact protocol fields, one-time 256-bit nonce, child PID, executable image SHA-256, and entry-assembly SHA-256. The host independently checks the launched process image path/hash.
+- Host Authority retains the OS process handle through the `Process` object. The process must remain alive for its session to resolve. The host creates the `HostSessionRegistration` only after the bootstrap checks pass.
+- Runtime exit and explicit stop revoke the corresponding session. Resolution checks the authenticated Windows principal and process liveness/image path before consulting `HostSessionRegistry`.
+- Windows Host Authority self-tests now start this child shim, resolve its host-created session, stop it, and assert that the session can no longer resolve.
+
+### Explicit limits of this slice
+
+This is a process-ownership and bootstrap test, **not production runtime attestation**:
+
+- The shim is the Host Authority executable itself; there is no external adapter manifest, signer policy, or independent trusted-runtime allowlist yet.
+- The image/assembly hashes prove that the test child is running the same files as the parent at the time checked. They are not a substitute for a signed installation/update trust chain.
+- The current test uses redirected standard streams supplied by `Process.Start`; it does not yet implement a dedicated inherited-handle allowlist, production IPC framing, runtime capability negotiation, or a restricted production environment/cwd policy.
+- There is no OpenCode process launch, OpenCode child/adapter mediation, MCP/task channel ownership, renderer registration endpoint, v2 grant issuance, or mutation-route enforcement.
+- A same-user process cannot register itself through this slice. Direct OpenCode connections remain untrusted for TIA v2 identity.
+
+### Next implementation boundary
+
+Before this becomes a production supervisor, add a separately allowlisted trusted adapter/shim executable, a constrained launch manifest (canonical path, signer/hash policy, version, environment, working directory and inherited handles), a dedicated authenticated duplex bootstrap channel, process-tree/lifecycle ownership, and negative tests for spoofed handshakes, executable substitution, early exit, PID reuse, replay, and Host Authority restart. Only after that should an OpenCode adapter be introduced. No v2 grant or executor route should be enabled until the full identity-to-approval-to-consumption chain is proven.
