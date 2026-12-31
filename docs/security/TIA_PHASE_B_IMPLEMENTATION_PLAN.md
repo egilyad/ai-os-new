@@ -164,3 +164,16 @@ Before this becomes a production supervisor, add a separately allowlisted truste
 - The same run passed Browser Sidecar Unit Tests and Security Audit. Skill checks run `52941213901` passed.
 - Other jobs in that CI run were cancelled while the branch continued receiving commits.
 - The current branch head adds a final environment-hardening change that clears the inherited child environment before applying the explicit OS/.NET allowlist. No workflow run is currently associated with the latest head, so that final delta and the full CI matrix still require a fresh verification run.
+
+
+### OpenCode integration boundary — verified from current configuration
+
+The repository's `opencode.jsonc` and `cli/tasks-mcp-server.mjs` confirm the current direction of the connection:
+
+- The `aios-tasks` entry is configured as a **local stdio MCP server** with command `node ./cli/tasks-mcp-server.mjs`. OpenCode starts this process; Host Authority does not.
+- The MCP process reads `AIOS_SYNC_URL` and `AIOS_SYNC_TOKEN` from its environment and forwards task operations to the Sync Server REST API.
+- The exposed tools are task-board operations (list/get/create/next/claim/release/status/delete). Worker/assignee identifiers arrive as MCP arguments; they are not OS-attested runtime identity.
+- The configured local Playwright and desk-mcp servers are also launched from OpenCode's local MCP configuration, outside Host Authority's process table.
+- The existing OpenCode E2E test verifies the task API/MCP workflow, not a trusted runtime process identity or a TIA v2 grant path.
+
+**Decision:** do not treat the Sync Server bearer token, MCP stdio connection, workerId/assigneeId, or a renderer-originated runtime label as proof of OpenCode identity. Do not add a registration endpoint to `tasks-mcp-server.mjs`. The production OpenCode slice must establish a Host Authority-owned launch/attach boundary and a separate authenticated adapter channel first; only then can a host registration bind the OpenCode adapter session to a live process record.
