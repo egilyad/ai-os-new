@@ -1,4 +1,4 @@
-/**
+/** 
  * RFC 8785 JSON Canonicalization Scheme (JCS) for JSON-compatible values.
  * Accepts only plain JSON data and never silently coerces unsupported values.
  */
@@ -29,9 +29,9 @@ function serialize(value: unknown, ancestors: Set<object>): string {
 
     if (typeof value === 'number') {
         if (!Number.isFinite(value)) throw new TypeError('JCS does not permit non-finite numbers');
-        if (Number.isInteger(value) && !Number.isSafeInteger(value)) {
-            throw new TypeError('JCS integer values must be within the safe integer range');
-        }
+        // RFC 8785 serializes every finite IEEE 754 number using ECMAScript
+        // number serialization. Safe-integer limits are an application-level
+        // interoperability recommendation, not a restriction of the JCS algorithm.
         return JSON.stringify(value);
     }
 
